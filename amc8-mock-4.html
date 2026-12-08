@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMC 8 Mock Test 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: serious but friendly contest practice
+   IDEA: a contest booklet plus a bubble answer sheet, graded in red pen
+   PICTURE: the answer-sheet grid of 25 bubbles + a live 40:00 clock; figures drawn per problem
+   COLOUR and TYPE: paper white, contest blue, red-pen accent; Lexend, Kalam for pen marks
+   LAYOUT: start card → sticky clock/answer-sheet bar → one column of problems → results */
+:root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0c1828);--paper:light-dark(#fff,#13233a);--grid:light-dark(#dfe8f4,#1d3150);--ink:light-dark(#13213a,#e6eef8);--muted:light-dark(#5a6b82,#9fb1c8);--blue:light-dark(#1c55b0,#82b2ff);--red:light-dark(#d62839,#ff6b78);--green:light-dark(#18864b,#5fd497);--line:light-dark(#c9d7ea,#2a4362)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px}
+button{font:inherit}
+.btn{min-height:48px;padding:0 28px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:var(--paper);font-weight:700;font-size:17px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:var(--paper);padding:28px 0 22px}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;opacity:.92}
+.start{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin:22px 0}
+.start h2{margin:0 0 8px;font-size:22px}
+.start ul{margin:0 0 16px;padding-left:20px}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.nm{display:block;font-weight:600;margin:0 0 14px}
+.nm input{display:block;width:100%;max-width:360px;margin-top:6px;min-height:48px;padding:0 14px;font:16px Lexend,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.nm input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+<header><div class="wrap">
+  <h1>AMC 8 Mock Test 4</h1>
+  <p>25 problems · 40 minutes · difficulty matched to recent AMC 8 contests, slightly harder than Test 3</p>
+</div></header>
+<div class="wrap">
+  <section class="start" id="start">
+    <h2>Before you begin</h2>
+    <ul>
+      <li>Each problem has one correct answer, A–E. Every correct answer is worth 1 point and wrong answers cost nothing, so answer everything.</li>
+      <li>Problems get harder as you go. 1–10 are warm-ups, 11–20 take a few steps, and 21–25 are the hardest.</li>
+      <li>Scratch paper, graph paper, a ruler and a compass are allowed. No calculators.</li>
+      <li>The clock starts when you press Start. When time runs out the test is graded automatically.</li>
+    </ul>
+    <label class="nm" for="name">Student name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
+    <div class="actions"><button class="btn" id="go" type="button">Start the 40-minute test</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
+    <p class="note">All problems are original practice problems written in the AMC 8 style. They are not taken from real contests.</p>
+  </section>
+</div>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:none}
+.bar.on{display:block}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding-block:8px}
+.clock{font:700 26px/1 Lexend,sans-serif;font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+.clock.low{color:var(--red)}
+.sheet{flex:1;display:flex;flex-wrap:wrap;gap:4px}
+.sheet a{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none}
+.sheet a.done{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.sheet a.ok{background:var(--green);border-color:var(--green);color:var(--paper)}
+.sheet a.no{background:var(--red);border-color:var(--red);color:var(--paper)}
+@media(max-width:600px){.sheet a{width:22px;height:22px;font-size:10px}.clock{font-size:20px}}
+</style>
+<div class="bar" id="bar"><div class="wrap">
+  <span class="clock" id="clock">40:00</span>
+  <nav class="sheet" id="sheet" aria-label="Answer sheet"></nav>
+</div></div>
+
+<style>
+.result{display:none;margin:22px 0 0;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:22px}
+.result.show{display:block}
+.rtop{display:flex;align-items:center;gap:22px}
+.ring{flex:none;width:136px;height:136px;position:relative}
+.ring svg{width:100%;height:100%}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 36px/1 Kalam,cursive;color:var(--red)}
+.result h2{font-size:24px;margin:0 0 4px}
+.result p{margin:0 0 10px;color:var(--muted)}
+.topics{display:grid;gap:8px;margin:18px 0 16px}
+.trow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.tbar{height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--blue)}
+.trow span:last-child{text-align:right;font-weight:600;white-space:nowrap}
+@media(max-width:520px){.rtop{flex-direction:column;text-align:center}.trow{grid-template-columns:minmax(0,1fr) 3.5em}.tbar{grid-column:1/-1;order:3}}
+</style>
+<div class="wrap">
+  <section class="result" id="result" aria-live="polite">
+    <div class="rtop">
+      <div class="ring"><svg viewBox="0 0 130 130"><path d="M65 10c32 0 56 22 56 54s-24 56-58 55C31 118 9 94 10 63 11 35 33 13 70 12" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/></svg><b id="scoreTxt">0/25</b></div>
+      <div>
+        <h2 id="scoreHead">Results</h2>
+        <p id="scoreSub"></p>
+      </div>
+    </div>
+    <div class="topics" id="topics"></div>
+    <div class="actions">
+      <button class="btn" id="share" type="button">Share (copy results)</button>
+      <button class="btn ghost" id="save" type="button">Save results again</button>
+      <button class="btn ghost" id="retry" type="button">Retake the test</button>
+    </div>
+    <p class="note" id="saveNote"></p>
+  </section>
+</div>
+
+<style>
+main{padding:20px 0 40px;display:none}
+main.on{display:block}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px;position:relative;scroll-margin-top:70px}
+.q.right{box-shadow:0 0 0 2px var(--green) inset}
+.q.wrong{box-shadow:0 0 0 2px var(--red) inset}
+.qh{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:var(--paper);display:grid;place-items:center;font-weight:700}
+.qt{font-size:17px;margin:4px 0 6px}
+.tag{font-size:12px;color:var(--muted)}
+.fig{display:block;width:220px;max-width:100%;height:auto;margin:12px auto 4px;color:var(--ink)}
+.fig text{font:600 12px Lexend,sans-serif;fill:currentColor}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:12px}
+.opt{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--blue);flex:none;margin:0}
+.opt span{white-space:nowrap}
+.opt:has(input:checked){border-color:var(--blue);background:light-dark(#e8f0fc,#1a3354)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.opt.correct{border-color:var(--green);background:light-dark(#e5f6ec,#123a26)}
+.opt.picked-wrong{border-color:var(--red);background:light-dark(#fde8ea,#3d1a20)}
+.mark{position:absolute;top:10px;right:16px;font:700 30px/1 Kalam,cursive}
+.right .mark{color:var(--green)}.wrong .mark{color:var(--red)}
+.why{display:none;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:light-dark(#f2f6fc,#0f1e33);border-left:4px solid var(--blue);font-size:15px}
+.locked .why{display:block}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.warn{color:var(--red);font-weight:600;margin:0}
+</style>
+<main class="wrap" id="main">
+  <form id="quiz" novalidate></form>
+  <div class="actions">
+    <button class="btn" id="submit" type="button">Submit test</button>
+    <p class="warn" id="warn" hidden></p>
+  </div>
+</main>
+
+<script>
+{
+const S='stroke="currentColor" stroke-width="1.8" fill="none"';
+const DS='stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" fill="none"';
+const SH='fill="var(--blue)" fill-opacity=".25"';
+const T={A:'Arithmetic & algebra',N:'Number theory',C:'Counting & probability',G:'Geometry'};
+const Q=[
+ {t:'A',q:'What is the value of 25 × 44 − 25 × 4?',o:['800','900','950','975','1000'],a:4,
+  why:'Factor out 25: 25 × (44 − 4) = 25 × 40 = 1000.'},
+ {t:'A',q:'A car uses 3 gallons of gas to drive 84 miles. How many gallons does it need to drive 238 miles?',o:['8','8.5','9','9.5','10'],a:1,
+  why:'The car gets 84 ÷ 3 = 28 miles per gallon. 238 ÷ 28 = 8.5 gallons.'},
+ {t:'A',q:'A clock gains 3 minutes every hour. It is set to the correct time at noon. What time does it show when the correct time is 8:00 PM?',o:['8:03 PM','8:08 PM','8:21 PM','8:24 PM','8:27 PM'],a:3,
+  why:'From noon to 8 PM is 8 hours, so the clock gains 8 × 3 = 24 minutes and shows 8:24 PM.'},
+ {t:'A',q:'What is the sum of the mean, the median and the mode of the numbers 7, 3, 9, 3, 12, 5, 10, 3?',o:['14','15','15.5','16','16.5'],a:2,
+  why:'Sorted: 3, 3, 3, 5, 7, 9, 10, 12. Mean = 52 ÷ 8 = 6.5. Median = (5 + 7) ÷ 2 = 6. Mode = 3. Sum = 15.5.'},
+ {t:'G',q:'Ten unit squares form the staircase shown. What is its perimeter?',
+  fig:`<svg class="fig" viewBox="0 0 200 160"><g ${S}>${[0,1,2,3].map(r=>[...Array(4-r).keys()].map(c=>`<rect x="${50+c*25}" y="${115-r*25}" width="25" height="25"/>`).join('')).join('')}</g></svg>`,
+  o:['12','14','16','18','20'],a:2,
+  why:'Slide the small horizontal steps up and the vertical steps right: they rebuild the edges of a 4-by-4 square. So the perimeter is 4 × 4 = 16.'},
+ {t:'N',q:'What is the greatest common divisor of 84 and 126?',o:['14','21','28','42','63'],a:3,
+  why:'84 = 2² · 3 · 7 and 126 = 2 · 3² · 7. They share 2 · 3 · 7 = 42.'},
+ {t:'N',q:'How many prime numbers are between 30 and 60?',o:['3','4','5','6','7'],a:4,
+  why:'31, 37, 41, 43, 47, 53, 59. That is 7 primes.'},
+ {t:'A',q:'Six painters can paint 4 houses in 10 days. Working at the same rate, how many days would 5 painters need to paint 3 houses?',o:['9','10','12','15','18'],a:0,
+  why:'4 houses take 6 × 10 = 60 painter-days, so 1 house takes 15 painter-days. 3 houses take 45 painter-days, and 45 ÷ 5 painters = 9 days.'},
+ {t:'C',q:'Each of Al, Bo and Cy either always tells the truth or always lies. Al says, “Bo is a liar.” Bo says, “Cy is a liar.” Cy says, “Al and Bo are both liars.” Who tells the truth?',o:['Al only','Bo only','Cy only','Al and Cy','Nobody'],a:1,
+  why:'If Cy told the truth, Al and Bo would both lie. But Al lying means Bo is truthful, a contradiction. So Cy lies, which makes Bo’s statement true: Bo is truthful. Then Al’s claim is false, so Al lies. Only Bo tells the truth.'},
+ {t:'C',q:'How many different arrangements are there of the letters in the word LEVEL?',o:['20','24','30','60','120'],a:2,
+  why:'5 letters with L twice and E twice: 5! ÷ (2! × 2!) = 120 ÷ 4 = 30.'},
+ {t:'N',q:'What is the remainder when 2¹⁰⁰ is divided by 7?',o:['1','2','3','4','5'],a:1,
+  why:'2³ = 8 leaves remainder 1 when divided by 7. 2¹⁰⁰ = (2³)³³ × 2, so the remainder is 1 × 2 = 2.'},
+ {t:'G',q:'What is the area of the triangle with vertices (0, 0), (8, 0) and (3, 6)?',
+  fig:`<svg class="fig" viewBox="0 0 220 165"><g stroke="currentColor" stroke-width="1" opacity=".5"><line x1="30" y1="140" x2="200" y2="140"/><line x1="30" y1="20" x2="30" y2="150"/></g><polygon points="30,140 174,140 84,32" ${SH} stroke="currentColor" stroke-width="1.8"/><text x="10" y="156">(0,0)</text><text x="160" y="156">(8,0)</text><text x="90" y="28">(3,6)</text></svg>`,
+  o:['16','18','20','22','24'],a:4,
+  why:'The base along the x-axis is 8 and the height is 6 (the y-value of the top point). Area = ½ × 8 × 6 = 24.'},
+ {t:'A',q:'Two runners start together on a 400-meter circular track and run in the same direction, one at 5 meters per second and the other at 3 meters per second. After how many seconds does the faster runner first pass the slower one?',o:['50','80','100','200','400'],a:3,
+  why:'The faster runner gains 2 meters each second and must gain a full lap of 400 meters: 400 ÷ 2 = 200 seconds.'},
+ {t:'C',q:'An integer from 1 to 100 is chosen at random. What is the probability that it is divisible by 2 or by 3, but not by 6?',o:['33/100','49/100','1/2','51/100','67/100'],a:3,
+  why:'Multiples of 2: 50. Multiples of 3: 33. Multiples of 6 (counted in both): 16. Remove all multiples of 6: (50 − 16) + (33 − 16) = 34 + 17 = 51. Probability 51/100.'},
+ {t:'A',q:'The sum of three consecutive odd numbers is 3 more than twice the largest of them. What is the smallest of the three?',o:['3','5','7','9','11'],a:1,
+  why:'Call them n, n + 2, n + 4. Then 3n + 6 = 2(n + 4) + 3 = 2n + 11, so n = 5. (Check: 5 + 7 + 9 = 21 = 2 × 9 + 3.)'},
+ {t:'G',q:'A square is drawn inside a circle of radius 5, with all four corners on the circle. What is the area of the shaded region inside the circle but outside the square?',
+  fig:`<svg class="fig" viewBox="0 0 220 170"><path d="M110 25a60 60 0 1 0 0.01 0z M67.57 42.57h84.86v84.86h-84.86z" fill-rule="evenodd" ${SH}/><circle cx="110" cy="85" r="60" ${S}/><rect x="67.57" y="42.57" width="84.86" height="84.86" ${S}/></svg>`,
+  o:['25π − 50','25π − 25','25π − 100','50π − 50','10π − 25'],a:0,
+  why:'The circle’s area is 25π. The square’s diagonal is the diameter, 10, so its area is 10² ÷ 2 = 50. Shaded area = 25π − 50.'},
+ {t:'C',q:'How many squares of any size are in this 4-by-4 grid?',
+  fig:`<svg class="fig" viewBox="0 0 220 170"><g ${S}>${[0,1,2,3,4].map(i=>`<line x1="${50+i*30}" y1="25" x2="${50+i*30}" y2="145"/><line x1="50" y1="${25+i*30}" x2="170" y2="${25+i*30}"/>`).join('')}</g></svg>`,
+  o:['25','30','36','40','50'],a:1,
+  why:'1-by-1: 16. 2-by-2: 9. 3-by-3: 4. 4-by-4: 1. Total 16 + 9 + 4 + 1 = 30.'},
+ {t:'N',q:'How many of the integers from 1 to 60 share no common factor with 60 other than 1?',o:['12','14','16','18','20'],a:2,
+  why:'60 = 2² · 3 · 5, so remove multiples of 2, 3 or 5. Multiples: 30 + 20 + 12 − 10 − 6 − 4 + 2 = 44. 60 − 44 = 16.'},
+ {t:'A',q:'How many liters of water must be added to 12 liters of a 30% salt solution to make a 20% salt solution?',o:['6','8','9','10','12'],a:0,
+  why:'The salt stays the same: 30% of 12 = 3.6 liters. For that to be 20% of the total, the total must be 3.6 ÷ 0.2 = 18 liters. Add 18 − 12 = 6 liters.'},
+ {t:'G',q:'In triangle ABC, AB = AC and angle A = 40°. Point D is on side AC so that BD cuts angle B exactly in half. What is the measure of angle BDC?',
+  fig:`<svg class="fig" viewBox="0 0 220 165"><polygon points="110,20 66,140 154,140" ${S}/><line x1="66" y1="140" x2="136" y2="91" ${S}/><text x="104" y="14">A</text><text x="52" y="154">B</text><text x="156" y="154">C</text><text x="142" y="90">D</text></svg>`,
+  o:['55°','60°','65°','70°','75°'],a:4,
+  why:'Angles B and C are each (180° − 40°) ÷ 2 = 70°, so angle ABD = 35°. Angle BDC is an exterior angle of triangle ABD, so it equals 40° + 35° = 75°.'},
+ {t:'C',q:'How many four-digit numbers have digits that strictly increase from left to right, such as 1358?',o:['126','210','252','330','504'],a:0,
+  why:'The digit 0 can’t be used (it would have to come first). Any 4 different digits from 1–9 can be arranged in increasing order in exactly one way, so the count is C(9,4) = 126.'},
+ {t:'G',q:'A 10-by-10 square and a 6-by-6 square sit side by side on a line, as shown. A segment joins the top-left corner of the big square to the bottom-right corner of the small square. What is the area of the shaded part of the small square, above the segment?',
+  fig:`<svg class="fig" viewBox="0 0 200 150"><polygon points="120,70 180,70 180,130 120,92.5" ${SH}/><rect x="20" y="30" width="100" height="100" ${S}/><rect x="120" y="70" width="60" height="60" ${S}/><line x1="20" y1="30" x2="180" y2="130" ${S}/><text x="64" y="146">10</text><text x="146" y="146">6</text></svg>`,
+  o:['22.5','24','24.75','25.5','27'],a:2,
+  why:'The segment drops 10 units over a run of 16. Over the small square (the last 6 units) it drops 10 × 6/16 = 3.75. So the unshaded triangle in the small square has legs 6 and 3.75: area 11.25. Shaded = 36 − 11.25 = 24.75.'},
+ {t:'N',q:'What is the smallest positive integer whose digits multiply to 360?',o:['589','598','689','2589','3589'],a:0,
+  why:'360 = 2³ · 3² · 5. Fewer digits means a smaller number, and two digits can’t work (9 × 9 = 81 is the most). With three digits, 5 must be one of them and the other two multiply to 72 = 8 × 9. Putting the digits in increasing order gives 589.'},
+ {t:'C',q:'In how many ways can 3 identical rooks be placed on a 4-by-4 chessboard so that no two are in the same row or column?',o:['24','48','72','96','144'],a:3,
+  why:'Choose 3 of the 4 rows (4 ways) and 3 of the 4 columns (4 ways), then match rows to columns in 3! = 6 ways. 4 × 4 × 6 = 96.'},
+ {t:'C',q:'How many positive integers less than 1000 have digits that add up to 10?',o:['45','54','55','60','63'],a:4,
+  why:'Write each number with three digits, adding leading zeros (so 37 becomes 037). The number of ways to split 10 into three digits is C(12,2) = 66, but 3 of those use a “10” as a digit (10+0+0 in any position). 66 − 3 = 63.'}
+];
+const L='ABCDE',$=id=>document.getElementById(id);
+const form=$('quiz'),sheet=$('sheet'),warn=$('warn'),clock=$('clock');
+form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline:0"><legend style="position:absolute;left:-9999px">Problem ${i+1}</legend><span class="mark" aria-hidden="true"></span>
+<div class="qh"><span class="num">${i+1}</span><div style="flex:1"><p class="qt">${x.q}</p>${x.fig||''}
+<div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>
+<span class="tag"></span><p class="why"></p></div></div></fieldset>`).join('');
+sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
+const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
+form.addEventListener('change',e=>{const i=+e.target.name.slice(1);$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
+let left=2400,timer=null,done=false,started=0;
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function tick(){left--;clock.textContent=fmt(Math.max(left,0));clock.classList.toggle('low',left<=300);if(left<=0)grade(true)}
+let who='';
+$('go').addEventListener('click',()=>{who=$('name').value.trim();if(!who){$('nwarn').hidden=false;$('name').focus();return}$('nwarn').hidden=true;$('start').style.display='none';$('bar').classList.add('on');$('main').classList.add('on');started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0})});
+$('submit').addEventListener('click',()=>{
+  if(done)return;
+  const miss=Q.map((_,i)=>i).filter(i=>pick(i)<0);
+  if(miss.length&&warn.dataset.ok!=='1'){warn.textContent=`${miss.length} problem${miss.length>1?'s':''} still blank (no penalty for guessing). Press Submit again to finish anyway.`;warn.hidden=false;warn.dataset.ok='1';$('q'+miss[0]).scrollIntoView({behavior:'smooth',block:'start'});return}
+  grade(false);
+});
+function grade(timeUp){
+  done=true;clearInterval(timer);warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;
+  let s=0;const tp={};
+  Q.forEach((x,i)=>{
+    const card=$('q'+i),v=pick(i),labs=card.querySelectorAll('.opt'),ok=v===x.a;
+    tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(ok){s++;tp[x.t][0]++}
+    card.classList.add('locked',ok?'right':'wrong');card.querySelectorAll('input').forEach(r=>r.disabled=true);
+    labs[x.a].classList.add('correct');if(!ok&&v>=0)labs[v].classList.add('picked-wrong');
+    card.querySelector('.mark').textContent=ok?'✓':'✗';
+    card.querySelector('.tag').textContent=T[x.t];
+    card.querySelector('.why').textContent=(ok?'Correct. ':v<0?`Left blank. Answer: (${L[x.a]}). `:`Answer: (${L[x.a]}). `)+x.why;
+    const b=$('s'+i);b.classList.remove('done');b.classList.add(ok?'ok':'no');
+  });
+  const used=Math.min(2400,Math.round((Date.now()-started)/1000));
+  $('scoreTxt').textContent=`${s}/25`;
+  $('scoreHead').textContent=timeUp?'Time’s up!':s>=21?'Outstanding!':s>=17?'Excellent work!':s>=12?'Solid result':'Good practice run';
+  $('scoreSub').textContent=`Time used: ${fmt(used)}. Each problem below now shows the correct answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
+  $('topics').innerHTML=Object.keys(T).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
+  const missed=Q.map((x,i)=>pick(i)===x.a?0:i+1).filter(Boolean);
+  lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>pick(i)),now:new Date()};
+  saveTxt();
+  $('scoreHead').textContent=who+': '+$('scoreHead').textContent;
+  $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+let lastData=null;
+function buildTxt(d){
+  const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/25*100);
+  const lines=['AMC 8 Mock Test 4 — Results','===========================','',
+   'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
+   'Score:      '+d.s+' / 25 ('+p+'%)','Time used:  '+d.used+' of 40:00'+(d.timeUp?' (time ran out)':''),'',
+   'Score by topic','--------------',...Object.keys(T).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
+   'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',14)+pad('Correct',10)+'Result',
+   ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v===x.a?' ':'x')+(i+1),5)+pad(v<0?'-':L[v],14)+pad(L[x.a],10)+(v===x.a?'correct':v<0?'blank':'wrong')}),'',
+   'Missed: '+(d.missed.length?d.missed.join(', '):'none'),''];
+  return lines.join('\r\n');
+}
+function saveTxt(){
+  const d=lastData;if(!d)return;
+  const t=d.now,p2=n=>String(n).padStart(2,'0'),nm=d.who.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'student';
+  const fname=`TestAMC_Test4_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([buildTxt(d)],{type:'text/plain'}));a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
+}
+$('save').addEventListener('click',saveTxt);
+$('share').addEventListener('click',async()=>{
+  if(!lastData)return;const txt=buildTxt(lastData),b=$('share');let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(!ok){try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand('copy');ta.remove()}catch(e){}}
+  b.textContent=ok?'Copied! Paste it into a text or email':'Copy failed';setTimeout(()=>b.textContent='Share (copy results)',2500);
+});
+$('retry').addEventListener('click',()=>{
+  form.reset();done=false;left=2400;clock.textContent='40:00';clock.classList.remove('low');warn.dataset.ok='';
+  $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
+  Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
+  started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
+});
+}
+</script>
+</body>
+</html>
