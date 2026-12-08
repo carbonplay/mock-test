@@ -290,7 +290,7 @@ async function sendMail(){
     const j=await r.json().catch(()=>({}));
     if(!r.ok||String(j.success)==='false')throw new Error(j.message||r.status);
     n.textContent='Results were emailed to your teacher.';
-  }catch(e){n.textContent='Couldn’t email the results (check the internet connection). Your results file is still saved.';b.hidden=false}
+  }catch(e){n.textContent='Couldn’t email the results. Your results file is still saved. (Reason: '+(e&&e.message?e.message:'no connection')+')';b.hidden=false}
   mailing=false;
 }
 $('remail').addEventListener('click',sendMail);
