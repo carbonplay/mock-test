@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PreAlgebra Worksheet 1: One-Step &amp; Two-Step Equations</title>
+<title>PreAlgebra Worksheet 1: Linear Equations</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -40,20 +40,20 @@ header p{margin:0;opacity:.92}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 </style>
 <header><div class="wrap">
-  <h1>PreAlgebra Worksheet 1: One-Step &amp; Two-Step Equations</h1>
-  <p>10 problems · 20 minutes · solving one-variable linear equations</p>
+  <h1>PreAlgebra Worksheet 1: Linear Equations</h1>
+  <p>10 problems · 25 minutes · multi-step one-variable linear equations</p>
 </div></header>
 <div class="wrap">
   <section class="start" id="start">
     <h2>Before you begin</h2>
     <ul>
       <li>Each problem has one correct answer, A–D. Every correct answer is worth 1 point, so answer everything.</li>
-      <li>Problems 1–6 ask you to solve an equation for x. Problems 7–10 are word problems: write an equation, then solve it.</li>
+      <li>Problems 1–6 ask you to solve an equation (the letter changes each time). Problems 7–10 are word problems: write an equation, then solve it.</li>
       <li>Show your steps on scratch paper. No calculators.</li>
       <li>The clock starts when you press Start. When time runs out the worksheet is graded automatically.</li>
     </ul>
     <label class="nm" for="name">Student name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
-    <div class="actions"><button class="btn" id="go" type="button">Start the 20-minute test</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
+    <div class="actions"><button class="btn" id="go" type="button">Start the 25-minute test</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
     <p class="note">All problems are original practice problems.</p>
   </section>
 </div>
@@ -72,7 +72,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 @media(max-width:600px){.sheet a{width:22px;height:22px;font-size:10px}.clock{font-size:20px}}
 </style>
 <div class="bar" id="bar"><div class="wrap">
-  <span class="clock" id="clock">20:00</span>
+  <span class="clock" id="clock">25:00</span>
   <nav class="sheet" id="sheet" aria-label="Answer sheet"></nav>
 </div></div>
 
@@ -155,12 +155,12 @@ const DS='stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" fill="
 const SH='fill="var(--blue)" fill-opacity=".25"';
 const T={"E": "Solving equations", "W": "Word problems"};
 const Q=[
-{t:'E', q:'Solve for x:  x + 7 = 15', o:['6','7','8','22'], a:2, why:'Subtract 7 from both sides: x = 15 − 7 = 8.'},
-{t:'E', q:'Solve for x:  4x = 28', o:['4','7','24','32'], a:1, why:'Divide both sides by 4: x = 28 ÷ 4 = 7.'},
-{t:'E', q:'Solve for x:  x ÷ 3 = 6', o:['2','3','9','18'], a:3, why:'Multiply both sides by 3: x = 6 × 3 = 18.'},
-{t:'E', q:'Solve for x:  2x + 5 = 17', o:['6','11','12','22'], a:0, why:'Subtract 5 first: 2x = 12. Then divide by 2: x = 6.'},
-{t:'E', q:'Solve for x:  3(x − 2) = 21', o:['5','7','9','25'], a:2, why:'Divide both sides by 3: x − 2 = 7. Then add 2: x = 9.'},
-{t:'E', q:'Solve for x:  7x + 4 = 3x + 20', o:['1.6','4','6','16'], a:1, why:'Subtract 3x from both sides: 4x + 4 = 20. Subtract 4: 4x = 16, so x = 4.'},
+{t:'E', q:'Solve for n:  5n − 9 = 3n + 7', o:['−1','8','11','16'], a:1, why:'Subtract 3n from both sides: 2n − 9 = 7. Add 9: 2n = 16, so n = 8.'},
+{t:'E', q:'Solve for y:  4(2y − 3) = 5y + 6', o:['−2','1','3','6'], a:3, why:'Distribute: 8y − 12 = 5y + 6. Subtract 5y: 3y − 12 = 6. Add 12: 3y = 18, so y = 6.'},
+{t:'E', q:'Solve for k:  7 − 2(k + 4) = 3k − 11', o:['2','4','5','10'], a:0, why:'Distribute the −2: 7 − 2k − 8 = 3k − 11, so −1 − 2k = 3k − 11. Add 2k and add 11: 10 = 5k, so k = 2.'},
+{t:'E', q:'Solve for m:  m/3 + 4 = m/2 − 1', o:['5','18','30','36'], a:2, why:'Multiply every term by 6 to clear the fractions: 2m + 24 = 3m − 6. Subtract 2m and add 6: m = 30.'},
+{t:'E', q:'Solve for p:  0.4p + 3 = 0.1p + 9.6', o:['2.2','6.6','22','66'], a:2, why:'Subtract 0.1p and 3: 0.3p = 6.6. Divide by 0.3: p = 22.'},
+{t:'E', q:'Solve for w:  −3(w − 5) = 2w − 10', o:['1','5','15','25'], a:1, why:'Distribute: −3w + 15 = 2w − 10. Add 3w and add 10: 25 = 5w, so w = 5. (Watch the sign: −3 × −5 = +15.)'},
 {t:'W', q:'Maya had some stickers. Her friend gave her 12 more, and now she has 30 stickers. How many stickers did Maya start with?', o:['18','24','32','42'], a:0, why:'Let s be the starting number: s + 12 = 30, so s = 30 − 12 = 18.'},
 {t:'W', q:'Four movie tickets and a $6 bucket of popcorn cost $38 in all. Every ticket costs the same. How much is one ticket?', o:['$8','$11','$32','$44'], a:0, why:'Let t be the ticket price: 4t + 6 = 38. Subtract 6: 4t = 32, so t = $8.'},
 {t:'W', q:'A gym charges a $20 sign-up fee plus $15 per month. Leo paid $110 in total. How many months did he pay for?', o:['3','5','5.5','6'], a:3, why:'Let m be the months: 20 + 15m = 110. Subtract 20: 15m = 90, so m = 6.'},
@@ -176,7 +176,7 @@ form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline
 sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
 const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
 form.addEventListener('change',e=>{const i=+e.target.name.slice(1);$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
-let left=1200,timer=null,done=false,started=0;
+let left=1500,timer=null,done=false,started=0;
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function tick(){left--;clock.textContent=fmt(Math.max(left,0));clock.classList.toggle('low',left<=300);if(left<=0)grade(true)}
 let who='';
@@ -200,7 +200,7 @@ function grade(timeUp){
     card.querySelector('.why').textContent=(ok?'Correct. ':v<0?`Left blank. Answer: (${L[x.a]}). `:`Answer: (${L[x.a]}). `)+x.why;
     const b=$('s'+i);b.classList.remove('done');b.classList.add(ok?'ok':'no');
   });
-  const used=Math.min(1200,Math.round((Date.now()-started)/1000));
+  const used=Math.min(1500,Math.round((Date.now()-started)/1000));
   $('scoreTxt').textContent=`${s}/${Q.length}`;
   $('scoreHead').textContent=timeUp?'Time’s up!':s>=.84*Q.length?'Outstanding!':s>=.68*Q.length?'Excellent work!':s>=.48*Q.length?'Solid result':'Good practice run';
   $('scoreSub').textContent=`Time used: ${fmt(used)}. Each problem below now shows the correct answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
@@ -216,7 +216,7 @@ function buildTxt(d){
   const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/Q.length*100);
   const lines=[document.title+' — Results','='.repeat(document.title.length+10),'',
    'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
-   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time used:  '+d.used+' of 20:00'+(d.timeUp?' (time ran out)':''),'',
+   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time used:  '+d.used+' of 25:00'+(d.timeUp?' (time ran out)':''),'',
    'Score by topic','--------------',...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
    'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',14)+pad('Correct',10)+'Result',
    ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v===x.a?' ':'x')+(i+1),5)+pad(v<0?'-':L[v],14)+pad(L[x.a],10)+(v===x.a?'correct':v<0?'blank':'wrong')}),'',
@@ -253,7 +253,7 @@ $('share').addEventListener('click',async()=>{
   b.textContent=ok?'Copied! Paste it into a text or email':'Copy failed';setTimeout(()=>b.textContent='Share (copy results)',2500);
 });
 $('retry').addEventListener('click',()=>{
-  form.reset();done=false;$('mailNote').textContent='';$('remail').hidden=true;left=1200;clock.textContent='20:00';clock.classList.remove('low');warn.dataset.ok='';
+  form.reset();done=false;$('mailNote').textContent='';$('remail').hidden=true;left=1500;clock.textContent='25:00';clock.classList.remove('low');warn.dataset.ok='';
   $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
   Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
   started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
