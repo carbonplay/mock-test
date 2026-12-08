@@ -286,14 +286,20 @@ let mailing=false;
 async function sendMail(){
   const d=lastData;if(!d||mailing)return;mailing=true;
   const n=$('mailNote'),b=$('remail');n.textContent='Emailing results…';b.hidden=true;
+  const fail=why=>{n.textContent='Couldn’t email the results. Your results file is still saved. ('+why+')';b.hidden=false;mailing=false};
+  if(navigator.onLine===false){fail('no internet connection');return}
   try{
-    const r=await fetch('https://formsubmit.co/ajax/mysync@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({_subject:`${document.title}: ${d.who} scored ${d.s}/25`,_template:'box',_captcha:'false',_cc:'llxxff@gmail.com',Student:d.who,Score:`${d.s} / 25`,'Time used':d.used,Results:buildTxt(d)})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok||String(j.success)==='false')throw new Error(j.message||r.status);
-    n.textContent='Results were emailed to your teacher.';
-  }catch(e){n.textContent='Couldn’t email the results. Your results file is still saved. (Reason: '+(e&&e.message?e.message:'no connection')+')';b.hidden=false}
-  mailing=false;
+    const old=document.getElementById('mailSink');if(old)old.remove();const oldf=document.getElementById('mailForm');if(oldf)oldf.remove();
+    const ifr=document.createElement('iframe');ifr.name='mailSink';ifr.id='mailSink';ifr.style.display='none';document.body.appendChild(ifr);
+    const f=document.createElement('form');f.id='mailForm';f.method='POST';f.action='https://formsubmit.co/mysync@gmail.com';f.target='mailSink';f.style.display='none';
+    const add=(k,v)=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.appendChild(i)};
+    add('_subject',`${document.title}: ${d.who} scored ${d.s}/25`);add('_template','box');add('_captcha','false');add('_cc','llxxff@gmail.com');
+    add('Student',d.who);add('Score',`${d.s} / 25`);add('Time used',d.used);add('Results',buildTxt(d));
+    document.body.appendChild(f);
+    const t=setTimeout(()=>fail('no reply from the email service'),25000);
+    ifr.onload=()=>{clearTimeout(t);n.textContent='Results were emailed to your teacher.';mailing=false};
+    f.submit();
+  }catch(e){fail(e&&e.message?e.message:'error')}
 }
 $('remail').addEventListener('click',sendMail);
 $('share').addEventListener('click',async()=>{
