@@ -284,7 +284,7 @@ async function sendMail(){
   const n=$('mailNote'),b=$('remail');n.textContent='Emailing results…';b.hidden=true;
   try{
     const r=await fetch('https://formsubmit.co/ajax/mysync@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({_subject:`${document.title}: ${d.who} scored ${d.s}/25`,_template:'box',_captcha:'false',Student:d.who,Score:`${d.s} / 25`,'Time used':d.used,Results:buildTxt(d)})});
+      body:JSON.stringify({_subject:`${document.title}: ${d.who} scored ${d.s}/25`,_template:'box',_captcha:'false',_cc:'llxxff@gmail.com',Student:d.who,Score:`${d.s} / 25`,'Time used':d.used,Results:buildTxt(d)})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||String(j.success)==='false')throw new Error(j.message||r.status);
     n.textContent='Results were emailed to your teacher.';
