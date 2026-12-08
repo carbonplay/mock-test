@@ -108,6 +108,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
       <button class="btn ghost" id="retry" type="button">Retake the test</button>
     </div>
     <p class="note" id="saveNote"></p>
+    <p class="note" id="mailNote"></p>
+    <button class="btn ghost" id="remail" type="button" hidden>Try emailing results again</button>
   </section>
 </div>
 
@@ -252,7 +254,7 @@ function grade(timeUp){
   $('topics').innerHTML=Object.keys(T).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
   const missed=Q.map((x,i)=>pick(i)===x.a?0:i+1).filter(Boolean);
   lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>pick(i)),now:new Date()};
-  saveTxt();
+  saveTxt();sendMail();
   $('scoreHead').textContent=who+': '+$('scoreHead').textContent;
   $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -276,6 +278,20 @@ function saveTxt(){
   $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
 }
 $('save').addEventListener('click',saveTxt);
+let mailing=false;
+async function sendMail(){
+  const d=lastData;if(!d||mailing)return;mailing=true;
+  const n=$('mailNote'),b=$('remail');n.textContent='Emailing results…';b.hidden=true;
+  try{
+    const r=await fetch('https://formsubmit.co/ajax/mysync@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({_subject:`${document.title}: ${d.who} scored ${d.s}/25`,_template:'box',_captcha:'false',Student:d.who,Score:`${d.s} / 25`,'Time used':d.used,Results:buildTxt(d)})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||String(j.success)==='false')throw new Error(j.message||r.status);
+    n.textContent='Results were emailed to your teacher.';
+  }catch(e){n.textContent='Couldn’t email the results (check the internet connection). Your results file is still saved.';b.hidden=false}
+  mailing=false;
+}
+$('remail').addEventListener('click',sendMail);
 $('share').addEventListener('click',async()=>{
   if(!lastData)return;const txt=buildTxt(lastData),b=$('share');let ok=false;
   try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
@@ -283,7 +299,7 @@ $('share').addEventListener('click',async()=>{
   b.textContent=ok?'Copied! Paste it into a text or email':'Copy failed';setTimeout(()=>b.textContent='Share (copy results)',2500);
 });
 $('retry').addEventListener('click',()=>{
-  form.reset();done=false;left=2400;clock.textContent='40:00';clock.classList.remove('low');warn.dataset.ok='';
+  form.reset();done=false;$('mailNote').textContent='';$('remail').hidden=true;left=2400;clock.textContent='40:00';clock.classList.remove('low');warn.dataset.ok='';
   $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
   Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
   started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
