@@ -42,7 +42,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 </style>
 <header><div class="wrap">
   <h1>PreAlgebra Worksheet 5: Simplifying Expressions</h1>
-  <p>10 problems · no time limit · combining like terms, distributing, fractions</p>
+  <p>10 problems · 25 minutes · combining like terms, distributing, fractions</p>
 </div></header>
 <div class="wrap">
   <section class="start" id="start">
@@ -50,11 +50,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     <ul>
       <li>Each problem has one correct answer, A–D. Every correct answer is worth 1 point.</li>
       <li>Problems 1–4: combine like terms. Problems 5–7: distribute, then combine. Problems 8–10: fractions.</li>
-      <li>There is no time limit. The clock counts up so you can see how long you took, and your time is saved with your results.</li>
-      <li>Show your steps on scratch paper. No calculators. Press Submit when you&#x27;re done.</li>
+      <li>Show your steps on scratch paper. No calculators.</li>
+      <li>The clock starts when you press Start and counts down from 25 minutes. When time runs out the worksheet is graded automatically.</li>
     </ul>
     <label class="nm" for="name">Student name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
-    <div class="actions"><button class="btn" id="go" type="button">Start the worksheet</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
+    <div class="actions"><button class="btn" id="go" type="button">Start the 25-minute test</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
     <p class="note">All problems are original practice problems.</p>
   </section>
 </div>
@@ -73,7 +73,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 @media(max-width:600px){.sheet a{width:22px;height:22px;font-size:10px}.clock{font-size:20px}}
 </style>
 <div class="bar" id="bar"><div class="wrap">
-  <span class="clock" id="clock">0:00</span>
+  <span class="clock" id="clock">25:00</span>
   <nav class="sheet" id="sheet" aria-label="Answer sheet"></nav>
 </div></div>
 
@@ -185,9 +185,9 @@ form.querySelectorAll('.opts').forEach(o=>{const m=Math.max(...[...o.querySelect
 sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
 const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
 form.addEventListener('change',e=>{const i=+e.target.name.slice(1);$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
-let left=0,timer=null,done=false,started=0;
+let left=1500,timer=null,done=false,started=0;
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-function tick(){left=Math.round((Date.now()-started)/1000);clock.textContent=fmt(left)}
+function tick(){left--;clock.textContent=fmt(Math.max(left,0));clock.classList.toggle('low',left<=300);if(left<=0)grade(true)}
 let who='';
 $('go').addEventListener('click',()=>{who=$('name').value.trim();if(!who){$('nwarn').hidden=false;$('name').focus();return}$('nwarn').hidden=true;$('start').style.display='none';$('bar').classList.add('on');$('main').classList.add('on');started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0})});
 $('submit').addEventListener('click',()=>{
@@ -209,10 +209,10 @@ function grade(timeUp){
     card.querySelector('.why').textContent=(ok?'Correct. ':v<0?`Left blank. Answer: (${L[x.a]}). `:`Answer: (${L[x.a]}). `)+x.why;
     const b=$('s'+i);b.classList.remove('done');b.classList.add(ok?'ok':'no');
   });
-  const used=Math.round((Date.now()-started)/1000);
+  const used=Math.min(1500,Math.round((Date.now()-started)/1000));
   $('scoreTxt').textContent=`${s}/${Q.length}`;
   $('scoreHead').textContent=timeUp?'Time’s up!':s>=.84*Q.length?'Outstanding!':s>=.68*Q.length?'Excellent work!':s>=.48*Q.length?'Solid result':'Good practice run';
-  $('scoreSub').textContent=`Time spent: ${fmt(used)}. Each problem below now shows the correct answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
+  $('scoreSub').textContent=`Time used: ${fmt(used)}. Each problem below now shows the correct answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
   $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
   const missed=Q.map((x,i)=>pick(i)===x.a?0:i+1).filter(Boolean);
   lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>pick(i)),now:new Date()};
@@ -225,7 +225,7 @@ function buildTxt(d){
   const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/Q.length*100);
   const lines=[document.title+' — Results','='.repeat(document.title.length+10),'',
    'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
-   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time spent: '+d.used,'',
+   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time used:  '+d.used+' of 25:00'+(d.timeUp?' (time ran out)':''),'',
    'Score by topic','--------------',...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
    'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',14)+pad('Correct',10)+'Result',
    ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v===x.a?' ':'x')+(i+1),5)+pad(v<0?'-':L[v],14)+pad(L[x.a],10)+(v===x.a?'correct':v<0?'blank':'wrong')}),'',
@@ -247,7 +247,7 @@ async function sendMail(){
   try{
     const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${d.s}/${Q.length}`,from_name:'Mock Tests',
-        Student:d.who,Score:`${d.s} / ${Q.length}`,'Time spent':d.used,Results:buildTxt(d)})});
+        Student:d.who,Score:`${d.s} / ${Q.length}`,'Time used':d.used,Results:buildTxt(d)})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.success)throw new Error(j.message||('error '+r.status));
     n.textContent='Results were emailed to your teacher.';
@@ -262,7 +262,7 @@ $('share').addEventListener('click',async()=>{
   b.textContent=ok?'Copied! Paste it into a text or email':'Copy failed';setTimeout(()=>b.textContent='Share (copy results)',2500);
 });
 $('retry').addEventListener('click',()=>{
-  form.reset();done=false;$('mailNote').textContent='';$('remail').hidden=true;left=0;clock.textContent='0:00';clock.classList.remove('low');warn.dataset.ok='';
+  form.reset();done=false;$('mailNote').textContent='';$('remail').hidden=true;left=1500;clock.textContent='25:00';clock.classList.remove('low');warn.dataset.ok='';
   $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
   Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
   started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
