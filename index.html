@@ -36,6 +36,8 @@ details.prev[open] summary::before{content:"▾"}
 details.prev summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
 details.prev .list{margin-top:8px}
 details.prev a.t{opacity:.85}
+h2.sec{font-size:18px;margin:22px 0 10px}
+h2.sec:first-of-type{margin-top:4px}
 .empty{background:var(--paper);border:1px dashed var(--line);border-radius:16px;padding:22px;color:var(--muted)}
 footer{padding:0 16px 30px;color:var(--muted);font-size:13px}
 </style>
@@ -49,7 +51,7 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:13px}
 <main class="in" id="panel" role="tabpanel"></main>
 <footer class="in">Original practice problems. Results are saved as a text file and emailed when each test is graded.</footer>
 
-<!-- EXAMS: one entry per tab. Add a test by appending to its "tests" list; add an exam by appending a new object. A test with "previous": true is listed in the collapsed Previous section. -->
+<!-- EXAMS: one entry per tab. Add a test by appending to its "tests" list; add an exam by appending a new object. A test with "previous": true is listed in the collapsed Previous section. Tests with a "section" name are grouped under that heading, in order of first appearance. -->
 <script type="application/json" id="exams">
 [
   {
@@ -85,9 +87,14 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:13px}
   {
     "id": "physics",
     "name": "Physics",
-    "blurb": "Introductory mechanics at F=ma contest level · choices A–E · g = 10 m/s² · 1 point each",
+    "blurb": "Introductory mechanics · g = 10 m/s² · 1 point each · no time limit, time spent is tracked",
     "tests": [
-      {"file": "Physics/physics-worksheet-1.html", "title": "Worksheet 1: Mechanics (F=ma level)", "note": "25 problems, A–E · no time limit, time spent is tracked"}
+      {"file": "Physics/intro-1.html", "title": "Intro Worksheet 1: Mechanics", "note": "25 problems, A–D · motion, forces, energy, momentum", "section": "Intro"},
+      {"file": "Physics/intro-2.html", "title": "Intro Worksheet 2: Mechanics", "note": "25 problems, A–D · motion, forces, energy, momentum", "section": "Intro"},
+      {"file": "Physics/intro-3.html", "title": "Intro Worksheet 3: Mechanics", "note": "25 problems, A–D · motion, forces, energy, momentum", "section": "Intro"},
+      {"file": "Physics/intro-4.html", "title": "Intro Worksheet 4: Mechanics", "note": "25 problems, A–D · motion, forces, energy, momentum", "section": "Intro"},
+      {"file": "Physics/intro-5.html", "title": "Intro Worksheet 5: Mechanics", "note": "25 problems, A–D · motion, forces, energy, momentum", "section": "Intro"},
+      {"file": "Physics/fma-1.html", "title": "F=ma Practice 1: Mechanics", "note": "25 problems, A–E · contest-level difficulty", "section": "F=ma"}
     ]
   }
 ]
@@ -105,7 +112,7 @@ function show(){
   const card=(t,i)=>`<a class="t" href="${esc(t.file)}"><b>${esc((String(t.title).match(/(\d+)\s*(?::|$)/)||[])[1]||i+1)}</b><div><span>${esc(t.title)}</span><small>${esc(t.note||'')}</small></div></a>`;
   const cur=e.tests.filter(t=>!t.previous),prev=e.tests.filter(t=>t.previous);
   panel.innerHTML=`<p class="blurb">${esc(e.blurb||'')}</p>`
-    +(cur.length?`<div class="list">${cur.map(card).join('')}</div>`:`<div class="empty">No tests here yet.</div>`)
+    +(cur.length?[...new Set(cur.map(t=>t.section||''))].map(sec=>(sec?`<h2 class="sec">${esc(sec)}</h2>`:'')+`<div class="list">${cur.filter(t=>(t.section||'')===sec).map(card).join('')}</div>`).join(''):`<div class="empty">No tests here yet.</div>`)
     +(prev.length?`<details class="prev"><summary>Previous (${prev.length})</summary><div class="list">${prev.map(card).join('')}</div></details>`:'');
   document.title=e.name+' · Mock Tests';
 }

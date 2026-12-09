@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics F=ma Practice 1: Mechanics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: serious but friendly contest practice
+   IDEA: a contest booklet plus a bubble answer sheet, graded in red pen
+   PICTURE: the answer-sheet grid of bubbles + a live countdown clock; figures drawn per problem
+   COLOUR and TYPE: paper white, contest blue, red-pen accent; Lexend, Kalam for pen marks
+   LAYOUT: start card → sticky clock/answer-sheet bar → one column of problems → results */
+:root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0c1828);--paper:light-dark(#fff,#13233a);--grid:light-dark(#dfe8f4,#1d3150);--ink:light-dark(#13213a,#e6eef8);--muted:light-dark(#5a6b82,#9fb1c8);--blue:light-dark(#1c55b0,#82b2ff);--red:light-dark(#d62839,#ff6b78);--green:light-dark(#18864b,#5fd497);--line:light-dark(#c9d7ea,#2a4362)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px}
+button{font:inherit}
+.btn{min-height:48px;padding:0 28px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:var(--paper);font-weight:700;font-size:17px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15;margin:0 2px}.fr>span+span{border-top:1.5px solid currentColor}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:var(--paper);padding:28px 0 22px}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;opacity:.92}
+.start{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin:22px 0}
+.start h2{margin:0 0 8px;font-size:22px}
+.start ul{margin:0 0 16px;padding-left:20px}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.nm{display:block;font-weight:600;margin:0 0 14px}
+.nm input{display:block;width:100%;max-width:360px;margin-top:6px;min-height:48px;padding:0 14px;font:16px Lexend,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.nm input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+<header><div class="wrap">
+  <h1>Physics F=ma Practice 1: Mechanics</h1>
+  <p>25 problems · no time limit · difficulty matched to the F=ma contest</p>
+</div></header>
+<div class="wrap">
+  <section class="start" id="start">
+    <h2>Before you begin</h2>
+    <ul>
+      <li>Each problem has one correct answer, A–E. Every correct answer is worth 1 point, and wrong answers cost nothing, so answer everything.</li>
+      <li>Use g = 10 m/s² for gravity, and ignore air resistance unless a problem says otherwise.</li>
+      <li>Problems get harder as you go: 1–9 motion and forces, 10–20 energy, momentum, circular motion and gravity, 21–25 rotation, oscillation and multi-step problems.</li>
+      <li>There is no time limit. The clock counts up so you can see how long you took (the real F=ma gives 75 minutes for 25 problems).</li>
+      <li>Scratch paper and a simple calculator are allowed. Press Submit when you&#x27;re done.</li>
+    </ul>
+    <label class="nm" for="name">Student name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
+    <div class="actions"><button class="btn" id="go" type="button">Start the worksheet</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
+    <p class="note">All problems are original practice problems written in the F=ma style. They are not taken from real contests.</p>
+  </section>
+</div>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:none}
+.bar.on{display:block}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding-block:8px}
+.clock{font:700 26px/1 Lexend,sans-serif;font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+.clock.low{color:var(--red)}
+.sheet{flex:1;display:flex;flex-wrap:wrap;gap:4px}
+.sheet a{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none}
+.sheet a.done{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.sheet a.ok{background:var(--green);border-color:var(--green);color:var(--paper)}
+.sheet a.no{background:var(--red);border-color:var(--red);color:var(--paper)}
+@media(max-width:600px){.sheet a{width:22px;height:22px;font-size:10px}.clock{font-size:20px}}
+</style>
+<div class="bar" id="bar"><div class="wrap">
+  <span class="clock" id="clock">0:00</span>
+  <nav class="sheet" id="sheet" aria-label="Answer sheet"></nav>
+</div></div>
+
+<style>
+.result{display:none;margin:22px 0 0;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:22px}
+.result.show{display:block}
+.rtop{display:flex;align-items:center;gap:22px}
+.ring{flex:none;width:136px;height:136px;position:relative}
+.ring svg{width:100%;height:100%}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 36px/1 Kalam,cursive;color:var(--red)}
+.result h2{font-size:24px;margin:0 0 4px}
+.result p{margin:0 0 10px;color:var(--muted)}
+.topics{display:grid;gap:8px;margin:18px 0 16px}
+.trow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.tbar{height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--blue)}
+.trow span:last-child{text-align:right;font-weight:600;white-space:nowrap}
+@media(max-width:520px){.rtop{flex-direction:column;text-align:center}.trow{grid-template-columns:minmax(0,1fr) 3.5em}.tbar{grid-column:1/-1;order:3}}
+</style>
+<div class="wrap">
+  <section class="result" id="result" aria-live="polite">
+    <div class="rtop">
+      <div class="ring"><svg viewBox="0 0 130 130"><path d="M65 10c32 0 56 22 56 54s-24 56-58 55C31 118 9 94 10 63 11 35 33 13 70 12" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/></svg><b id="scoreTxt">0</b></div>
+      <div>
+        <h2 id="scoreHead">Results</h2>
+        <p id="scoreSub"></p>
+      </div>
+    </div>
+    <div class="topics" id="topics"></div>
+    <div class="actions">
+      <button class="btn" id="share" type="button">Share (copy results)</button>
+      <button class="btn ghost" id="save" type="button">Save results again</button>
+      <button class="btn ghost" id="retry" type="button">Retake the test</button>
+    </div>
+    <p class="note" id="saveNote"></p>
+    <p class="note" id="mailNote"></p>
+    <button class="btn ghost" id="remail" type="button" hidden>Try emailing results again</button>
+  </section>
+</div>
+
+<style>
+main{padding:20px 0 40px;display:none}
+main.on{display:block}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px;position:relative;scroll-margin-top:70px}
+.q.right{box-shadow:0 0 0 2px var(--green) inset}
+.q.wrong{box-shadow:0 0 0 2px var(--red) inset}
+.qh{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:var(--paper);display:grid;place-items:center;font-weight:700}
+.qt{font-size:17px;margin:4px 0 6px}
+.tag{font-size:12px;color:var(--muted)}
+.fig{display:block;width:220px;max-width:100%;height:auto;margin:12px auto 4px;color:var(--ink)}
+.fig text{font:600 12px Lexend,sans-serif;fill:currentColor}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:12px}
+.opt{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--blue);flex:none;margin:0}
+.opt span{white-space:nowrap}
+.opt:has(input:checked){border-color:var(--blue);background:light-dark(#e8f0fc,#1a3354)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.opt.correct{border-color:var(--green);background:light-dark(#e5f6ec,#123a26)}
+.opt.picked-wrong{border-color:var(--red);background:light-dark(#fde8ea,#3d1a20)}
+.mark{position:absolute;top:10px;right:16px;font:700 30px/1 Kalam,cursive}
+.right .mark{color:var(--green)}.wrong .mark{color:var(--red)}
+.why{display:none;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:light-dark(#f2f6fc,#0f1e33);border-left:4px solid var(--blue);font-size:15px}
+.locked .why{display:block}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.warn{color:var(--red);font-weight:600;margin:0}
+</style>
+<main class="wrap" id="main">
+  <form id="quiz" novalidate></form>
+  <div class="actions">
+    <button class="btn" id="submit" type="button">Submit test</button>
+    <p class="warn" id="warn" hidden></p>
+  </div>
+</main>
+
+<script>
+{
+const S='stroke="currentColor" stroke-width="1.8" fill="none"';
+const DS='stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" fill="none"';
+const SH='fill="var(--blue)" fill-opacity=".25"';
+const T={"K": "Kinematics & units", "F": "Forces & statics", "C": "Circular motion & gravity", "E": "Energy & momentum", "R": "Rotation & oscillation"};
+const Q=[];
+{
+const F5=`<svg class="fig" viewBox="0 0 230 170"><g stroke="currentColor" stroke-width="1.2"><line x1="40" y1="85" x2="215" y2="85"/><line x1="40" y1="155" x2="40" y2="15"/></g><line x1="40" y1="25" x2="190" y2="145" ${S} stroke-width="2.4"/><line x1="40" y1="145" x2="190" y2="145" ${DS}/><line x1="190" y1="85" x2="190" y2="145" ${DS}/><text x="24" y="29">6</text><text x="16" y="149">−6</text><text x="28" y="98">0</text><text x="186" y="80">6</text><text x="196" y="100">t (s)</text><text x="6" y="12">v (m/s)</text></svg>`;
+const F17=`<svg class="fig" viewBox="0 0 230 165"><g stroke="currentColor" stroke-width="1.2"><line x1="40" y1="135" x2="215" y2="135"/><line x1="40" y1="135" x2="40" y2="15"/></g><polygon points="40,135 110,35 180,135" ${SH} stroke="currentColor" stroke-width="2.2"/><line x1="40" y1="35" x2="110" y2="35" ${DS}/><text x="8" y="39">400</text><text x="30" y="151">0</text><text x="96" y="151">0.01</text><text x="166" y="151">0.02</text><text x="172" y="163">t (s)</text><text x="6" y="12">F (N)</text></svg>`;
+Q.push(
+{t:'K', q:'The drag force on a sphere moving through air is F = C ρ<sup>a</sup> v<sup>b</sup> r<sup>c</sup>, where C has no units, ρ is the air’s density (kg/m³), v is the speed and r is the radius. What are the exponents (a, b, c)?', o:['(1, 1, 1)','(1, 1, 2)','(1, 2, 1)','(1, 2, 2)','(2, 1, 2)'], a:3, why:'Match units with N = kg·m/s². ρ gives kg/m³, so a = 1. Only v has seconds, so s⁻² needs b = 2. Then the meters: −3 + 2 + c = 1, so c = 2.'},
+{t:'K', q:'A car starts from rest with constant acceleration. Between t = 2 s and t = 3 s it travels 10 m. How far does it travel in the first 5 s?', o:['20 m','30 m','40 m','50 m','60 m'], a:4, why:'From rest, d = ½at². From t = 2 to 3 s: ½a(9 − 4) = 2.5a = 10, so a = 4 m/s². In 5 s: ½ × 4 × 25 = 50 m.'},
+{t:'K', q:'A ball is thrown straight up and comes back to the thrower’s hand 4.0 s later. How high above the hand did it rise?', o:['10 m','20 m','40 m','80 m','160 m'], a:1, why:'It takes 2.0 s to go up and 2.0 s to come down. Falling from rest for 2.0 s covers ½ × 10 × 2² = 20 m.'},
+{t:'K', q:'From the top of a cliff, ball 1 is thrown at 15 m/s at 30° above the horizontal, and ball 2 is thrown at 15 m/s at 30° below the horizontal. Ignoring air resistance, which ball is moving faster when it hits the ground below?', o:['They hit with the same speed','Ball 1','Ball 2','It depends on the height of the cliff','It depends on the masses of the balls'], a:0, why:'Use energy: both start with the same speed at the same height, and both lose the same potential energy, so both end with the same kinetic energy and the same speed. Ball 1 just takes longer.'},
+{t:'K', q:'The graph shows the velocity of an object moving along a line. What total distance does it travel from t = 0 to t = 6 s?', fig:F5, o:['0 m','6 m','9 m','18 m','36 m'], a:3, why:'The velocity hits 0 at t = 3 s. Forward area: ½ × 3 × 6 = 9 m. Backward area: another 9 m. The displacement is 0, but the distance is 9 + 9 = 18 m.'},
+{t:'K', q:'A river 200 m wide flows at 3 m/s. A boat moves at 5 m/s relative to the water and is aimed so that it travels straight across, landing directly opposite its start. How long does the crossing take?', o:['25 s','33 s','40 s','50 s','67 s'], a:3, why:'The boat must point partly upstream to cancel the 3 m/s current. Its speed straight across is √(5² − 3²) = 4 m/s, so the time is 200 ÷ 4 = 50 s.'},
+{t:'F', q:'Blocks of 2 kg and 3 kg sit side by side on a frictionless floor. A 20 N horizontal force pushes on the 2 kg block, which pushes the 3 kg block. What force does the 2 kg block exert on the 3 kg block?', o:['4 N','6 N','8 N','10 N','12 N'], a:4, why:'Both blocks share a = 20 N ÷ 5 kg = 4 m/s². The only horizontal force on the 3 kg block is the push from the 2 kg block: 3 × 4 = 12 N.'},
+{t:'F', q:'A block rests on a ramp. The coefficient of static friction is 0.75. As the ramp is slowly tilted up, at what angle does the block start to slide?', o:['30°','37°','41°','45°','53°'], a:1, why:'Sliding starts when mg sin θ = μ mg cos θ, so tan θ = μ = 0.75. That is a 3-4-5 triangle angle: θ ≈ 37°.'},
+{t:'F', q:'A 10 kg lamp hangs from the middle of a rope. Each half of the rope makes 30° with the horizontal. What is the tension in the rope?', o:['100 N','115 N','141 N','173 N','200 N'], a:0, why:'The vertical parts of the two tensions hold up the 100 N weight: 2T sin 30° = 100, so T = 100 N. A rope closer to horizontal needs more tension.'},
+{t:'C', q:'A car drives around a flat, unbanked curve of radius 50 m. The coefficient of static friction between the tires and road is 0.8. What is the fastest it can go without sliding?', o:['5 m/s','7 m/s','10 m/s','14 m/s','20 m/s'], a:4, why:'Friction supplies the centripetal force: μmg = mv²/r, so v = √(μgr) = √(0.8 × 10 × 50) = √400 = 20 m/s.'},
+{t:'C', q:'A small block slides from rest down a frictionless track and then around a vertical loop of radius 2.5 m. What is the lowest starting height (above the bottom of the loop) that lets the block stay on the track the whole way around?', o:['2.5 m','5.0 m','6.25 m','7.5 m','10 m'], a:2, why:'At the top of the loop, gravity alone must supply the centripetal force: v² = gR. Energy: mgh = mg(2R) + ½m(gR), so h = 2.5R = 6.25 m. (5 m just reaches the top height, with no speed left.)'},
+{t:'E', q:'A 0.5 kg block on a frictionless table pushes a spring (k = 200 N/m) in by 0.10 m. When released, how fast does the block leave the spring?', o:['2 m/s','2.8 m/s','4 m/s','8 m/s','20 m/s'], a:0, why:'Spring energy becomes kinetic energy: ½kx² = ½ × 200 × 0.01 = 1 J = ½ × 0.5 × v², so v² = 4 and v = 2 m/s.'},
+{t:'E', q:'A block is launched at 10 m/s up a 30° ramp. The coefficient of kinetic friction is 0.29 (so μ cos 30° = 0.25). How far up the ramp does it slide before stopping?', o:['5.0 m','6.7 m','10 m','13 m','20 m'], a:1, why:'Gravity and friction both pull it back down the ramp: a = g(sin 30° + μ cos 30°) = 10(0.5 + 0.25) = 7.5 m/s². Then d = v²/(2a) = 100/15 ≈ 6.7 m.'},
+{t:'E', q:'A 1 kg ball moving at 6 m/s makes a head-on, perfectly elastic collision with a 2 kg ball at rest. What is the 1 kg ball’s velocity afterward? (Positive means its original direction.)', o:['−2 m/s','0 m/s','2 m/s','4 m/s','6 m/s'], a:0, why:'Elastic collision with a target at rest: v₁ = (m₁ − m₂)/(m₁ + m₂) × 6 = (−1/3) × 6 = −2 m/s. It bounces back. (The 2 kg ball leaves at 4 m/s; check: 1·6 = 1·(−2) + 2·4.)'},
+{t:'E', q:'A 3 kg cart at 4 m/s hits a 1 kg cart at rest, and they stick together. What fraction of the original kinetic energy is lost?', o:['1/4','1/3','1/2','2/3','3/4'], a:0, why:'Momentum: 12 = 4v, so v = 3 m/s. KE before: ½·3·16 = 24 J. KE after: ½·4·9 = 18 J. Lost: 6/24 = 1/4.'},
+{t:'E', q:'A 60 kg person stands at one end of a 20 kg boat that is 4 m long and at rest on still water. The person walks to the other end. Ignoring water resistance, how far does the boat move?', o:['0.75 m','1 m','1.5 m','2 m','3 m'], a:4, why:'No outside horizontal force, so the center of mass stays put. If the boat moves d, the person moves 4 − d the other way: 60(4 − d) = 20d, so 240 = 80d and d = 3 m.'},
+{t:'E', q:'A 0.1 kg ball at rest is kicked. The graph shows the force on it versus time. How fast is the ball moving afterward?', fig:F17, o:['0.4 m/s','4 m/s','20 m/s','40 m/s','80 m/s'], a:3, why:'Impulse is the area under the force–time graph: ½ × 0.02 × 400 = 4 N·s. That equals the change in momentum: 4 = 0.1v, so v = 40 m/s.'},
+{t:'C', q:'A planet has twice Earth’s radius and the same average density as Earth. What is the gravitational acceleration at its surface? (Earth: g = 10 m/s²)', o:['5 m/s²','10 m/s²','20 m/s²','40 m/s²','80 m/s²'], a:2, why:'g = GM/R², and with the same density M grows like R³. So g grows like R³/R² = R. Twice the radius gives twice the g: 20 m/s².'},
+{t:'C', q:'Satellite A circles Earth at orbital radius R. Satellite B circles at radius 4R. How many times longer is B’s orbital period than A’s?', o:['2','2.8','4','5.7','8'], a:4, why:'Kepler’s third law: T² is proportional to r³. So T is proportional to r^(3/2) = 4^(3/2) = 8.'},
+{t:'F', q:'A uniform 20 kg plank, 4 m long, rests on supports at both ends. A 40 kg child stands 1 m from the left end. What upward force does the left support exert?', o:['200 N','300 N','400 N','450 N','500 N'], a:2, why:'Take torques about the right end: N_L × 4 = 200 N × 2 m (plank at its middle) + 400 N × 3 m (child) = 1600 N·m. So N_L = 400 N. (Right support: 600 − 400 = 200 N.)'},
+{t:'R', q:'A mass on a spring oscillates with period T. The mass is replaced by one 4 times as heavy, and the spring by one twice as stiff. What is the new period?', o:['T/2','T/√2','T','√2 T','2T'], a:3, why:'T = 2π√(m/k). The ratio m/k becomes (4m)/(2k) = 2(m/k), so the period becomes √2 T.'},
+{t:'C', q:'A 1 kg pendulum bob on a 2 m string is pulled aside until the string makes 60° with the vertical, then released. What is the string tension as the bob passes the lowest point?', o:['10 N','15 N','20 N','25 N','30 N'], a:2, why:'It drops L(1 − cos 60°) = 1 m, so v² = 2g(1) = 20. At the bottom, T − mg = mv²/L: T = 10 + 1 × 20/2 = 20 N.'},
+{t:'R', q:'A solid disk (I = ½MR²) and a thin hoop (I = MR²) are released from rest at the same height on a ramp and roll without slipping. At the bottom, what is the disk’s speed divided by the hoop’s speed?', o:['1','1.15','1.22','1.33','1.41'], a:1, why:'Rolling KE is ½Mv²(1 + I/MR²). Disk: Mgh = ¾Mv², so v² = 4gh/3. Hoop: Mgh = Mv², so v² = gh. Ratio: √(4/3) ≈ 1.15. Size and mass don’t matter, only the shape.'},
+{t:'R', q:'A string wrapped around a solid-disk pulley (mass 4 kg, I = ½MR², frictionless axle) holds a 2 kg block. The block is released. What is its acceleration?', o:['2.5 m/s²','3.3 m/s²','5 m/s²','6.7 m/s²','10 m/s²'], a:2, why:'Block: mg − T = ma. Pulley: TR = Iα = ½MR²(a/R), so T = ½Ma = 2a. Then 20 − 2a = 2a, so a = 5 m/s². The pulley acts like an extra M/2 = 2 kg of mass to accelerate.'},
+{t:'E', q:'A ball is dropped from 3 m onto a hard floor. Each bounce sends it back up at half the speed it hit with. What total distance does it travel before coming to rest?', o:['4 m','5 m','6 m','7.5 m','9 m'], a:1, why:'Half the speed means a quarter of the height (h ∝ v²): bounces reach 0.75 m, 0.1875 m, … Each goes up and down. Total = 3 + 2(0.75 + 0.1875 + …) = 3 + 2 × 0.75/(1 − 1/4) = 3 + 2 = 5 m.'}
+);
+}
+globalThis.__key=Q.map(x=>x.a);
+const L='ABCDE',$=id=>document.getElementById(id);
+const form=$('quiz'),sheet=$('sheet'),warn=$('warn'),clock=$('clock');
+form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline:0"><legend style="position:absolute;left:-9999px">Problem ${i+1}</legend><span class="mark" aria-hidden="true"></span>
+<div class="qh"><span class="num">${i+1}</span><div style="flex:1"><p class="qt">${x.q}</p>${x.fig||''}
+<div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>
+<span class="tag"></span><p class="why"></p></div></div></fieldset>`).join('');
+sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
+const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
+form.addEventListener('change',e=>{const i=+e.target.name.slice(1);$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
+let left=0,timer=null,done=false,started=0;
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function tick(){left=Math.round((Date.now()-started)/1000);clock.textContent=fmt(left)}
+let who='';
+$('go').addEventListener('click',()=>{who=$('name').value.trim();if(!who){$('nwarn').hidden=false;$('name').focus();return}$('nwarn').hidden=true;$('start').style.display='none';$('bar').classList.add('on');$('main').classList.add('on');started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0})});
+$('submit').addEventListener('click',()=>{
+  if(done)return;
+  const miss=Q.map((_,i)=>i).filter(i=>pick(i)<0);
+  if(miss.length&&warn.dataset.ok!=='1'){warn.textContent=`${miss.length} problem${miss.length>1?'s':''} still blank (no penalty for guessing). Press Submit again to finish anyway.`;warn.hidden=false;warn.dataset.ok='1';$('q'+miss[0]).scrollIntoView({behavior:'smooth',block:'start'});return}
+  grade(false);
+});
+function grade(timeUp){
+  done=true;clearInterval(timer);warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;
+  let s=0;const tp={};
+  Q.forEach((x,i)=>{
+    const card=$('q'+i),v=pick(i),labs=card.querySelectorAll('.opt'),ok=v===x.a;
+    tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(ok){s++;tp[x.t][0]++}
+    card.classList.add('locked',ok?'right':'wrong');card.querySelectorAll('input').forEach(r=>r.disabled=true);
+    labs[x.a].classList.add('correct');if(!ok&&v>=0)labs[v].classList.add('picked-wrong');
+    card.querySelector('.mark').textContent=ok?'✓':'✗';
+    card.querySelector('.tag').textContent=T[x.t];
+    card.querySelector('.why').textContent=(ok?'Correct. ':v<0?`Left blank. Answer: (${L[x.a]}). `:`Answer: (${L[x.a]}). `)+x.why;
+    const b=$('s'+i);b.classList.remove('done');b.classList.add(ok?'ok':'no');
+  });
+  const used=Math.round((Date.now()-started)/1000);
+  $('scoreTxt').textContent=`${s}/${Q.length}`;
+  $('scoreHead').textContent=timeUp?'Time’s up!':s>=.84*Q.length?'Outstanding!':s>=.68*Q.length?'Excellent work!':s>=.48*Q.length?'Solid result':'Good practice run';
+  $('scoreSub').textContent=`Time spent: ${fmt(used)}. Each problem below now shows the correct answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
+  $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
+  const missed=Q.map((x,i)=>pick(i)===x.a?0:i+1).filter(Boolean);
+  lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>pick(i)),now:new Date()};
+  saveTxt();sendMail();
+  $('scoreHead').textContent=who+': '+$('scoreHead').textContent;
+  $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+let lastData=null;
+function buildTxt(d){
+  const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/Q.length*100);
+  const lines=[document.title+' — Results','='.repeat(document.title.length+10),'',
+   'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
+   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time spent: '+d.used,'',
+   'Score by topic','--------------',...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
+   'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',14)+pad('Correct',10)+'Result',
+   ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v===x.a?' ':'x')+(i+1),5)+pad(v<0?'-':L[v],14)+pad(L[x.a],10)+(v===x.a?'correct':v<0?'blank':'wrong')}),'',
+   'Missed: '+(d.missed.length?d.missed.join(', '):'none'),''];
+  return lines.join('\r\n');
+}
+function saveTxt(){
+  const d=lastData;if(!d)return;
+  const t=d.now,p2=n=>String(n).padStart(2,'0'),nm=d.who.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'student';
+  const fname=`TestPhys_Fma1_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([buildTxt(d)],{type:'text/plain'}));a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
+}
+$('save').addEventListener('click',saveTxt);
+let mailing=false;
+async function sendMail(){
+  const d=lastData;if(!d||mailing)return;mailing=true;
+  const n=$('mailNote'),b=$('remail');n.textContent='Emailing results…';b.hidden=true;
+  try{
+    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${d.s}/${Q.length}`,from_name:'Mock Tests',
+        Student:d.who,Score:`${d.s} / ${Q.length}`,'Time spent':d.used,Results:buildTxt(d)})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.success)throw new Error(j.message||('error '+r.status));
+    n.textContent='Results were emailed to your teacher.';
+  }catch(e){n.textContent='Couldn’t email the results. Your results file is still saved. ('+(navigator.onLine===false?'no internet connection':(e&&e.message)||'error')+')';b.hidden=false}
+  mailing=false;
+}
+$('remail').addEventListener('click',sendMail);
+$('share').addEventListener('click',async()=>{
+  if(!lastData)return;const txt=buildTxt(lastData),b=$('share');let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(!ok){try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand('copy');ta.remove()}catch(e){}}
+  b.textContent=ok?'Copied! Paste it into a text or email':'Copy failed';setTimeout(()=>b.textContent='Share (copy results)',2500);
+});
+$('retry').addEventListener('click',()=>{
+  form.reset();done=false;$('mailNote').textContent='';$('remail').hidden=true;left=0;clock.textContent='0:00';clock.classList.remove('low');warn.dataset.ok='';
+  $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
+  Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
+  started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
+});
+}
+</script>
+</body>
+</html>

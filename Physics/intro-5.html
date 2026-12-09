@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Physics Worksheet 1: Mechanics (F=ma level)</title>
+<title>Physics Intro Worksheet 5: Mechanics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -41,22 +41,22 @@ header p{margin:0;opacity:.92}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 </style>
 <header><div class="wrap">
-  <h1>Physics Worksheet 1: Mechanics (F=ma level)</h1>
-  <p>25 problems · no time limit · difficulty matched to the F=ma contest</p>
+  <h1>Physics Intro Worksheet 5: Mechanics</h1>
+  <p>25 problems · no time limit · motion, forces, energy and momentum</p>
 </div></header>
 <div class="wrap">
   <section class="start" id="start">
     <h2>Before you begin</h2>
     <ul>
-      <li>Each problem has one correct answer, A–E. Every correct answer is worth 1 point, and wrong answers cost nothing, so answer everything.</li>
+      <li>Each problem has one correct answer, A–D. Every correct answer is worth 1 point.</li>
       <li>Use g = 10 m/s² for gravity, and ignore air resistance unless a problem says otherwise.</li>
-      <li>Problems get harder as you go: 1–9 motion and forces, 10–20 energy, momentum, circular motion and gravity, 21–25 rotation, oscillation and multi-step problems.</li>
-      <li>There is no time limit. The clock counts up so you can see how long you took (the real F=ma gives 75 minutes for 25 problems).</li>
-      <li>Scratch paper and a simple calculator are allowed. Press Submit when you&#x27;re done.</li>
+      <li>Problems get harder as you go. 1–10 check the basic ideas, 11–20 take a calculation or two, and 21–25 take several steps.</li>
+      <li>There is no time limit. The clock counts up so you can see how long you took, and your time is saved with your results.</li>
+      <li>Scratch paper is allowed. A simple calculator is fine, but every problem can be done by hand. Press Submit when you&#x27;re done.</li>
     </ul>
     <label class="nm" for="name">Student name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
     <div class="actions"><button class="btn" id="go" type="button">Start the worksheet</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
-    <p class="note">All problems are original practice problems written in the F=ma style. They are not taken from real contests.</p>
+    <p class="note">All problems are original practice problems.</p>
   </section>
 </div>
 
@@ -155,39 +155,34 @@ main.on{display:block}
 const S='stroke="currentColor" stroke-width="1.8" fill="none"';
 const DS='stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" fill="none"';
 const SH='fill="var(--blue)" fill-opacity=".25"';
-const T={"K": "Kinematics & units", "F": "Forces & statics", "C": "Circular motion & gravity", "E": "Energy & momentum", "R": "Rotation & oscillation"};
-const Q=[];
-{
-const F5=`<svg class="fig" viewBox="0 0 230 170"><g stroke="currentColor" stroke-width="1.2"><line x1="40" y1="85" x2="215" y2="85"/><line x1="40" y1="155" x2="40" y2="15"/></g><line x1="40" y1="25" x2="190" y2="145" ${S} stroke-width="2.4"/><line x1="40" y1="145" x2="190" y2="145" ${DS}/><line x1="190" y1="85" x2="190" y2="145" ${DS}/><text x="24" y="29">6</text><text x="16" y="149">−6</text><text x="28" y="98">0</text><text x="186" y="80">6</text><text x="196" y="100">t (s)</text><text x="6" y="12">v (m/s)</text></svg>`;
-const F17=`<svg class="fig" viewBox="0 0 230 165"><g stroke="currentColor" stroke-width="1.2"><line x1="40" y1="135" x2="215" y2="135"/><line x1="40" y1="135" x2="40" y2="15"/></g><polygon points="40,135 110,35 180,135" ${SH} stroke="currentColor" stroke-width="2.2"/><line x1="40" y1="35" x2="110" y2="35" ${DS}/><text x="8" y="39">400</text><text x="30" y="151">0</text><text x="96" y="151">0.01</text><text x="166" y="151">0.02</text><text x="172" y="163">t (s)</text><text x="6" y="12">F (N)</text></svg>`;
-Q.push(
-{t:'K', q:'The drag force on a sphere moving through air is F = C ρ<sup>a</sup> v<sup>b</sup> r<sup>c</sup>, where C has no units, ρ is the air’s density (kg/m³), v is the speed and r is the radius. What are the exponents (a, b, c)?', o:['(1, 1, 1)','(1, 1, 2)','(1, 2, 1)','(1, 2, 2)','(2, 1, 2)'], a:3, why:'Match units with N = kg·m/s². ρ gives kg/m³, so a = 1. Only v has seconds, so s⁻² needs b = 2. Then the meters: −3 + 2 + c = 1, so c = 2.'},
-{t:'K', q:'A car starts from rest with constant acceleration. Between t = 2 s and t = 3 s it travels 10 m. How far does it travel in the first 5 s?', o:['20 m','30 m','40 m','50 m','60 m'], a:4, why:'From rest, d = ½at². From t = 2 to 3 s: ½a(9 − 4) = 2.5a = 10, so a = 4 m/s². In 5 s: ½ × 4 × 25 = 50 m.'},
-{t:'K', q:'A ball is thrown straight up and comes back to the thrower’s hand 4.0 s later. How high above the hand did it rise?', o:['10 m','20 m','40 m','80 m','160 m'], a:1, why:'It takes 2.0 s to go up and 2.0 s to come down. Falling from rest for 2.0 s covers ½ × 10 × 2² = 20 m.'},
-{t:'K', q:'From the top of a cliff, ball 1 is thrown at 15 m/s at 30° above the horizontal, and ball 2 is thrown at 15 m/s at 30° below the horizontal. Ignoring air resistance, which ball is moving faster when it hits the ground below?', o:['They hit with the same speed','Ball 1','Ball 2','It depends on the height of the cliff','It depends on the masses of the balls'], a:0, why:'Use energy: both start with the same speed at the same height, and both lose the same potential energy, so both end with the same kinetic energy and the same speed. Ball 1 just takes longer.'},
-{t:'K', q:'The graph shows the velocity of an object moving along a line. What total distance does it travel from t = 0 to t = 6 s?', fig:F5, o:['0 m','6 m','9 m','18 m','36 m'], a:3, why:'The velocity hits 0 at t = 3 s. Forward area: ½ × 3 × 6 = 9 m. Backward area: another 9 m. The displacement is 0, but the distance is 9 + 9 = 18 m.'},
-{t:'K', q:'A river 200 m wide flows at 3 m/s. A boat moves at 5 m/s relative to the water and is aimed so that it travels straight across, landing directly opposite its start. How long does the crossing take?', o:['25 s','33 s','40 s','50 s','67 s'], a:3, why:'The boat must point partly upstream to cancel the 3 m/s current. Its speed straight across is √(5² − 3²) = 4 m/s, so the time is 200 ÷ 4 = 50 s.'},
-{t:'F', q:'Blocks of 2 kg and 3 kg sit side by side on a frictionless floor. A 20 N horizontal force pushes on the 2 kg block, which pushes the 3 kg block. What force does the 2 kg block exert on the 3 kg block?', o:['4 N','6 N','8 N','10 N','12 N'], a:4, why:'Both blocks share a = 20 N ÷ 5 kg = 4 m/s². The only horizontal force on the 3 kg block is the push from the 2 kg block: 3 × 4 = 12 N.'},
-{t:'F', q:'A block rests on a ramp. The coefficient of static friction is 0.75. As the ramp is slowly tilted up, at what angle does the block start to slide?', o:['30°','37°','41°','45°','53°'], a:1, why:'Sliding starts when mg sin θ = μ mg cos θ, so tan θ = μ = 0.75. That is a 3-4-5 triangle angle: θ ≈ 37°.'},
-{t:'F', q:'A 10 kg lamp hangs from the middle of a rope. Each half of the rope makes 30° with the horizontal. What is the tension in the rope?', o:['100 N','115 N','141 N','173 N','200 N'], a:0, why:'The vertical parts of the two tensions hold up the 100 N weight: 2T sin 30° = 100, so T = 100 N. A rope closer to horizontal needs more tension.'},
-{t:'C', q:'A car drives around a flat, unbanked curve of radius 50 m. The coefficient of static friction between the tires and road is 0.8. What is the fastest it can go without sliding?', o:['5 m/s','7 m/s','10 m/s','14 m/s','20 m/s'], a:4, why:'Friction supplies the centripetal force: μmg = mv²/r, so v = √(μgr) = √(0.8 × 10 × 50) = √400 = 20 m/s.'},
-{t:'C', q:'A small block slides from rest down a frictionless track and then around a vertical loop of radius 2.5 m. What is the lowest starting height (above the bottom of the loop) that lets the block stay on the track the whole way around?', o:['2.5 m','5.0 m','6.25 m','7.5 m','10 m'], a:2, why:'At the top of the loop, gravity alone must supply the centripetal force: v² = gR. Energy: mgh = mg(2R) + ½m(gR), so h = 2.5R = 6.25 m. (5 m just reaches the top height, with no speed left.)'},
-{t:'E', q:'A 0.5 kg block on a frictionless table pushes a spring (k = 200 N/m) in by 0.10 m. When released, how fast does the block leave the spring?', o:['2 m/s','2.8 m/s','4 m/s','8 m/s','20 m/s'], a:0, why:'Spring energy becomes kinetic energy: ½kx² = ½ × 200 × 0.01 = 1 J = ½ × 0.5 × v², so v² = 4 and v = 2 m/s.'},
-{t:'E', q:'A block is launched at 10 m/s up a 30° ramp. The coefficient of kinetic friction is 0.29 (so μ cos 30° = 0.25). How far up the ramp does it slide before stopping?', o:['5.0 m','6.7 m','10 m','13 m','20 m'], a:1, why:'Gravity and friction both pull it back down the ramp: a = g(sin 30° + μ cos 30°) = 10(0.5 + 0.25) = 7.5 m/s². Then d = v²/(2a) = 100/15 ≈ 6.7 m.'},
-{t:'E', q:'A 1 kg ball moving at 6 m/s makes a head-on, perfectly elastic collision with a 2 kg ball at rest. What is the 1 kg ball’s velocity afterward? (Positive means its original direction.)', o:['−2 m/s','0 m/s','2 m/s','4 m/s','6 m/s'], a:0, why:'Elastic collision with a target at rest: v₁ = (m₁ − m₂)/(m₁ + m₂) × 6 = (−1/3) × 6 = −2 m/s. It bounces back. (The 2 kg ball leaves at 4 m/s; check: 1·6 = 1·(−2) + 2·4.)'},
-{t:'E', q:'A 3 kg cart at 4 m/s hits a 1 kg cart at rest, and they stick together. What fraction of the original kinetic energy is lost?', o:['1/4','1/3','1/2','2/3','3/4'], a:0, why:'Momentum: 12 = 4v, so v = 3 m/s. KE before: ½·3·16 = 24 J. KE after: ½·4·9 = 18 J. Lost: 6/24 = 1/4.'},
-{t:'E', q:'A 60 kg person stands at one end of a 20 kg boat that is 4 m long and at rest on still water. The person walks to the other end. Ignoring water resistance, how far does the boat move?', o:['0.75 m','1 m','1.5 m','2 m','3 m'], a:4, why:'No outside horizontal force, so the center of mass stays put. If the boat moves d, the person moves 4 − d the other way: 60(4 − d) = 20d, so 240 = 80d and d = 3 m.'},
-{t:'E', q:'A 0.1 kg ball at rest is kicked. The graph shows the force on it versus time. How fast is the ball moving afterward?', fig:F17, o:['0.4 m/s','4 m/s','20 m/s','40 m/s','80 m/s'], a:3, why:'Impulse is the area under the force–time graph: ½ × 0.02 × 400 = 4 N·s. That equals the change in momentum: 4 = 0.1v, so v = 40 m/s.'},
-{t:'C', q:'A planet has twice Earth’s radius and the same average density as Earth. What is the gravitational acceleration at its surface? (Earth: g = 10 m/s²)', o:['5 m/s²','10 m/s²','20 m/s²','40 m/s²','80 m/s²'], a:2, why:'g = GM/R², and with the same density M grows like R³. So g grows like R³/R² = R. Twice the radius gives twice the g: 20 m/s².'},
-{t:'C', q:'Satellite A circles Earth at orbital radius R. Satellite B circles at radius 4R. How many times longer is B’s orbital period than A’s?', o:['2','2.8','4','5.7','8'], a:4, why:'Kepler’s third law: T² is proportional to r³. So T is proportional to r^(3/2) = 4^(3/2) = 8.'},
-{t:'F', q:'A uniform 20 kg plank, 4 m long, rests on supports at both ends. A 40 kg child stands 1 m from the left end. What upward force does the left support exert?', o:['200 N','300 N','400 N','450 N','500 N'], a:2, why:'Take torques about the right end: N_L × 4 = 200 N × 2 m (plank at its middle) + 400 N × 3 m (child) = 1600 N·m. So N_L = 400 N. (Right support: 600 − 400 = 200 N.)'},
-{t:'R', q:'A mass on a spring oscillates with period T. The mass is replaced by one 4 times as heavy, and the spring by one twice as stiff. What is the new period?', o:['T/2','T/√2','T','√2 T','2T'], a:3, why:'T = 2π√(m/k). The ratio m/k becomes (4m)/(2k) = 2(m/k), so the period becomes √2 T.'},
-{t:'C', q:'A 1 kg pendulum bob on a 2 m string is pulled aside until the string makes 60° with the vertical, then released. What is the string tension as the bob passes the lowest point?', o:['10 N','15 N','20 N','25 N','30 N'], a:2, why:'It drops L(1 − cos 60°) = 1 m, so v² = 2g(1) = 20. At the bottom, T − mg = mv²/L: T = 10 + 1 × 20/2 = 20 N.'},
-{t:'R', q:'A solid disk (I = ½MR²) and a thin hoop (I = MR²) are released from rest at the same height on a ramp and roll without slipping. At the bottom, what is the disk’s speed divided by the hoop’s speed?', o:['1','1.15','1.22','1.33','1.41'], a:1, why:'Rolling KE is ½Mv²(1 + I/MR²). Disk: Mgh = ¾Mv², so v² = 4gh/3. Hoop: Mgh = Mv², so v² = gh. Ratio: √(4/3) ≈ 1.15. Size and mass don’t matter, only the shape.'},
-{t:'R', q:'A string wrapped around a solid-disk pulley (mass 4 kg, I = ½MR², frictionless axle) holds a 2 kg block. The block is released. What is its acceleration?', o:['2.5 m/s²','3.3 m/s²','5 m/s²','6.7 m/s²','10 m/s²'], a:2, why:'Block: mg − T = ma. Pulley: TR = Iα = ½MR²(a/R), so T = ½Ma = 2a. Then 20 − 2a = 2a, so a = 5 m/s². The pulley acts like an extra M/2 = 2 kg of mass to accelerate.'},
-{t:'E', q:'A ball is dropped from 3 m onto a hard floor. Each bounce sends it back up at half the speed it hit with. What total distance does it travel before coming to rest?', o:['4 m','5 m','6 m','7.5 m','9 m'], a:1, why:'Half the speed means a quarter of the height (h ∝ v²): bounces reach 0.75 m, 0.1875 m, … Each goes up and down. Total = 3 + 2(0.75 + 0.1875 + …) = 3 + 2 × 0.75/(1 − 1/4) = 3 + 2 = 5 m.'}
-);
-}
+const T={"K": "Motion (kinematics)", "F": "Forces & Newton’s laws", "E": "Work, energy & power", "M": "Momentum"};
+const Q=[
+{t:"K", q:"A snail crawls 0.6 m in 2 minutes. What is its average speed?", o:["0.005 m/s", "0.01 m/s", "0.3 m/s", "1.2 m/s"], a:0, why:"2 minutes = 120 s. Speed = 0.6 ÷ 120 = 0.005 m/s."},
+{t:"F", q:"Which unit is the same as a newton?", o:["kg·m/s", "kg·m/s²", "kg·m²/s", "J·s"], a:1, why:"F = ma, so 1 N = 1 kg × 1 m/s² = 1 kg·m/s²."},
+{t:"K", q:"A cart slows from 18 m/s to 6 m/s in 3 s. What is the size of its acceleration?", o:["2 m/s²", "4 m/s²", "6 m/s²", "8 m/s²"], a:1, why:"Change = 6 − 18 = −12 m/s over 3 s: a = −4 m/s². The size is 4 m/s²."},
+{t:"F", q:"A 60 N net force gives a cart an acceleration of 1.5 m/s². What is its mass?", o:["0.025 kg", "40 kg", "61.5 kg", "90 kg"], a:1, why:"m = F ÷ a = 60 ÷ 1.5 = 40 kg."},
+{t:"E", q:"A roller-coaster car rolls down a hill with no friction. What happens to its energy?", o:["Potential energy turns into kinetic energy, and the total stays the same", "Kinetic energy turns into potential energy", "The total energy increases", "The total energy decreases"], a:0, why:"Going down, height (PE) is traded for speed (KE). Without friction no energy is lost, so the total is conserved."},
+{t:"K", q:"A rock is dropped into a well and hits the water 1.5 s later. How deep is the water surface below the top? (Ignore sound travel time.)", o:["7.5 m", "11.25 m", "15 m", "22.5 m"], a:1, why:"d = ½gt² = ½ × 10 × 1.5² = 5 × 2.25 = 11.25 m."},
+{t:"F", q:"On a planet where g = 25 m/s², what does a 4 kg rock weigh?", o:["6.25 N", "29 N", "40 N", "100 N"], a:3, why:"W = mg = 4 × 25 = 100 N."},
+{t:"M", q:"Which has more momentum: a 1,000 kg car moving at 2 m/s, or a 0.01 kg bullet moving at 500 m/s?", o:["The car", "The bullet", "They are equal", "You can’t tell without their kinetic energies"], a:0, why:"Car: 1,000 × 2 = 2,000 kg·m/s. Bullet: 0.01 × 500 = 5 kg·m/s. The car has 400 times as much."},
+{t:"F", q:"In a tug of war, team A pulls the rope left with 600 N and team B pulls right with 550 N. What is the net force on the rope?", o:["1,150 N to the left", "50 N to the left", "50 N to the right", "0 N"], a:1, why:"Opposite forces subtract: 600 − 550 = 50 N, toward the stronger pull (left)."},
+{t:"K", q:"Two cars are 300 m apart and drive toward each other at 10 m/s and 20 m/s. How long until they meet?", o:["10 s", "15 s", "20 s", "30 s"], a:0, why:"They close the gap at 10 + 20 = 30 m/s. Time = 300 ÷ 30 = 10 s."},
+{t:"E", q:"You pull a wagon 20 m with a 25 N force along its handle, which is 60° above the horizontal. How much work do you do on the wagon? (cos 60° = 0.5)", o:["125 J", "250 J", "433 J", "500 J"], a:1, why:"Only the part of the force along the motion does work: 25 × cos 60° = 12.5 N. Work = 12.5 × 20 = 250 J."},
+{t:"F", q:"A hockey puck slides on ice with a coefficient of kinetic friction of 0.1. What is the size of its deceleration? (g = 10 m/s²)", o:["0.01 m/s²", "0.1 m/s²", "1 m/s²", "10 m/s²"], a:2, why:"Friction = μmg, so a = μg = 0.1 × 10 = 1 m/s². The mass cancels."},
+{t:"M", q:"An impulse of 5 N·s acts on a 0.25 kg ball at rest. How fast does the ball move afterward?", o:["1.25 m/s", "5 m/s", "20 m/s", "40 m/s"], a:2, why:"Impulse = change in momentum: 5 = 0.25 × v, so v = 20 m/s."},
+{t:"E", q:"A 1,500 W kettle runs for 3 minutes. How much energy does it use?", o:["500 J", "4,500 J", "27,000 J", "270,000 J"], a:3, why:"3 min = 180 s. Energy = 1,500 W × 180 s = 270,000 J."},
+{t:"K", q:"A ball is thrown straight down at 5 m/s from a 30 m tall building. How fast is it moving when it hits the ground? (g = 10 m/s²)", o:["25 m/s", "30 m/s", "35 m/s", "50 m/s"], a:0, why:"v² = v₀² + 2gh = 25 + 2 × 10 × 30 = 625, so v = 25 m/s."},
+{t:"F", q:"A 2 kg mass hangs from a spring scale in an elevator. The elevator is moving up but slowing down at 2 m/s². What does the scale read?", o:["16 N", "20 N", "24 N", "32 N"], a:0, why:"Slowing while going up means the acceleration points down. mg − T = ma: 20 − T = 4, so T = 16 N."},
+{t:"E", q:"A 0.4 kg ball has 20 J of kinetic energy. How fast is it moving?", o:["10 m/s", "20 m/s", "50 m/s", "100 m/s"], a:0, why:"½mv² = 20, so v² = 40 ÷ 0.4 = 100 and v = 10 m/s."},
+{t:"M", q:"A 50 kg skater at rest on ice throws a 5 kg ball forward at 10 m/s. How fast does she slide backward?", o:["0.1 m/s", "0.5 m/s", "1 m/s", "2 m/s"], a:2, why:"Momentum stays 0: 50v = 5 × 10 = 50, so v = 1 m/s."},
+{t:"F", q:"A 4 kg block and a 1 kg block sit side by side on a frictionless floor. A 10 N force pushes the 4 kg block, which pushes the 1 kg block. What force does the 4 kg block exert on the 1 kg block?", o:["0.2 N", "1 N", "2 N", "2.5 N"], a:2, why:"Both accelerate at 10 ÷ 5 = 2 m/s². The 1 kg block needs 1 × 2 = 2 N."},
+{t:"K", q:"A ball is kicked at 20 m/s at 30° above the level ground. How long is it in the air? (sin 30° = 0.5)", o:["0.2 s", "1 s", "2 s", "3.46 s"], a:2, why:"Vertical speed = 20 × 0.5 = 10 m/s. It takes 1 s to stop rising and 1 s to fall back: 2 s total."},
+{t:"E", q:"A 30 kg sled starts from rest at the top of a 10 m high hill and reaches the bottom at 10 m/s. How much energy was lost to friction?", o:["0 J", "150 J", "1,500 J", "3,000 J"], a:2, why:"PE at top = 30 × 10 × 10 = 3,000 J. KE at bottom = ½ × 30 × 10² = 1,500 J. Lost: 1,500 J."},
+{t:"F", q:"A 2 kg block rests without sliding on a 30° ramp, as shown. How big is the friction force holding it in place? (sin 30° = 0.5)", fig:`<svg class="fig" viewBox="0 0 220 160"><polygon points="20,140 200,140 200,36" ${S}/><rect x="-20" y="-28" width="40" height="28" ${SH} stroke="currentColor" stroke-width="1.8" transform="translate(112,86.5) rotate(-30)"/><text x="98" y="78" transform="rotate(-30 112 86)">2 kg</text><path d="M58,140 A38,38 0 0 0 53,121" ${S}/><text x="64" y="134">30°</text><text x="50" y="158">ramp with friction</text></svg>`, o:["1 N", "5 N", "7.5 N", "10 N"], a:3, why:"Friction balances the part of gravity along the ramp: mg sin 30° = 20 × 0.5 = 10 N."},
+{t:"K", q:"The graph shows a cart’s velocity. How far does it travel in 4 s?", fig:`<svg class="fig" viewBox="0 0 230 170"><g stroke="currentColor" stroke-width="1.2"><line x1="40" y1="140" x2="215" y2="140"/><line x1="40" y1="140" x2="40" y2="25"/></g><polyline points="40,108 168,45" ${S} stroke-width="2.4"/><line x1="168" y1="140" x2="168" y2="45" ${DS}/><text x="164" y="155">4</text><line x1="40" y1="108" x2="40" y2="108" ${DS}/><text x="18" y="112">4</text><line x1="40" y1="45" x2="168" y2="45" ${DS}/><text x="14" y="49">12</text><text x="31" y="155">0</text><text x="186" y="167">t (s)</text><text x="6" y="18">v (m/s)</text></svg>`, o:["3.2 m", "16 m", "24 m", "32 m"], a:3, why:"Area under the graph is a trapezoid: average height (4 + 12) ÷ 2 = 8 m/s, times 4 s = 32 m."},
+{t:"M", q:"A 2 kg cart at 6 m/s hits an identical 2 kg cart at rest, and they stick together. How much kinetic energy is lost?", o:["0 J", "1.8 J", "9 J", "18 J"], a:3, why:"Momentum: 12 = 4v, so v = 3 m/s. KE before: ½·2·36 = 36 J. After: ½·4·9 = 18 J. Lost: 18 J."},
+{t:"F", q:"A 6 kg block on a frictionless table is pulled by a string over a pulley by a hanging 2 kg block, as shown. What is the tension in the string?", fig:`<svg class="fig" viewBox="0 0 230 165"><line x1="10" y1="80" x2="178" y2="80" ${S}/><line x1="25" y1="80" x2="25" y2="150" ${S}/><line x1="165" y1="80" x2="165" y2="150" ${S}/><rect x="55" y="45" width="55" height="35" ${SH} stroke="currentColor" stroke-width="1.8"/><text x="68" y="67">6 kg</text><circle cx="180" cy="66" r="11" ${S}/><line x1="110" y1="55" x2="180" y2="55" ${S} stroke-width="1.2"/><line x1="191" y1="66" x2="191" y2="110" ${S} stroke-width="1.2"/><rect x="174" y="110" width="34" height="30" ${SH} stroke="currentColor" stroke-width="1.8"/><text x="177" y="129">2 kg</text><text x="40" y="100">frictionless table</text></svg>`, o:["1.5 N", "5 N", "7.5 N", "15 N"], a:3, why:"a = 20 N ÷ 8 kg = 2.5 m/s². The string alone pulls the 6 kg block: T = 6 × 2.5 = 15 N (less than the 20 N weight)."}
+];
 globalThis.__key=Q.map(x=>x.a);
 const L='ABCDE',$=id=>document.getElementById(id);
 const form=$('quiz'),sheet=$('sheet'),warn=$('warn'),clock=$('clock');
@@ -248,7 +243,7 @@ function buildTxt(d){
 function saveTxt(){
   const d=lastData;if(!d)return;
   const t=d.now,p2=n=>String(n).padStart(2,'0'),nm=d.who.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'student';
-  const fname=`TestPhys_Worksheet1_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
+  const fname=`TestPhys_Intro5_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
   const a=document.createElement('a'),u=URL.createObjectURL(new Blob([buildTxt(d)],{type:'text/plain'}));a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
   $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
 }
