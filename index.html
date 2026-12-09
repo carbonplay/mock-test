@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0c1828);--paper:light-dark(#fff,#13233a);--ink:light-dark(#13213a,#e6eef8);--muted:light-dark(#5a6b82,#9fb1c8);--blue:light-dark(#1c55b0,#82b2ff);--line:light-dark(#c9d7ea,#2a4362);--tint:light-dark(#e8f0fc,#1a3354)}
+:root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0c1828);--paper:light-dark(#fff,#13233a);--ink:light-dark(#13213a,#e6eef8);--muted:light-dark(#5a6b82,#9fb1c8);--blue:light-dark(#1c55b0,#82b2ff);--line:light-dark(#c9d7ea,#2a4362);--tint:light-dark(#e8f0fc,#1a3354);--red:light-dark(#c62334,#ff6b78)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,-apple-system,sans-serif}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -23,11 +23,34 @@ header p{margin:6px 0 18px;opacity:.92}
 main{padding:20px 16px 40px}
 .blurb{margin:0 0 14px;color:var(--muted)}
 .list{display:grid;gap:12px}
-a.t{display:flex;align-items:center;gap:16px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;color:inherit;text-decoration:none;min-height:72px}
-a.t:hover,a.t:focus-visible{outline:none;box-shadow:0 0 0 2px var(--blue) inset}
-a.t b{flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);color:var(--paper);display:grid;place-items:center;font-size:18px}
-a.t span{display:block;font-weight:600;font-size:17px}
-a.t small{color:var(--muted);font-size:14px}
+div.t{display:flex;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;min-height:72px;padding-right:8px}
+div.t:has(a.go:hover),div.t:has(a.go:focus-visible){box-shadow:0 0 0 2px var(--blue) inset}
+a.go{flex:1;display:flex;align-items:center;gap:16px;padding:16px 10px 16px 18px;color:inherit;text-decoration:none;outline:none;border-radius:16px}
+a.go b{flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);color:var(--paper);display:grid;place-items:center;font-size:18px}
+a.go span{display:block;font-weight:600;font-size:17px}
+a.go small{color:var(--muted);font-size:14px}
+.ic{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer;padding:0}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic:hover{background:var(--tint);color:var(--blue)}
+.ic.del:hover{color:var(--red)}
+.ic:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--paper);color:var(--ink);padding:22px;width:min(440px,calc(100vw - 32px))}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog h3{margin:0 0 6px;font-size:19px}
+dialog p{margin:0 0 14px;color:var(--muted);font-size:14px}
+dialog label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+dialog input{width:100%;min-height:44px;font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
+dialog input:focus{outline:none;border-color:var(--blue)}
+dialog .help{font-size:13px;color:var(--muted);margin-top:4px}
+dialog .help a{color:var(--blue)}
+dialog .msg{min-height:22px;margin:12px 0 0;font-size:14px}
+dialog .msg.err{color:var(--red)}
+dialog .row{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+dialog button.b{min-height:44px;padding:0 18px;border-radius:10px;font:600 15px Lexend,system-ui,sans-serif;cursor:pointer;border:2px solid var(--line);background:none;color:inherit}
+dialog button.ok{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+dialog button.ok.danger{background:var(--red);border-color:var(--red)}
+dialog button:disabled{opacity:.5;cursor:default}
+dialog .forget{font-size:13px;background:none;border:0;color:var(--blue);cursor:pointer;padding:0;text-decoration:underline}
 details.prev{margin-top:18px}
 details.prev summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--muted);list-style:none}
 details.prev summary::-webkit-details-marker{display:none}
@@ -35,7 +58,7 @@ details.prev summary::before{content:"▸";display:inline-block;width:1em}
 details.prev[open] summary::before{content:"▾"}
 details.prev summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
 details.prev .list{margin-top:8px}
-details.prev a.t{opacity:.85}
+details.prev div.t{opacity:.85}
 h2.sec{font-size:18px;margin:22px 0 10px}
 h2.sec:first-of-type{margin-top:4px}
 .empty{background:var(--paper);border:1px dashed var(--line);border-radius:16px;padding:22px;color:var(--muted)}
@@ -49,9 +72,25 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:13px}
   <nav class="tabs" id="tabs" role="tablist" aria-label="Exams"></nav>
 </div></header>
 <main class="in" id="panel" role="tabpanel"></main>
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form id="dlgF" method="dialog">
+    <h3 id="dlgT"></h3>
+    <p id="dlgP"></p>
+    <label for="dlgW">Secret word</label>
+    <input id="dlgW" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+    <div id="tokBox">
+      <label for="dlgK">GitHub access key (one-time setup on this device)</label>
+      <input id="dlgK" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+      <div class="help">Create one at <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens</a>: Repository access “Only select repositories” → mock-test; Permissions → Contents: Read and write. It is saved only in this browser.</div>
+    </div>
+    <div id="tokSaved" class="help" hidden>Using the GitHub key saved on this device. <button type="button" class="forget" id="forget">Forget it</button></div>
+    <div class="msg" id="dlgM" role="status"></div>
+    <div class="row"><button type="button" class="b" id="dlgC">Cancel</button><button type="submit" class="b ok" id="dlgO"></button></div>
+  </form>
+</dialog>
 <footer class="in">Original practice problems. Results are saved as a text file and emailed when each test is graded.</footer>
 
-<!-- EXAMS: one entry per tab. Add a test by appending to its "tests" list; add an exam by appending a new object. A test with "previous": true is listed in the collapsed Previous section. Tests with a "section" name are grouped under that heading, in order of first appearance. -->
+<!-- EXAMS: one entry per tab. Add a test by appending to its "tests" list; add an exam by appending a new object. A test with "previous": true is listed in the collapsed Previous section (the archive icon on the page sets it). Tests with a "section" name are grouped under that heading, in order of first appearance. -->
 <script type="application/json" id="exams">
 [
   {
@@ -103,13 +142,16 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:13px}
 {
 const exams=JSON.parse(document.getElementById('exams').textContent);
 const tabs=document.getElementById('tabs'),panel=document.getElementById('panel');
+const ICON={archive:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 13h4"/></svg>',trash:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></svg>'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 tabs.innerHTML=exams.map(e=>`<a href="#${esc(e.id)}" role="tab" id="tab-${esc(e.id)}">${esc(e.name)}</a>`).join('');
 function show(){
   const id=location.hash.slice(1),e=exams.find(x=>x.id===id)||exams[0];
   tabs.querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.id==='tab-'+e.id));
   panel.setAttribute('aria-labelledby','tab-'+e.id);
-  const card=(t,i)=>`<a class="t" href="${esc(t.file)}"><b>${esc((String(t.title).match(/(\d+)\s*(?::|$)/)||[])[1]||i+1)}</b><div><span>${esc(t.title)}</span><small>${esc(t.note||'')}</small></div></a>`;
+  const card=(t,i)=>`<div class="t"><a class="go" href="${esc(t.file)}"><b>${esc((String(t.title).match(/(\d+)\s*(?::|$)/)||[])[1]||i+1)}</b><div><span>${esc(t.title)}</span><small>${esc(t.note||'')}</small></div></a>`
+    +(t.previous?'':`<button class="ic" type="button" data-act="archive" data-file="${esc(t.file)}" aria-label="Archive ${esc(t.title)}" title="Archive">${ICON.archive}</button>`)
+    +`<button class="ic del" type="button" data-act="delete" data-file="${esc(t.file)}" aria-label="Delete ${esc(t.title)}" title="Delete">${ICON.trash}</button></div>`;
   const cur=e.tests.filter(t=>!t.previous),prev=e.tests.filter(t=>t.previous);
   panel.innerHTML=`<p class="blurb">${esc(e.blurb||'')}</p>`
     +(cur.length?[...new Set(cur.map(t=>t.section||''))].map(sec=>(sec?`<h2 class="sec">${esc(sec)}</h2>`:'')+`<div class="list">${cur.filter(t=>(t.section||'')===sec).map(card).join('')}</div>`).join(''):`<div class="empty">No tests here yet.</div>`)
@@ -117,6 +159,72 @@ function show(){
   document.title=e.name+' · Mock Tests';
 }
 addEventListener('hashchange',show);show();
+
+/* Archive / delete: changes are saved to GitHub with the contents API, using a key kept only in this browser. */
+const REPO='carbonplay/mock-test',BRANCH='main',SECRET_SHA256='c917c5c161417067ea969ffcb96f9e08c1f65539b38f245ed0c9990478993e89',KEYNAME='mocktests.ghkey';
+const API='https://api.github.com/repos/'+REPO+'/contents/';
+const $=id=>document.getElementById(id),dlg=$('dlg');
+const getKey=()=>{try{return localStorage.getItem(KEYNAME)||''}catch(e){return ''}};
+const setKey=k=>{try{k?localStorage.setItem(KEYNAME,k):localStorage.removeItem(KEYNAME)}catch(e){}};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sha256=async t=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
+const b64dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const b64enc=t=>{const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(s)};
+async function gh(path,key,opt={}){
+  const r=await fetch(API+path.split('/').map(encodeURIComponent).join('/')+(opt.method?'':'?ref='+BRANCH),{...opt,cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+key,'X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const m=r.status===401?'GitHub rejected the key (it may be wrong or expired).':r.status===403||r.status===404?'The key can’t change this site. Check it has Contents: Read and write on mock-test.':r.status===409?'The site changed at the same moment. Please try again.':(j.message||'GitHub error '+r.status);const e=new Error(m);e.status=r.status;throw e}
+  return j;
+}
+function applyChange(list,act,examId,file){
+  const e=list.find(x=>x.id===examId),i=e?e.tests.findIndex(t=>t.file===file):-1;
+  if(i<0)throw new Error('That test is no longer on the list. Reload the page.');
+  if(act==='archive')e.tests[i].previous=true;else e.tests.splice(i,1);
+}
+const fmtJSON=list=>JSON.stringify(list,null,2).replace(/\{\n(\s+"file":[\s\S]*?)\n\s+\}/g,(m,b)=>'{'+b.split(/,\n\s+/).map(x=>x.trim()).join(', ')+'}');
+let pending=null;
+panel.addEventListener('click',ev=>{
+  const b=ev.target.closest('button[data-act]');if(!b)return;
+  const id=(location.hash.slice(1)&&exams.some(x=>x.id===location.hash.slice(1)))?location.hash.slice(1):exams[0].id;
+  const t=exams.find(x=>x.id===id).tests.find(x=>x.file===b.dataset.file);if(!t)return;
+  pending={act:b.dataset.act,examId:id,file:t.file,title:t.title,btn:b};
+  const del=pending.act==='delete';
+  $('dlgT').textContent=(del?'Delete “':'Archive “')+t.title+'”?';
+  $('dlgP').textContent=del?'This removes the test from the list and deletes its page from the site. Students can no longer open it.':'This moves the test into the Previous section. Students can still open it from there.';
+  $('dlgO').textContent=del?'Delete':'Archive';$('dlgO').classList.toggle('danger',del);$('dlgO').disabled=false;
+  $('dlgW').value='';$('dlgK').value='';$('dlgM').textContent='';$('dlgM').className='msg';
+  const has=!!getKey();$('tokBox').hidden=has;$('tokSaved').hidden=!has;$('dlgK').required=!has;
+  dlg.showModal();$('dlgW').focus();
+});
+$('dlgC').addEventListener('click',()=>{dlg.close();pending&&pending.btn.focus()});
+$('forget').addEventListener('click',()=>{setKey('');$('tokBox').hidden=false;$('tokSaved').hidden=true;$('dlgK').required=true;$('dlgK').focus()});
+$('dlgF').addEventListener('submit',async ev=>{
+  ev.preventDefault();if(!pending)return;
+  const msg=(t,err)=>{$('dlgM').textContent=t;$('dlgM').className='msg'+(err?' err':'')};
+  if(await sha256($('dlgW').value.trim().toLowerCase())!==SECRET_SHA256){msg('Wrong secret word.',true);$('dlgW').select();return}
+  const typed=$('dlgK').value.trim(),key=typed||getKey();
+  if(!key){msg('Paste a GitHub access key first.',true);$('dlgK').focus();return}
+  const {act,examId,file,title}=pending;$('dlgO').disabled=true;$('dlgC').disabled=true;
+  try{
+    msg('Saving to GitHub…');
+    const idx=await gh('index.html',key),html=b64dec(idx.content);
+    const m=html.match(/(<script type="application\/json" id="exams">\n)([\s\S]*?)(\n<\/script>)/);
+    if(!m)throw new Error('Couldn’t find the test list in index.html.');
+    const list=JSON.parse(m[2]);applyChange(list,act,examId,file);
+    const out=html.slice(0,m.index)+m[1]+fmtJSON(list)+m[3]+html.slice(m.index+m[0].length);
+    await gh('index.html',key,{method:'PUT',body:JSON.stringify({message:(act==='archive'?'Archive “':'Delete “')+title+'” (from the home page)',content:b64enc(out),sha:idx.sha,branch:BRANCH})});
+    if(typed)setKey(typed);
+    if(act==='delete'){
+      msg('Deleting the test page…');
+      try{const f=await gh(file,key);await gh(file,key,{method:'DELETE',body:JSON.stringify({message:'Delete '+file+' (from the home page)',sha:f.sha,branch:BRANCH})})}
+      catch(e){if(e.status!==404)throw new Error('Removed from the list, but the page file wasn’t deleted: '+e.message)}
+    }
+    applyChange(exams,act,examId,file);show();
+    msg((act==='archive'?'Archived.':'Deleted.')+' The live site updates in about a minute.');
+    $('dlgC').disabled=false;$('dlgC').textContent='Close';pending=null;
+  }catch(e){msg(e.message||'Something went wrong.',true);$('dlgO').disabled=false;$('dlgC').disabled=false;if(e.status===401&&!typed)setKey('')}
+});
+dlg.addEventListener('close',()=>{$('dlgC').textContent='Cancel';$('dlgC').disabled=false});
 }
 </script>
 </body>
