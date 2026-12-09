@@ -28,6 +28,14 @@ a.t:hover,a.t:focus-visible{outline:none;box-shadow:0 0 0 2px var(--blue) inset}
 a.t b{flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);color:var(--paper);display:grid;place-items:center;font-size:18px}
 a.t span{display:block;font-weight:600;font-size:17px}
 a.t small{color:var(--muted);font-size:14px}
+details.prev{margin-top:18px}
+details.prev summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--muted);list-style:none}
+details.prev summary::-webkit-details-marker{display:none}
+details.prev summary::before{content:"▸";display:inline-block;width:1em}
+details.prev[open] summary::before{content:"▾"}
+details.prev summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+details.prev .list{margin-top:8px}
+details.prev a.t{opacity:.85}
 .empty{background:var(--paper);border:1px dashed var(--line);border-radius:16px;padding:22px;color:var(--muted)}
 footer{padding:0 16px 30px;color:var(--muted);font-size:13px}
 </style>
@@ -41,7 +49,7 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:13px}
 <main class="in" id="panel" role="tabpanel"></main>
 <footer class="in">Original practice problems. Results are saved as a text file and emailed when each test is graded.</footer>
 
-<!-- EXAMS: one entry per tab. Add a test by appending to its "tests" list; add an exam by appending a new object. -->
+<!-- EXAMS: one entry per tab. Add a test by appending to its "tests" list; add an exam by appending a new object. A test with "previous": true is listed in the collapsed Previous section. -->
 <script type="application/json" id="exams">
 [
   {
@@ -49,10 +57,10 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:13px}
     "name": "AMC 8",
     "blurb": "25 problems · 40 minutes · choices A–E, 1 point each, no penalty for guessing.",
     "tests": [
-      {"file": "AMC/amc8-mock-1.html", "title": "Mock Test 1", "note": "Hardest of the set — a bit above the real test"},
-      {"file": "AMC/amc8-mock-2.html", "title": "Mock Test 2", "note": "Slightly easier than the real test"},
-      {"file": "AMC/amc8-mock-3.html", "title": "Mock Test 3", "note": "Matched to recent AMC 8 contests"},
-      {"file": "AMC/amc8-mock-4.html", "title": "Mock Test 4", "note": "A notch harder than Test 3"}
+      {"file": "AMC/amc8-mock-5.html", "title": "Mock Test 5", "note": "Same level as Test 4"},
+      {"file": "AMC/amc8-mock-6.html", "title": "Mock Test 6", "note": "Same level as Test 4"},
+      {"file": "AMC/amc8-mock-7.html", "title": "Mock Test 7", "note": "Same level as Test 4"},
+      {"file": "AMC/amc8-mock-4.html", "title": "Mock Test 4", "note": "Same level as Tests 5–7", "previous": true}
     ]
   },
   {
@@ -89,7 +97,11 @@ function show(){
   const id=location.hash.slice(1),e=exams.find(x=>x.id===id)||exams[0];
   tabs.querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.id==='tab-'+e.id));
   panel.setAttribute('aria-labelledby','tab-'+e.id);
-  panel.innerHTML=`<p class="blurb">${esc(e.blurb||'')}</p>`+(e.tests.length?`<div class="list">${e.tests.map((t,i)=>`<a class="t" href="${esc(t.file)}"><b>${i+1}</b><div><span>${esc(t.title)}</span><small>${esc(t.note||'')}</small></div></a>`).join('')}</div>`:`<div class="empty">No tests here yet.</div>`);
+  const card=(t,i)=>`<a class="t" href="${esc(t.file)}"><b>${esc((String(t.title).match(/(\d+)\s*(?::|$)/)||[])[1]||i+1)}</b><div><span>${esc(t.title)}</span><small>${esc(t.note||'')}</small></div></a>`;
+  const cur=e.tests.filter(t=>!t.previous),prev=e.tests.filter(t=>t.previous);
+  panel.innerHTML=`<p class="blurb">${esc(e.blurb||'')}</p>`
+    +(cur.length?`<div class="list">${cur.map(card).join('')}</div>`:`<div class="empty">No tests here yet.</div>`)
+    +(prev.length?`<details class="prev"><summary>Previous (${prev.length})</summary><div class="list">${prev.map(card).join('')}</div></details>`:'');
   document.title=e.name+' · Mock Tests';
 }
 addEventListener('hashchange',show);show();

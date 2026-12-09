@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AMC 8 Mock Test 3</title>
+<title>AMC 8 Mock Test 6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: serious but friendly contest practice
    IDEA: a contest booklet plus a bubble answer sheet, graded in red pen
-   PICTURE: the answer-sheet grid of 25 bubbles + a live 40:00 clock; figures drawn per problem
+   PICTURE: the answer-sheet grid of bubbles + a live countdown clock; figures drawn per problem
    COLOUR and TYPE: paper white, contest blue, red-pen accent; Lexend, Kalam for pen marks
    LAYOUT: start card → sticky clock/answer-sheet bar → one column of problems → results */
 :root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0c1828);--paper:light-dark(#fff,#13233a);--grid:light-dark(#dfe8f4,#1d3150);--ink:light-dark(#13213a,#e6eef8);--muted:light-dark(#5a6b82,#9fb1c8);--blue:light-dark(#1c55b0,#82b2ff);--red:light-dark(#d62839,#ff6b78);--green:light-dark(#18864b,#5fd497);--line:light-dark(#c9d7ea,#2a4362)}
@@ -40,7 +40,7 @@ header p{margin:0;opacity:.92}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 </style>
 <header><div class="wrap">
-  <h1>AMC 8 Mock Test 3</h1>
+  <h1>AMC 8 Mock Test 6</h1>
   <p>25 problems · 40 minutes · difficulty matched to recent AMC 8 contests</p>
 </div></header>
 <div class="wrap">
@@ -95,7 +95,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <div class="wrap">
   <section class="result" id="result" aria-live="polite">
     <div class="rtop">
-      <div class="ring"><svg viewBox="0 0 130 130"><path d="M65 10c32 0 56 22 56 54s-24 56-58 55C31 118 9 94 10 63 11 35 33 13 70 12" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/></svg><b id="scoreTxt">0/25</b></div>
+      <div class="ring"><svg viewBox="0 0 130 130"><path d="M65 10c32 0 56 22 56 54s-24 56-58 55C31 118 9 94 10 63 11 35 33 13 70 12" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/></svg><b id="scoreTxt">0</b></div>
       <div>
         <h2 id="scoreHead">Results</h2>
         <p id="scoreSub"></p>
@@ -153,67 +153,66 @@ main.on{display:block}
 const S='stroke="currentColor" stroke-width="1.8" fill="none"';
 const DS='stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" fill="none"';
 const SH='fill="var(--blue)" fill-opacity=".25"';
-const T={A:'Arithmetic & algebra',N:'Number theory',C:'Counting & probability',G:'Geometry'};
+const T={"A": "Arithmetic & algebra", "N": "Number theory", "C": "Counting & probability", "G": "Geometry"};
 const Q=[
- {t:'A',q:'What is the value of 3 × (2 + 0 + 2 + 6) − 2 × 6?',o:['12','14','16','18','24'],a:3,
-  why:'2 + 0 + 2 + 6 = 10, so 3 × 10 − 12 = 30 − 12 = 18.'},
- {t:'A',q:'A recipe uses 3 cups of flour to make 24 cookies. How many cups of flour are needed to make 60 cookies?',o:['5','6','6.5','7','7.5'],a:4,
-  why:'Each cup makes 24 ÷ 3 = 8 cookies, so 60 cookies need 60 ÷ 8 = 7.5 cups.'},
- {t:'A',q:'A bus leaves the station every 12 minutes and a train leaves every 18 minutes. Both leave at 6:00 AM. When is the next time they leave at the same moment?',o:['6:30 AM','6:36 AM','6:48 AM','7:00 AM','7:12 AM'],a:1,
-  why:'They leave together again after the least common multiple of 12 and 18, which is 36 minutes: 6:36 AM.'},
- {t:'A',q:'At 6:00 AM the temperature was −7°F. It rose 2°F every hour. What was the temperature at noon?',o:['−3°F','−1°F','1°F','3°F','5°F'],a:4,
-  why:'From 6 AM to noon is 6 hours, so the temperature rose 12°F: −7 + 12 = 5°F.'},
- {t:'G',q:'A 4-by-3 rectangle is cut from the corner of a 10-by-8 rectangle, as shown. What is the area of the remaining shape?',
-  fig:`<svg class="fig" viewBox="0 0 220 160"><polygon points="40,130 160,130 160,56 112,56 112,20 40,20" ${S}/><text x="96" y="148" text-anchor="middle">10</text><text x="24" y="80">8</text><text x="132" y="50">4</text><text x="118" y="42">3</text></svg>`,
-  o:['56','60','64','68','72'],a:3,
-  why:'Whole rectangle: 10 × 8 = 80. The piece removed: 4 × 3 = 12. 80 − 12 = 68.'},
- {t:'A',q:'Lena’s first three test scores are 78, 85 and 92. What must she score on the fourth test for her average to be exactly 86?',o:['85','86','87','88','89'],a:4,
-  why:'Four tests averaging 86 total 344. Her first three total 255, so she needs 344 − 255 = 89.'},
- {t:'N',q:'What is the smallest number greater than 100 that leaves a remainder of 2 when divided by 3, by 4 and by 5?',o:['102','112','122','132','182'],a:2,
-  why:'The number minus 2 must be a multiple of 3, 4 and 5, so a multiple of 60. The first such number above 100 is 120 + 2 = 122.'},
- {t:'A',q:'A jacket costs $80. It is on sale for 25% off, and a coupon takes another 10% off the sale price. What is the final price?',o:['$54','$56','$58','$60','$64'],a:0,
-  why:'25% off: 80 × 0.75 = 60. Then 10% off: 60 × 0.9 = 54. (It is not 35% off, which would be $52.)'},
- {t:'C',q:'Ava, Ben, Cole and Dina each have one pet: a cat, a dog, a fish or a bird, all different. Ava has neither the cat nor the dog. Ben has the bird. Cole does not have the cat. Who has the cat?',o:['Ava','Ben','Cole','Dina','Not enough information'],a:3,
-  why:'Ben has the bird, so Ava (no cat, no dog) has the fish. Cole has no cat, so Cole has the dog. That leaves the cat for Dina.'},
- {t:'C',q:'At a party, each of 8 people shakes hands exactly once with each of the others. How many handshakes are there?',o:['16','28','32','56','64'],a:1,
-  why:'Each person shakes 7 hands: 8 × 7 = 56, but that counts each handshake twice. 56 ÷ 2 = 28.'},
- {t:'N',q:'What is the units digit of 7²⁰²⁶?',o:['1','3','5','7','9'],a:4,
-  why:'Units digits of powers of 7 repeat 7, 9, 3, 1. Since 2026 leaves remainder 2 when divided by 4, the units digit is 9.'},
- {t:'G',q:'A square has the same area as a 4-by-9 rectangle. What is the perimeter of the square?',o:['24','26','30','36','40'],a:0,
-  why:'The area is 36, so the square’s side is 6 and its perimeter is 4 × 6 = 24.'},
- {t:'A',q:'Maya bikes to the library at 12 miles per hour and walks home along the same route at 4 miles per hour. What is her average speed for the whole round trip, in miles per hour?',o:['6','7','8','9','10'],a:0,
-  why:'Suppose the library is 12 miles away. Biking takes 1 hour and walking takes 3 hours: 24 miles in 4 hours = 6 mph. (Not 8, the average of the two speeds, because she spends longer walking.)'},
- {t:'C',q:'A bag has 3 red and 5 blue marbles. Two marbles are drawn without replacement. What is the probability that they are the same color?',o:['3/14','13/28','1/2','15/28','5/8'],a:1,
-  why:'Both red: (3/8)(2/7) = 6/56. Both blue: (5/8)(4/7) = 20/56. Total 26/56 = 13/28.'},
- {t:'C',q:'How many numbers are in the list 7, 11, 15, 19, …, 403?',o:['98','99','100','101','102'],a:2,
-  why:'The numbers go up by 4. From 7 to 403 is 396 = 99 steps of 4, so there are 99 + 1 = 100 numbers.'},
- {t:'G',q:'A round pizza with diameter 12 inches is cut into 8 equal slices. What is the area of one slice, in square inches?',
-  fig:`<svg class="fig" viewBox="0 0 220 170"><path d="M110 85L110 25A60 60 0 0 1 152.43 42.57Z" ${SH}/><circle cx="110" cy="85" r="60" ${S}/>${[0,1,2,3].map(k=>{const a=k*Math.PI/4;return `<line x1="${110+60*Math.sin(a)}" y1="${85-60*Math.cos(a)}" x2="${110-60*Math.sin(a)}" y2="${85+60*Math.cos(a)}" ${S}/>`}).join('')}</svg>`,
-  o:['3π','4π','4.5π','6π','9π'],a:2,
-  why:'The radius is 6, so the whole pizza has area 36π. One slice is 36π ÷ 8 = 4.5π.'},
- {t:'C',q:'How many rectangles of any size (squares included) can be found in this 2-by-3 grid?',
-  fig:`<svg class="fig" viewBox="0 0 220 160"><g ${S}>${[0,1,2,3].map(i=>`<line x1="${50+i*40}" y1="50" x2="${50+i*40}" y2="130"/>`).join('')}${[0,1,2].map(j=>`<line x1="50" y1="${50+j*40}" x2="170" y2="${50+j*40}"/>`).join('')}</g></svg>`,
-  o:['12','15','18','21','24'],a:2,
-  why:'A rectangle is fixed by choosing 2 of the 3 horizontal lines and 2 of the 4 vertical lines: 3 × 6 = 18.'},
- {t:'N',q:'How many positive integers less than 100 have exactly 3 positive divisors?',o:['4','5','6','8','9'],a:0,
-  why:'Only squares of primes have exactly 3 divisors (1, p, p²). Under 100: 4, 9, 25, 49. That is 4.'},
- {t:'A',q:'Jen has 20 coins, all nickels and dimes, worth $1.55 in total. How many dimes does she have?',o:['9','11','12','14','15'],a:1,
-  why:'If all 20 were nickels she’d have $1.00. Each dime adds 5¢ more, and she has 55¢ extra, so 55 ÷ 5 = 11 dimes.'},
- {t:'G',q:'The angles of a triangle are in the ratio 2 : 3 : 7. What is the largest angle?',o:['84°','90°','96°','100°','105°'],a:4,
-  why:'2 + 3 + 7 = 12 parts make 180°, so each part is 15°. The largest angle is 7 × 15° = 105°.'},
- {t:'C',q:'In how many different ways can you make 60 cents using any combination of nickels, dimes and quarters?',o:['10','11','12','13','14'],a:3,
-  why:'With 0 quarters, use 0–6 dimes (7 ways, nickels fill the rest). With 1 quarter, 35¢ is left: 0–3 dimes (4 ways). With 2 quarters, 10¢ is left: 0–1 dime (2 ways). Total 13.'},
- {t:'G',q:'A square has side length 6. On each side, a point is marked 2 units from a corner, as shown. Joining the four points makes a tilted square. What is its area?',
-  fig:`<svg class="fig" viewBox="0 0 220 185"><polygon points="80,160 160,120 120,40 40,80" ${SH} stroke="currentColor" stroke-width="1.8"/><rect x="40" y="40" width="120" height="120" ${S}/><text x="56" y="176">2</text><text x="116" y="176">4</text></svg>`,
-  o:['16','18','20','24','26'],a:2,
-  why:'The big square has area 36. Each of the 4 corner triangles has legs 2 and 4, so area 4. 36 − 16 = 20. (Or: the tilted side is √(2² + 4²) = √20, so its area is 20.)'},
- {t:'N',q:'What is the remainder when 1! + 2! + 3! + ⋯ + 50! is divided by 15?',o:['0','3','6','9','12'],a:1,
-  why:'From 5! on, every term is a multiple of 15 (each contains 3 × 5). So only 1 + 2 + 6 + 24 = 33 matters, and 33 = 2 × 15 + 3. The remainder is 3.'},
- {t:'C',q:'Two different numbers are chosen at random from 1, 2, 3, …, 10. What is the probability that their sum is a multiple of 3?',o:['1/5','4/15','1/3','2/5','7/15'],a:2,
-  why:'Sort the numbers by remainder when divided by 3: remainder 0 → {3, 6, 9}, remainder 1 → {1, 4, 7, 10}, remainder 2 → {2, 5, 8}. A sum is a multiple of 3 for two from the first group (3 pairs) or one each from the other two (4 × 3 = 12 pairs). That is 15 of the 45 possible pairs = 1/3.'},
- {t:'G',q:'A 3-by-3-by-3 cube built from 27 small cubes is painted on all its outside faces, then taken apart. One small cube is picked at random and rolled like a die. What is the probability that the face landing on top is painted?',o:['1/6','2/9','1/4','1/3','4/9'],a:3,
-  why:'Count painted faces instead of cubes. The big cube has 6 faces, each showing 9 small painted squares: 54 painted faces. The 27 small cubes have 27 × 6 = 162 faces in all, and every face is equally likely to land on top. 54/162 = 1/3.'}
+ {t:'A',q:'What is the value of 2.5 × 4.8 + 7.5 × 4.8?',o:['24','36','48','52','60'],a:2,
+  why:'Factor out 4.8: (2.5 + 7.5) × 4.8 = 10 × 4.8 = 48.'},
+ {t:'A',q:'Movie tickets cost $12 for adults and $7 for children. A family of 2 adults and 3 children pays with a $50 bill. How much change do they get?',o:['$5','$6','$7','$8','$9'],a:0,
+  why:'2 × 12 + 3 × 7 = 24 + 21 = 45, and 50 − 45 = 5.'},
+ {t:'A',q:'How many seconds are in 2.5 hours?',o:['150','9000','15,000','90,000','150,000'],a:1,
+  why:'2.5 hours = 150 minutes, and 150 × 60 = 9000 seconds.'},
+ {t:'A',q:'Five test scores are 72, 85, 90, x and 78. Their mean is 82. What is x?',o:['78','80','82','85','90'],a:3,
+  why:'The five scores total 5 × 82 = 410. The four known scores total 325, so x = 85.'},
+ {t:'G',q:'A rectangle’s length is increased by 20% and its width is decreased by 20%. What happens to its area?',o:['It decreases by 4%','It decreases by 2%','It stays the same','It increases by 2%','It increases by 4%'],a:0,
+  why:'The new area is 1.2 × 0.8 = 0.96 times the old area, a 4% decrease.'},
+ {t:'N',q:'What is the least common multiple of 18 and 24?',o:['6','12','36','48','72'],a:4,
+  why:'18 = 2 · 3² and 24 = 2³ · 3, so the LCM is 2³ · 3² = 72.'},
+ {t:'A',q:'The sum of four consecutive integers is 130. What is the largest of them?',o:['31','32','33','34','35'],a:3,
+  why:'n + (n+1) + (n+2) + (n+3) = 4n + 6 = 130, so n = 31 and the largest is 34.'},
+ {t:'A',q:'A runner covers 5 kilometers in 25 minutes. At the same pace, how many minutes does she need for 12 kilometers?',o:['55','60','62','65','72'],a:1,
+  why:'Her pace is 25 ÷ 5 = 5 minutes per kilometer, so 12 km take 60 minutes.'},
+ {t:'C',q:'In a league of 6 teams, every team plays every other team twice. How many games are played?',o:['15','24','30','36','60'],a:2,
+  why:'There are C(6,2) = 15 pairs of teams, and each pair plays twice: 30 games.'},
+ {t:'C',q:'Jo, Kim and Lu each wear a different color: red, blue or green. Jo is not wearing red. Kim is wearing neither blue nor red. What color is Lu wearing?',o:['Red','Blue','Green','Red or blue','Cannot be determined'],a:0,
+  why:'Kim must wear green. Jo is not in red, and green is taken, so Jo wears blue. That leaves red for Lu.'},
+ {t:'N',q:'What is the units digit of 13¹³ + 17¹⁷?',o:['0','2','4','6','8'],a:0,
+  why:'Powers of 3 end in 3, 9, 7, 1, repeating, and 13 leaves remainder 1 when divided by 4, so 13¹³ ends in 3. Likewise 17¹⁷ ends in 7. 3 + 7 = 10, so the units digit is 0.'},
+ {t:'G',q:'What is the area of the trapezoid with corners (0, 0), (10, 0), (7, 4) and (2, 4)?',
+  fig:`<svg class="fig" viewBox="0 0 220 165"><g stroke="currentColor" stroke-width="1" opacity=".5"><line x1="20" y1="140" x2="205" y2="140"/><line x1="30" y1="40" x2="30" y2="150"/></g><polygon points="30,140 190,140 142,76 62,76" ${SH} stroke="currentColor" stroke-width="1.8"/><text x="10" y="157">(0,0)</text><text x="170" y="157">(10,0)</text><text x="140" y="68">(7,4)</text><text x="44" y="68">(2,4)</text></svg>`,
+  o:['20','24','28','30','40'],a:3,
+  why:'The parallel sides have lengths 10 and 5, and the height is 4. Area = ½ × (10 + 5) × 4 = 30.'},
+ {t:'A',q:'A jug holds 20 liters of a drink that is 25% juice. How many liters of pure juice must be added to make the drink 40% juice?',o:['2','3','4','4.5','5'],a:4,
+  why:'Juice: 5 L now. After adding x L: (5 + x) = 0.4(20 + x), so 0.6x = 3 and x = 5.'},
+ {t:'C',q:'A bag has 4 red and 6 blue marbles. Two are drawn without replacement. What is the probability that at least one is red?',o:['1/3','2/5','8/15','3/5','2/3'],a:4,
+  why:'Both blue: C(6,2)/C(10,2) = 15/45 = 1/3. So at least one red has probability 1 − 1/3 = 2/3.'},
+ {t:'C',q:'How many even three-digit numbers have three different digits?',o:['320','328','360','405','450'],a:1,
+  why:'Ending in 0: 9 × 8 = 72. Ending in 2, 4, 6 or 8: 4 choices for the last digit, then 8 for the first (not 0 or the last), and 8 for the middle: 256. Total 328.'},
+ {t:'G',q:'What is the area of a regular hexagon with side length 4?',o:['24','24√3','48','48√3','96'],a:1,
+  why:'A regular hexagon is 6 equilateral triangles of side 4, each with area (√3/4) × 16 = 4√3. Total: 24√3.'},
+ {t:'N',q:'How many of the integers from 1 to 50 share no common factor with 50 other than 1?',o:['16','18','20','24','25'],a:2,
+  why:'50 = 2 · 5². Remove multiples of 2 (25) and of 5 (10), adding back multiples of 10 (5): 50 − 25 − 10 + 5 = 20.'},
+ {t:'A',q:'Sam has 30 coins, all quarters and dimes, worth $5.25 in total. How many quarters does he have?',o:['10','12','15','18','20'],a:2,
+  why:'If all 30 were dimes they’d be worth $3.00. Each quarter adds 15¢, and $2.25 extra ÷ 15¢ = 15 quarters.'},
+ {t:'G',q:'A 13-foot ladder leans against a wall with its foot 5 feet from the wall. The foot slides out until it is 12 feet from the wall. How many feet does the top of the ladder slide down?',
+  fig:`<svg class="fig" viewBox="0 0 220 165"><line x1="40" y1="10" x2="40" y2="150" ${S}/><line x1="30" y1="150" x2="200" y2="150" ${S}/><line x1="90" y1="150" x2="40" y2="30" ${S}/><line x1="160" y1="150" x2="40" y2="100" ${DS}/><text x="58" y="164">5</text><text x="150" y="164">12</text><text x="76" y="80">13</text></svg>`,
+  o:['7','8','9','10','12'],a:0,
+  why:'At first the top is √(169 − 25) = 12 ft high. Afterward it is √(169 − 144) = 5 ft high. It slides down 12 − 5 = 7 ft.'},
+ {t:'C',q:'How many rectangles of any size (squares included) are in a 3-by-3 grid of unit squares?',o:['9','14','16','27','36'],a:4,
+  why:'A rectangle is fixed by choosing 2 of the 4 horizontal lines and 2 of the 4 vertical lines: 6 × 6 = 36.'},
+ {t:'C',q:'How many four-digit numbers have digits that add up to 6?',o:['35','56','70','84','120'],a:1,
+  why:'Write the number as abcd with a ≥ 1, and let a′ = a − 1. Then a′ + b + c + d = 5 with all parts at least 0, which has C(8,3) = 56 solutions.'},
+ {t:'G',q:'A right triangle has legs 9 and 12. A circle is drawn inside it, touching all three sides. How far is the center of the circle from the right-angle corner?',
+  fig:`<svg class="fig" viewBox="0 0 220 165"><polygon points="40,140 160,140 40,50" ${S}/><path d="M40 128h12v12" ${S}/><circle cx="70" cy="110" r="30" ${S}/><line x1="40" y1="140" x2="70" y2="110" ${DS}/><circle cx="70" cy="110" r="2.5" fill="currentColor"/><text x="96" y="156">12</text><text x="24" y="98">9</text></svg>`,
+  o:['2','2√2','3','4','3√2'],a:4,
+  why:'The hypotenuse is 15, so the radius is (9 + 12 − 15)/2 = 3. The center is 3 from each leg, so it sits at (3, 3) from the corner: a distance of 3√2.'},
+ {t:'N',q:'What is the sum of the digits of 10²⁵ − 25?',o:['207','210','216','219','225'],a:3,
+  why:'10²⁵ − 25 = 999…975, with 23 nines followed by 7 and 5. The digit sum is 23 × 9 + 7 + 5 = 219.'},
+ {t:'C',q:'Four married couples are at a party. In how many ways can 3 of the 8 people be chosen so that no married couple is among them?',o:['24','28','32','48','56'],a:2,
+  why:'Choose which 3 of the 4 couples are represented (4 ways), then pick one person from each (2 × 2 × 2 = 8). 4 × 8 = 32.'},
+ {t:'N',q:'For how many integers n from 1 to 100 is n² + n divisible by 6?',o:['33','50','64','66','67'],a:3,
+  why:'n² + n = n(n + 1) is always even, so it needs to be divisible by 3. That happens when n or n + 1 is a multiple of 3, which fails only when n leaves remainder 1: 34 numbers. 100 − 34 = 66.'}
 ];
+globalThis.__key=Q.map(x=>x.a);
 const L='ABCDE',$=id=>document.getElementById(id);
 const form=$('quiz'),sheet=$('sheet'),warn=$('warn'),clock=$('clock');
 form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline:0"><legend style="position:absolute;left:-9999px">Problem ${i+1}</legend><span class="mark" aria-hidden="true"></span>
@@ -248,10 +247,10 @@ function grade(timeUp){
     const b=$('s'+i);b.classList.remove('done');b.classList.add(ok?'ok':'no');
   });
   const used=Math.min(2400,Math.round((Date.now()-started)/1000));
-  $('scoreTxt').textContent=`${s}/25`;
-  $('scoreHead').textContent=timeUp?'Time’s up!':s>=21?'Outstanding!':s>=17?'Excellent work!':s>=12?'Solid result':'Good practice run';
+  $('scoreTxt').textContent=`${s}/${Q.length}`;
+  $('scoreHead').textContent=timeUp?'Time’s up!':s>=.84*Q.length?'Outstanding!':s>=.68*Q.length?'Excellent work!':s>=.48*Q.length?'Solid result':'Good practice run';
   $('scoreSub').textContent=`Time used: ${fmt(used)}. Each problem below now shows the correct answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
-  $('topics').innerHTML=Object.keys(T).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
+  $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
   const missed=Q.map((x,i)=>pick(i)===x.a?0:i+1).filter(Boolean);
   lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>pick(i)),now:new Date()};
   saveTxt();sendMail();
@@ -260,11 +259,11 @@ function grade(timeUp){
 }
 let lastData=null;
 function buildTxt(d){
-  const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/25*100);
-  const lines=['AMC 8 Mock Test 3 — Results','===========================','',
+  const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/Q.length*100);
+  const lines=[document.title+' — Results','='.repeat(document.title.length+10),'',
    'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
-   'Score:      '+d.s+' / 25 ('+p+'%)','Time used:  '+d.used+' of 40:00'+(d.timeUp?' (time ran out)':''),'',
-   'Score by topic','--------------',...Object.keys(T).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
+   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time used:  '+d.used+' of 40:00'+(d.timeUp?' (time ran out)':''),'',
+   'Score by topic','--------------',...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
    'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',14)+pad('Correct',10)+'Result',
    ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v===x.a?' ':'x')+(i+1),5)+pad(v<0?'-':L[v],14)+pad(L[x.a],10)+(v===x.a?'correct':v<0?'blank':'wrong')}),'',
    'Missed: '+(d.missed.length?d.missed.join(', '):'none'),''];
@@ -273,7 +272,7 @@ function buildTxt(d){
 function saveTxt(){
   const d=lastData;if(!d)return;
   const t=d.now,p2=n=>String(n).padStart(2,'0'),nm=d.who.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'student';
-  const fname=`TestAMC_Test3_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
+  const fname=`TestAMC_Test6_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
   const a=document.createElement('a'),u=URL.createObjectURL(new Blob([buildTxt(d)],{type:'text/plain'}));a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
   $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
 }
@@ -284,8 +283,8 @@ async function sendMail(){
   const n=$('mailNote'),b=$('remail');n.textContent='Emailing results…';b.hidden=true;
   try{
     const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${d.s}/25`,from_name:'AMC 8 Mock Tests',
-        Student:d.who,Score:`${d.s} / 25`,'Time used':d.used,Results:buildTxt(d)})});
+      body:JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${d.s}/${Q.length}`,from_name:'Mock Tests',
+        Student:d.who,Score:`${d.s} / ${Q.length}`,'Time used':d.used,Results:buildTxt(d)})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.success)throw new Error(j.message||('error '+r.status));
     n.textContent='Results were emailed to your teacher.';
