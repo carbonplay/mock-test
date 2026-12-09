@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PreAlgebra Worksheet 7: Simplifying Expressions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: serious but friendly contest practice
+   IDEA: a contest booklet plus a bubble answer sheet, graded in red pen
+   PICTURE: the answer-sheet grid of bubbles + a live countdown clock; figures drawn per problem
+   COLOUR and TYPE: paper white, contest blue, red-pen accent; Lexend, Kalam for pen marks
+   LAYOUT: start card → sticky clock/answer-sheet bar → one column of problems → results */
+:root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0c1828);--paper:light-dark(#fff,#13233a);--grid:light-dark(#dfe8f4,#1d3150);--ink:light-dark(#13213a,#e6eef8);--muted:light-dark(#5a6b82,#9fb1c8);--blue:light-dark(#1c55b0,#82b2ff);--red:light-dark(#d62839,#ff6b78);--green:light-dark(#18864b,#5fd497);--line:light-dark(#c9d7ea,#2a4362)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px}
+button{font:inherit}
+.btn{min-height:48px;padding:0 28px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:var(--paper);font-weight:700;font-size:17px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15;margin:0 2px}.fr>span+span{border-top:1.5px solid currentColor}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:var(--paper);padding:28px 0 22px}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;opacity:.92}
+.start{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin:22px 0}
+.start h2{margin:0 0 8px;font-size:22px}
+.start ul{margin:0 0 16px;padding-left:20px}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.nm{display:block;font-weight:600;margin:0 0 14px}
+.nm input{display:block;width:100%;max-width:360px;margin-top:6px;min-height:48px;padding:0 14px;font:16px Lexend,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.nm input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+<header><div class="wrap">
+  <h1>PreAlgebra Worksheet 7: Simplifying Expressions</h1>
+  <p>10 problems · no time limit · combining like terms, distributing, fractions</p>
+</div></header>
+<div class="wrap">
+  <section class="start" id="start">
+    <h2>Before you begin</h2>
+    <ul>
+      <li>Each problem has one correct answer, A–D. Every correct answer is worth 1 point.</li>
+      <li>Problems 1–4: combine like terms. Problems 5–7: distribute, then combine. Problems 8–10: fractions.</li>
+      <li>There is no time limit. The clock counts up so you can see how long you took, and your time is saved with your results.</li>
+      <li>Show your steps on scratch paper. No calculators. Press Submit when you&#x27;re done.</li>
+    </ul>
+    <label class="nm" for="name">Student name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
+    <div class="actions"><button class="btn" id="go" type="button">Start the worksheet</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
+    <p class="note">All problems are original practice problems.</p>
+  </section>
+</div>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:none}
+.bar.on{display:block}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding-block:8px}
+.clock{font:700 26px/1 Lexend,sans-serif;font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+.clock.low{color:var(--red)}
+.sheet{flex:1;display:flex;flex-wrap:wrap;gap:4px}
+.sheet a{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none}
+.sheet a.done{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.sheet a.ok{background:var(--green);border-color:var(--green);color:var(--paper)}
+.sheet a.no{background:var(--red);border-color:var(--red);color:var(--paper)}
+@media(max-width:600px){.sheet a{width:22px;height:22px;font-size:10px}.clock{font-size:20px}}
+</style>
+<div class="bar" id="bar"><div class="wrap">
+  <span class="clock" id="clock">0:00</span>
+  <nav class="sheet" id="sheet" aria-label="Answer sheet"></nav>
+</div></div>
+
+<style>
+.result{display:none;margin:22px 0 0;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:22px}
+.result.show{display:block}
+.rtop{display:flex;align-items:center;gap:22px}
+.ring{flex:none;width:136px;height:136px;position:relative}
+.ring svg{width:100%;height:100%}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 36px/1 Kalam,cursive;color:var(--red)}
+.result h2{font-size:24px;margin:0 0 4px}
+.result p{margin:0 0 10px;color:var(--muted)}
+.topics{display:grid;gap:8px;margin:18px 0 16px}
+.trow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.tbar{height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--blue)}
+.trow span:last-child{text-align:right;font-weight:600;white-space:nowrap}
+@media(max-width:520px){.rtop{flex-direction:column;text-align:center}.trow{grid-template-columns:minmax(0,1fr) 3.5em}.tbar{grid-column:1/-1;order:3}}
+</style>
+<div class="wrap">
+  <section class="result" id="result" aria-live="polite">
+    <div class="rtop">
+      <div class="ring"><svg viewBox="0 0 130 130"><path d="M65 10c32 0 56 22 56 54s-24 56-58 55C31 118 9 94 10 63 11 35 33 13 70 12" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/></svg><b id="scoreTxt">0</b></div>
+      <div>
+        <h2 id="scoreHead">Results</h2>
+        <p id="scoreSub"></p>
+      </div>
+    </div>
+    <div class="topics" id="topics"></div>
+    <div class="actions">
+      <button class="btn" id="share" type="button">Share (copy results)</button>
+      <button class="btn ghost" id="save" type="button">Save results again</button>
+      <button class="btn ghost" id="retry" type="button">Retake the test</button>
+    </div>
+    <p class="note" id="saveNote"></p>
+    <p class="note" id="mailNote"></p>
+    <button class="btn ghost" id="remail" type="button" hidden>Try emailing results again</button>
+  </section>
+</div>
+
+<style>
+main{padding:20px 0 40px;display:none}
+main.on{display:block}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px;position:relative;scroll-margin-top:70px}
+.q.right{box-shadow:0 0 0 2px var(--green) inset}
+.q.wrong{box-shadow:0 0 0 2px var(--red) inset}
+.qh{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:var(--paper);display:grid;place-items:center;font-weight:700}
+.qt{font-size:17px;margin:4px 0 6px}
+.tag{font-size:12px;color:var(--muted)}
+.fig{display:block;width:220px;max-width:100%;height:auto;margin:12px auto 4px;color:var(--ink)}
+.fig text{font:600 12px Lexend,sans-serif;fill:currentColor}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:12px}
+.opt{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--blue);flex:none;margin:0}
+.opt span{white-space:nowrap}
+.opt:has(input:checked){border-color:var(--blue);background:light-dark(#e8f0fc,#1a3354)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.opt.correct{border-color:var(--green);background:light-dark(#e5f6ec,#123a26)}
+.opt.picked-wrong{border-color:var(--red);background:light-dark(#fde8ea,#3d1a20)}
+.mark{position:absolute;top:10px;right:16px;font:700 30px/1 Kalam,cursive}
+.right .mark{color:var(--green)}.wrong .mark{color:var(--red)}
+.why{display:none;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:light-dark(#f2f6fc,#0f1e33);border-left:4px solid var(--blue);font-size:15px}
+.locked .why{display:block}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.warn{color:var(--red);font-weight:600;margin:0}
+</style>
+<main class="wrap" id="main">
+  <form id="quiz" novalidate></form>
+  <div class="actions">
+    <button class="btn" id="submit" type="button">Submit test</button>
+    <p class="warn" id="warn" hidden></p>
+  </div>
+</main>
+
+<script>
+{
+const S='stroke="currentColor" stroke-width="1.8" fill="none"';
+const DS='stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" fill="none"';
+const SH='fill="var(--blue)" fill-opacity=".25"';
+const T={"C": "Combining like terms", "D": "Distributing", "F": "Fractions"};
+const Q=[];
+{
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+Q.push(
+{t:'C', q:`Simplify:  4q − 9 − 7q + 12 + 2q − q`, o:[`−q + 3`,`−2q − 21`,`14q + 3`,`−2q + 3`], a:3, why:'q terms: 4 − 7 + 2 − 1 = −2, so −2q. Numbers: −9 + 12 = 3. So −2q + 3.'},
+{t:'C', q:`Simplify:  −7e + ${fr('5','3')} − 3 + 4e`, o:[`−11e − ${fr('4','3')}`,`−3e − ${fr('4','3')}`,`−3e + ${fr('14','3')}`,`3e − ${fr('4','3')}`], a:1, why:'e terms: −7e + 4e = −3e. Numbers: 5/3 − 3 = 5/3 − 9/3 = −4/3. So −3e − 4/3.'},
+{t:'C', q:`Simplify:  ${fr('5d','6')} − d + ${fr('d','3')}`, o:[`${fr('d','6')}`,`−${fr('d','6')}`,`${fr('7d','6')}`,`${fr('13d','6')}`], a:0, why:'Use sixths: 5d/6 − 6d/6 + 2d/6. Then 5 − 6 + 2 = 1, so d/6.'},
+{t:'C', q:`Simplify:  −${fr('f','2')} + 6 + ${fr('3f','4')} − ${fr('1','2')}`, o:[`${fr('5','4')}f + ${fr('11','2')}`,`${fr('1','4')}f + ${fr('11','2')}`,`${fr('1','4')}f + ${fr('13','2')}`,`${fr('2','6')}f + ${fr('11','2')}`], a:1, why:'f terms: −2f/4 + 3f/4 = f/4. Numbers: 6 − 1/2 = 12/2 − 1/2 = 11/2.'},
+{t:'D', q:`Simplify:  3(5j − 2) − (4j − 7)`, o:[`11j − 13`,`11j − 1`,`11j + 1`,`19j + 1`], a:2, why:'The minus in front of (4j − 7) flips both signs: −4j + 7. With 15j − 6: 11j and −6 + 7 = 1. So 11j + 1.'},
+{t:'D', q:`Simplify:  −5(2 − 3b) + 2(4b + 9)`, o:[`23b + 8`,`23b − 28`,`23b − 1`,`−7b + 8`], a:0, why:'Distribute: −10 + 15b + 8b + 18 (−5 × −3b = +15b). Combine: 23b + 8.'},
+{t:'D', q:`Simplify:  4(3a − 1) − (a + 2)(5 − 2)`, o:[`9a + 2`,`11a − 6`,`15a − 10`,`9a − 10`], a:3, why:'First 5 − 2 = 3, so the second part is −3(a + 2) = −3a − 6. The first part is 12a − 4. Combine: 9a − 10.'},
+{t:'F', q:`Simplify:  ${fr('3','5')}(10y − 5) − ${fr('2','3')}(9y − 12)`, o:[`−11`,`12y + 5`,`5`,`12y − 11`], a:2, why:'(3/5)(10y − 5) = 6y − 3. (2/3)(9y − 12) = 6y − 8, and subtracting flips the signs: −6y + 8. The y terms cancel and −3 + 8 = 5.'},
+{t:'F', q:`Simplify:  2g + 9 − ${fr('16g − 24','8')}`, o:[`12`,`6`,`4g + 12`,`4g + 6`], a:0, why:'(16g − 24)/8 = 2g − 3. Subtracting flips both signs: 2g + 9 − 2g + 3. The g terms cancel and 9 + 3 = 12.'},
+{t:'F', q:`Simplify:  ${fr('3s − 2','4')} − ${fr('s − 5','6')}`, o:[`${fr('7s − 16','12')}`,`${fr('7s + 4','12')}`,`${fr('11s + 4','12')}`,`${fr('2s + 3','10')}`], a:1, why:'Common denominator 12: 3(3s − 2)/12 − 2(s − 5)/12. Top: 9s − 6 − 2s + 10 = 7s + 4. So (7s + 4)/12.'}
+);
+}
+globalThis.__key=Q.map(x=>x.a);
+const L='ABCDE',$=id=>document.getElementById(id);
+const form=$('quiz'),sheet=$('sheet'),warn=$('warn'),clock=$('clock');
+form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline:0"><legend style="position:absolute;left:-9999px">Problem ${i+1}</legend><span class="mark" aria-hidden="true"></span>
+<div class="qh"><span class="num">${i+1}</span><div style="flex:1"><p class="qt">${x.q}</p>${x.fig||''}
+<div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>
+<span class="tag"></span><p class="why"></p></div></div></fieldset>`).join('');
+sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
+const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
+form.addEventListener('change',e=>{const i=+e.target.name.slice(1);$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
+let left=0,timer=null,done=false,started=0;
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function tick(){left=Math.round((Date.now()-started)/1000);clock.textContent=fmt(left)}
+let who='';
+$('go').addEventListener('click',()=>{who=$('name').value.trim();if(!who){$('nwarn').hidden=false;$('name').focus();return}$('nwarn').hidden=true;$('start').style.display='none';$('bar').classList.add('on');$('main').classList.add('on');started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0})});
+$('submit').addEventListener('click',()=>{
+  if(done)return;
+  const miss=Q.map((_,i)=>i).filter(i=>pick(i)<0);
+  if(miss.length&&warn.dataset.ok!=='1'){warn.textContent=`${miss.length} problem${miss.length>1?'s':''} still blank (no penalty for guessing). Press Submit again to finish anyway.`;warn.hidden=false;warn.dataset.ok='1';$('q'+miss[0]).scrollIntoView({behavior:'smooth',block:'start'});return}
+  grade(false);
+});
+function grade(timeUp){
+  done=true;clearInterval(timer);warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;
+  let s=0;const tp={};
+  Q.forEach((x,i)=>{
+    const card=$('q'+i),v=pick(i),labs=card.querySelectorAll('.opt'),ok=v===x.a;
+    tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(ok){s++;tp[x.t][0]++}
+    card.classList.add('locked',ok?'right':'wrong');card.querySelectorAll('input').forEach(r=>r.disabled=true);
+    labs[x.a].classList.add('correct');if(!ok&&v>=0)labs[v].classList.add('picked-wrong');
+    card.querySelector('.mark').textContent=ok?'✓':'✗';
+    card.querySelector('.tag').textContent=T[x.t];
+    card.querySelector('.why').textContent=(ok?'Correct. ':v<0?`Left blank. Answer: (${L[x.a]}). `:`Answer: (${L[x.a]}). `)+x.why;
+    const b=$('s'+i);b.classList.remove('done');b.classList.add(ok?'ok':'no');
+  });
+  const used=Math.round((Date.now()-started)/1000);
+  $('scoreTxt').textContent=`${s}/${Q.length}`;
+  $('scoreHead').textContent=timeUp?'Time’s up!':s>=.84*Q.length?'Outstanding!':s>=.68*Q.length?'Excellent work!':s>=.48*Q.length?'Solid result':'Good practice run';
+  $('scoreSub').textContent=`Time spent: ${fmt(used)}. Each problem below now shows the correct answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
+  $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
+  const missed=Q.map((x,i)=>pick(i)===x.a?0:i+1).filter(Boolean);
+  lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>pick(i)),now:new Date()};
+  saveTxt();sendMail();
+  $('scoreHead').textContent=who+': '+$('scoreHead').textContent;
+  $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+let lastData=null;
+function buildTxt(d){
+  const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/Q.length*100);
+  const lines=[document.title+' — Results','='.repeat(document.title.length+10),'',
+   'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
+   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time spent: '+d.used,'',
+   'Score by topic','--------------',...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
+   'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',14)+pad('Correct',10)+'Result',
+   ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v===x.a?' ':'x')+(i+1),5)+pad(v<0?'-':L[v],14)+pad(L[x.a],10)+(v===x.a?'correct':v<0?'blank':'wrong')}),'',
+   'Missed: '+(d.missed.length?d.missed.join(', '):'none'),''];
+  return lines.join('\r\n');
+}
+function saveTxt(){
+  const d=lastData;if(!d)return;
+  const t=d.now,p2=n=>String(n).padStart(2,'0'),nm=d.who.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'student';
+  const fname=`TestPreAlg_Worksheet7_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([buildTxt(d)],{type:'text/plain'}));a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
+}
+$('save').addEventListener('click',saveTxt);
+let mailing=false;
+async function sendMail(){
+  const d=lastData;if(!d||mailing)return;mailing=true;
+  const n=$('mailNote'),b=$('remail');n.textContent='Emailing results…';b.hidden=true;
+  try{
+    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${d.s}/${Q.length}`,from_name:'Mock Tests',
+        Student:d.who,Score:`${d.s} / ${Q.length}`,'Time spent':d.used,Results:buildTxt(d)})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.success)throw new Error(j.message||('error '+r.status));
+    n.textContent='Results were emailed to your teacher.';
+  }catch(e){n.textContent='Couldn’t email the results. Your results file is still saved. ('+(navigator.onLine===false?'no internet connection':(e&&e.message)||'error')+')';b.hidden=false}
+  mailing=false;
+}
+$('remail').addEventListener('click',sendMail);
+$('share').addEventListener('click',async()=>{
+  if(!lastData)return;const txt=buildTxt(lastData),b=$('share');let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(!ok){try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand('copy');ta.remove()}catch(e){}}
+  b.textContent=ok?'Copied! Paste it into a text or email':'Copy failed';setTimeout(()=>b.textContent='Share (copy results)',2500);
+});
+$('retry').addEventListener('click',()=>{
+  form.reset();done=false;$('mailNote').textContent='';$('remail').hidden=true;left=0;clock.textContent='0:00';clock.classList.remove('low');warn.dataset.ok='';
+  $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
+  Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
+  started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
+});
+}
+</script>
+</body>
+</html>
