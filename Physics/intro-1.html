@@ -130,7 +130,10 @@ main.on{display:block}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:12px}
 .opt{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer}
 .opt input{width:20px;height:20px;accent-color:var(--blue);flex:none;margin:0}
-.opt span{white-space:nowrap}
+.opt>span{white-space:normal;overflow-wrap:break-word;min-width:0;line-height:1.35}
+.opt .fr{white-space:nowrap}
+.opts.mid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.opts.long{grid-template-columns:1fr}
 .opt:has(input:checked){border-color:var(--blue);background:light-dark(#e8f0fc,#1a3354)}
 .opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 .opt.correct{border-color:var(--green);background:light-dark(#e5f6ec,#123a26)}
@@ -198,6 +201,7 @@ form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline
 <div class="qh"><span class="num">${i+1}</span><div style="flex:1"><p class="qt">${x.q}</p>${x.fig||''}
 <div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>
 <span class="tag"></span><p class="why"></p></div></div></fieldset>`).join('');
+form.querySelectorAll('.opts').forEach(o=>{const m=Math.max(...[...o.querySelectorAll('.opt>span')].map(s=>s.textContent.trim().length));o.classList.add(m>42?'long':m>16?'mid':'short')});
 sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
 const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
 form.addEventListener('change',e=>{const i=+e.target.name.slice(1);$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
