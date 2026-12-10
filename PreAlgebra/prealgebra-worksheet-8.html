@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PreAlgebra Worksheet 4: Simplifying Expressions</title>
+<title>PreAlgebra Worksheet 8: Simplifying Expressions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -41,7 +41,7 @@ header p{margin:0;opacity:.92}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 </style>
 <header><div class="wrap">
-  <h1>PreAlgebra Worksheet 4: Simplifying Expressions</h1>
+  <h1>PreAlgebra Worksheet 8: Simplifying Expressions</h1>
   <p>10 problems · 25 minutes · combining like terms, distributing, fractions</p>
 </div></header>
 <div class="wrap">
@@ -133,6 +133,7 @@ main.on{display:block}
 .opt .fr{white-space:nowrap}
 .opts.mid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .opts.long{grid-template-columns:1fr}
+.opts.fit .opt>span{white-space:nowrap}
 .opt:has(input:checked){border-color:var(--blue);background:light-dark(#e8f0fc,#1a3354)}
 .opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 .opt.correct{border-color:var(--green);background:light-dark(#e5f6ec,#123a26)}
@@ -162,16 +163,16 @@ const Q=[];
 {
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 Q.push(
-{t:'C', q:`Simplify:  −7a + 3a − a + 10a`, o:[`6a`,`−5a`,`21a`,`5a`], a:3, why:'Add the coefficients: −7 + 3 − 1 + 10 = 5 (the lone −a is −1a). So 5a.'},
-{t:'C', q:`Simplify:  12 − 5b − 9 + 8b − 3b`, o:[`3`,`6b + 3`,`16b + 3`,`21`], a:0, why:'b terms: −5b + 8b − 3b = 0b, so they cancel! Numbers: 12 − 9 = 3. The answer is just 3.'},
-{t:'C', q:`Simplify:  ${fr('3n','4')} − ${fr('n','2')} + 2n`, o:[`${fr('9n','4')}`,`${fr('n','4')}`,`${fr('5n','4')}`,`${fr('13n','4')}`], a:0, why:'Use fourths: 3n/4 − 2n/4 + 8n/4. Then 3 − 2 + 8 = 9, so 9n/4.'},
-{t:'C', q:`Simplify:  −2c + ${fr('7','3')} + 6 − ${fr('c','3')}`, o:[`−${fr('5','3')}c + ${fr('25','3')}`,`−${fr('7','3')}c + ${fr('13','3')}`,`−${fr('7','3')}c + ${fr('25','3')}`,`−3c + ${fr('25','3')}`], a:2, why:'c terms: −2c − c/3 = −6c/3 − c/3 = −7c/3. Numbers: 7/3 + 6 = 7/3 + 18/3 = 25/3.'},
-{t:'D', q:`Simplify:  5(3f − 4) + 6(f + 3)`, o:[`21f − 38`,`21f + 2`,`21f − 2`,`16f − 2`], a:2, why:'Distribute: 15f − 20 + 6f + 18. Combine: 21f and −20 + 18 = −2. So 21f − 2.'},
-{t:'D', q:`Simplify:  7(2h + 1) − 4(3h − 2)`, o:[`2h − 1`,`2h + 5`,`26h + 15`,`2h + 15`], a:3, why:'Distribute the −4 to both terms: 14h + 7 − 12h + 8 (−4 × −2 = +8). Combine: 2h + 15.'},
-{t:'D', q:`Simplify:  −3(2 − 5q) − (q + 4)(3 − 1)`, o:[`13q + 2`,`13q − 14`,`13q − 10`,`17q − 14`], a:1, why:'First 3 − 1 = 2, so the second part is −2(q + 4) = −2q − 8. The first part is −6 + 15q. Combine: 13q − 14.'},
-{t:'F', q:`Simplify:  ${fr('1','2')}(8m + 6) − ${fr('2','5')}(10m − 15)`, o:[`9`,`−3`,`8m + 9`,`8m − 3`], a:0, why:'Half of (8m + 6) is 4m + 3. Two-fifths of (10m − 15) is 4m − 6, and subtracting flips the signs: −4m + 6. The m terms cancel and 3 + 6 = 9.'},
-{t:'F', q:`Simplify:  ${fr('20 − 8t','4')} + ${fr('9t − 6','3')}`, o:[`5t + 3`,`t + 3`,`t + 7`,`−t + 3`], a:1, why:'Divide each part: 5 − 2t and 3t − 2. Combine: −2t + 3t = t and 5 − 2 = 3. So t + 3.'},
-{t:'F', q:`Simplify:  ${fr('k + 3','4')} − ${fr('k − 1','2')}`, o:[`${fr('1 − k','4')}`,`${fr('5 − k','4')}`,`${fr('3k + 5','4')}`,`${fr('4','2')}`], a:1, why:'Common denominator 4: (k + 3)/4 − 2(k − 1)/4. Top: k + 3 − 2k + 2 = 5 − k. So (5 − k)/4.'}
+{t:'C', q:`Simplify:  7g − 12g + 3g + g`, o:[`g`,`−2g`,`23g`,`−g`], a:3, why:'Add the coefficients: 7 − 12 + 3 + 1 = −1 (the lone g is 1g). So −1g, written −g.'},
+{t:'C', q:`Simplify:  14 − 6h + 2h − 9 + 5h`, o:[`h + 5`,`−h + 5`,`h + 23`,`13h + 5`], a:0, why:'h terms: −6h + 2h + 5h = 1h = h. Numbers: 14 − 9 = 5. So h + 5.'},
+{t:'C', q:`Simplify:  ${fr('3k','5')} − k + ${fr('k','2')}`, o:[`−${fr('k','10')}`,`${fr('21k','10')}`,`${fr('4k','7')}`,`${fr('k','10')}`], a:3, why:'Use tenths: 6k/10 − 10k/10 + 5k/10. Then 6 − 10 + 5 = 1, so k/10.'},
+{t:'C', q:`Simplify:  ${fr('5','2')} − ${fr('2','3')}m + 4 − ${fr('m','6')}`, o:[`${fr('13','2')} − ${fr('3','9')}m`,`${fr('13','2')} − ${fr('5','6')}m`,`−${fr('3','2')} − ${fr('5','6')}m`,`${fr('13','2')} − ${fr('1','2')}m`], a:1, why:'Numbers: 5/2 + 4 = 5/2 + 8/2 = 13/2. m terms: −4m/6 − m/6 = −5m/6. So 13/2 − (5/6)m.'},
+{t:'D', q:`Simplify:  5(2n + 3) + 3(n − 4)`, o:[`13n + 3`,`13n + 27`,`13n + 11`,`10n + 3`], a:0, why:'Distribute: 10n + 15 + 3n − 12. Combine: 13n and 15 − 12 = 3. So 13n + 3.'},
+{t:'D', q:`Simplify:  6(p − 4) − 2(5p − 3)`, o:[`−4p − 30`,`16p − 18`,`−4p − 18`,`−4p − 27`], a:2, why:'Distribute the −2 to both terms: 6p − 24 − 10p + 6 (−2 × −3 = +6). Combine: −4p − 18.'},
+{t:'D', q:`Simplify:  −(6 − 5q) − 3(2q + 1) + 9`, o:[`−q`,`11q`,`−q − 18`,`−11q`], a:0, why:'The minus flips both signs: −6 + 5q. Then −6q − 3. All together: 5q − 6q = −q and −6 − 3 + 9 = 0. So just −q.'},
+{t:'F', q:`Simplify:  ${fr('2','3')}(12r − 9) + ${fr('1','5')}(20 − 10r)`, o:[`10r − 2`,`6r − 10`,`6r − 2`,`6r + 2`], a:2, why:'(2/3)(12r − 9) = 8r − 6. (1/5)(20 − 10r) = 4 − 2r. Combine: 8r − 2r = 6r and −6 + 4 = −2. So 6r − 2.'},
+{t:'F', q:`Simplify:  ${fr('15 − 10s','5')} − ${fr('8 − 12s','4')}`, o:[`−5s + 1`,`s + 1`,`s + 5`,`5s + 1`], a:1, why:'Divide each part: 3 − 2s and 2 − 3s. Subtracting flips both signs: 3 − 2s − 2 + 3s = s + 1.'},
+{t:'F', q:`Simplify:  ${fr('t + 2','5')} + ${fr('t − 3','2')}`, o:[`${fr('2t − 1','7')}`,`${fr('7t − 11','10')}`,`${fr('7t − 1','10')}`,`${fr('7t + 11','10')}`], a:1, why:'Common denominator 10: 2(t + 2)/10 + 5(t − 3)/10. Top: 2t + 4 + 5t − 15 = 7t − 11. So (7t − 11)/10.'}
 );
 }
 globalThis.__key=Q.map(x=>x.a);
@@ -181,7 +182,8 @@ form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline
 <div class="qh"><span class="num">${i+1}</span><div style="flex:1"><p class="qt">${x.q}</p>${x.fig||''}
 <div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>
 <span class="tag"></span><p class="why"></p></div></div></fieldset>`).join('');
-form.querySelectorAll('.opts').forEach(o=>{const m=Math.max(...[...o.querySelectorAll('.opt>span')].map(s=>s.textContent.trim().length));o.classList.add(m>42?'long':m>16?'mid':'short')});
+function fitOpts(){if(!form.offsetWidth)return;form.querySelectorAll('.opts').forEach(o=>{for(const c of ['short','mid','long']){o.classList.remove('short','mid','long');o.classList.add(c,'fit');const ok=[...o.querySelectorAll('.opt')].every(l=>l.scrollWidth<=l.clientWidth+1&&[...l.children].every(k=>k.scrollWidth<=k.clientWidth+1));if(ok)break;o.classList.remove('fit');if(c==='long')break}})}
+{let w=-1;new ResizeObserver(()=>{if(form.offsetWidth!==w){w=form.offsetWidth;fitOpts()}}).observe(form)}
 sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
 const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
 form.addEventListener('change',e=>{const i=+e.target.name.slice(1);$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
@@ -237,7 +239,7 @@ function buildTxt(d){
 function saveTxt(){
   const d=lastData;if(!d)return;
   const t=d.now,p2=n=>String(n).padStart(2,'0'),nm=d.who.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'student';
-  const fname=`TestPreAlg_Worksheet4_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
+  const fname=`TestPreAlg_Worksheet8_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
   const a=document.createElement('a'),u=URL.createObjectURL(new Blob([buildTxt(d)],{type:'text/plain'}));a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
   $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
 }

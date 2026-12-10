@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PreAlgebra Worksheet 1: Linear Equations</title>
+<title>PreAlgebra Worksheet 9: Simplifying Expressions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -22,6 +22,7 @@ button{font:inherit}
 .btn{min-height:48px;padding:0 28px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:var(--paper);font-weight:700;font-size:17px;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--blue)}
 .btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15;margin:0 2px}.fr>span+span{border-top:1.5px solid currentColor}
 </style>
 </head>
 <body>
@@ -40,17 +41,17 @@ header p{margin:0;opacity:.92}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 </style>
 <header><div class="wrap">
-  <h1>PreAlgebra Worksheet 1: Linear Equations</h1>
-  <p>10 problems · 25 minutes · multi-step one-variable linear equations</p>
+  <h1>PreAlgebra Worksheet 9: Simplifying Expressions</h1>
+  <p>10 problems · 25 minutes · combining like terms, distributing, fractions</p>
 </div></header>
 <div class="wrap">
   <section class="start" id="start">
     <h2>Before you begin</h2>
     <ul>
-      <li>Each problem has one correct answer, A–D. Every correct answer is worth 1 point, so answer everything.</li>
-      <li>Problems 1–6 ask you to solve an equation (the letter changes each time). Problems 7–10 are word problems: write an equation, then solve it.</li>
+      <li>Each problem has one correct answer, A–D. Every correct answer is worth 1 point.</li>
+      <li>Problems 1–4: combine like terms. Problems 5–7: distribute, then combine. Problems 8–10: fractions.</li>
       <li>Show your steps on scratch paper. No calculators.</li>
-      <li>The clock starts when you press Start. When time runs out the worksheet is graded automatically.</li>
+      <li>The clock starts when you press Start and counts down from 25 minutes. When time runs out the worksheet is graded automatically.</li>
     </ul>
     <label class="nm" for="name">Student name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
     <div class="actions"><button class="btn" id="go" type="button">Start the 25-minute test</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
@@ -132,6 +133,7 @@ main.on{display:block}
 .opt .fr{white-space:nowrap}
 .opts.mid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .opts.long{grid-template-columns:1fr}
+.opts.fit .opt>span{white-space:nowrap}
 .opt:has(input:checked){border-color:var(--blue);background:light-dark(#e8f0fc,#1a3354)}
 .opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 .opt.correct{border-color:var(--green);background:light-dark(#e5f6ec,#123a26)}
@@ -156,19 +158,23 @@ main.on{display:block}
 const S='stroke="currentColor" stroke-width="1.8" fill="none"';
 const DS='stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" fill="none"';
 const SH='fill="var(--blue)" fill-opacity=".25"';
-const T={"E": "Solving equations", "W": "Word problems"};
-const Q=[
-{t:'E', q:'Solve for n:  5n − 9 = 3n + 7', o:['−1','8','11','16'], a:1, why:'Subtract 3n from both sides: 2n − 9 = 7. Add 9: 2n = 16, so n = 8.'},
-{t:'E', q:'Solve for y:  4(2y − 3) = 5y + 6', o:['−2','1','3','6'], a:3, why:'Distribute: 8y − 12 = 5y + 6. Subtract 5y: 3y − 12 = 6. Add 12: 3y = 18, so y = 6.'},
-{t:'E', q:'Solve for k:  7 − 2(k + 4) = 3k − 11', o:['2','4','5','10'], a:0, why:'Distribute the −2: 7 − 2k − 8 = 3k − 11, so −1 − 2k = 3k − 11. Add 2k and add 11: 10 = 5k, so k = 2.'},
-{t:'E', q:'Solve for m:  m/3 + 4 = m/2 − 1', o:['5','18','30','36'], a:2, why:'Multiply every term by 6 to clear the fractions: 2m + 24 = 3m − 6. Subtract 2m and add 6: m = 30.'},
-{t:'E', q:'Solve for p:  0.4p + 3 = 0.1p + 9.6', o:['2.2','6.6','22','66'], a:2, why:'Subtract 0.1p and 3: 0.3p = 6.6. Divide by 0.3: p = 22.'},
-{t:'E', q:'Solve for w:  −3(w − 5) = 2w − 10', o:['1','5','15','25'], a:1, why:'Distribute: −3w + 15 = 2w − 10. Add 3w and add 10: 25 = 5w, so w = 5. (Watch the sign: −3 × −5 = +15.)'},
-{t:'W', q:'Maya had some stickers. Her friend gave her 12 more, and now she has 30 stickers. How many stickers did Maya start with?', o:['18','24','32','42'], a:0, why:'Let s be the starting number: s + 12 = 30, so s = 30 − 12 = 18.'},
-{t:'W', q:'Four movie tickets and a $6 bucket of popcorn cost $38 in all. Every ticket costs the same. How much is one ticket?', o:['$8','$11','$32','$44'], a:0, why:'Let t be the ticket price: 4t + 6 = 38. Subtract 6: 4t = 32, so t = $8.'},
-{t:'W', q:'A gym charges a $20 sign-up fee plus $15 per month. Leo paid $110 in total. How many months did he pay for?', o:['3','5','5.5','6'], a:3, why:'Let m be the months: 20 + 15m = 110. Subtract 20: 15m = 90, so m = 6.'},
-{t:'W', q:'Sam is 3 times as old as his little brother. Their ages add up to 24. How old is Sam\'s little brother?', o:['4','6','8','18'], a:1, why:'Let b be the brother\'s age, so Sam is 3b. Then b + 3b = 24, so 4b = 24 and b = 6 (Sam is 18).'}
-];
+const T={"C": "Combining like terms", "D": "Distributing", "F": "Fractions"};
+const Q=[];
+{
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+Q.push(
+{t:'C', q:`Simplify:  −4u + 9u − 2u − 6u`, o:[`3u`,`−9u`,`21u`,`−3u`], a:3, why:'Add the coefficients: −4 + 9 − 2 − 6 = −3. So −3u.'},
+{t:'C', q:`Simplify:  3 − 8v − 10 + 4v + 7`, o:[`−4v − 14`,`−4v + 20`,`12v`,`−4v`], a:3, why:'v terms: −8v + 4v = −4v. Numbers: 3 − 10 + 7 = 0. So just −4v.'},
+{t:'C', q:`Simplify:  ${fr('w','6')} + ${fr('3w','4')} − w`, o:[`${fr('w','12')}`,`−${fr('w','12')}`,`${fr('11w','12')}`,`${fr('23w','12')}`], a:1, why:'Use twelfths: 2w/12 + 9w/12 − 12w/12. Then 2 + 9 − 12 = −1, so −w/12.'},
+{t:'C', q:`Simplify:  −3a + ${fr('7','4')} − ${fr('a','2')} − 5`, o:[`−${fr('7','2')}a − ${fr('13','4')}`,`−${fr('5','2')}a − ${fr('13','4')}`,`−${fr('7','2')}a + ${fr('27','4')}`,`−${fr('7','2')}a − ${fr('3','4')}`], a:0, why:'a terms: −3a − a/2 = −6a/2 − a/2 = −7a/2. Numbers: 7/4 − 5 = 7/4 − 20/4 = −13/4.'},
+{t:'D', q:`Simplify:  4(5b − 2) + 7(b + 1)`, o:[`27b − 1`,`27b − 15`,`27b − 7`,`21b − 1`], a:0, why:'Distribute: 20b − 8 + 7b + 7. Combine: 27b and −8 + 7 = −1. So 27b − 1.'},
+{t:'D', q:`Simplify:  3(4c + 5) − 6(c − 2)`, o:[`6c + 3`,`18c + 27`,`6c + 27`,`6c + 17`], a:2, why:'Distribute the −6 to both terms: 12c + 15 − 6c + 12 (−6 × −2 = +12). Combine: 6c + 27.'},
+{t:'D', q:`Simplify:  −5(d − 3) − (2d + 1)(4 − 1)`, o:[`−11d + 12`,`−11d + 18`,`−7d + 14`,`11d + 12`], a:0, why:'First 4 − 1 = 3, so the second part is −3(2d + 1) = −6d − 3. The first part is −5d + 15. Combine: −11d + 12.'},
+{t:'F', q:`Simplify:  ${fr('3','4')}(8e + 4) − ${fr('1','3')}(6e − 15)`, o:[`4e − 2`,`4e + 8`,`8e + 8`,`4e − 8`], a:1, why:'(3/4)(8e + 4) = 6e + 3. (1/3)(6e − 15) = 2e − 5, and subtracting flips the signs: −2e + 5. Combine: 4e + 8.'},
+{t:'F', q:`Simplify:  3f + ${fr('10 − 4f','2')} − 1`, o:[`5f + 4`,`f + 4`,`f + 6`,`f − 6`], a:1, why:'(10 − 4f)/2 = 5 − 2f. Then 3f + 5 − 2f − 1: the f terms give f and the numbers give 4. So f + 4.'},
+{t:'F', q:`Simplify:  ${fr('2g + 1','4')} − ${fr('g − 3','6')}`, o:[`${fr('4g − 3','12')}`,`${fr('g + 4','10')}`,`${fr('4g + 9','12')}`,`${fr('8g + 9','12')}`], a:2, why:'Common denominator 12: 3(2g + 1)/12 − 2(g − 3)/12. Top: 6g + 3 − 2g + 6 = 4g + 9 (−2 × −3 = +6). So (4g + 9)/12.'}
+);
+}
 globalThis.__key=Q.map(x=>x.a);
 const L='ABCDE',$=id=>document.getElementById(id);
 const form=$('quiz'),sheet=$('sheet'),warn=$('warn'),clock=$('clock');
@@ -176,7 +182,8 @@ form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline
 <div class="qh"><span class="num">${i+1}</span><div style="flex:1"><p class="qt">${x.q}</p>${x.fig||''}
 <div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>
 <span class="tag"></span><p class="why"></p></div></div></fieldset>`).join('');
-form.querySelectorAll('.opts').forEach(o=>{const m=Math.max(...[...o.querySelectorAll('.opt>span')].map(s=>s.textContent.trim().length));o.classList.add(m>42?'long':m>16?'mid':'short')});
+function fitOpts(){if(!form.offsetWidth)return;form.querySelectorAll('.opts').forEach(o=>{for(const c of ['short','mid','long']){o.classList.remove('short','mid','long');o.classList.add(c,'fit');const ok=[...o.querySelectorAll('.opt')].every(l=>l.scrollWidth<=l.clientWidth+1&&[...l.children].every(k=>k.scrollWidth<=k.clientWidth+1));if(ok)break;o.classList.remove('fit');if(c==='long')break}})}
+{let w=-1;new ResizeObserver(()=>{if(form.offsetWidth!==w){w=form.offsetWidth;fitOpts()}}).observe(form)}
 sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
 const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
 form.addEventListener('change',e=>{const i=+e.target.name.slice(1);$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
@@ -232,7 +239,7 @@ function buildTxt(d){
 function saveTxt(){
   const d=lastData;if(!d)return;
   const t=d.now,p2=n=>String(n).padStart(2,'0'),nm=d.who.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'student';
-  const fname=`TestPreAlg_Worksheet1_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
+  const fname=`TestPreAlg_Worksheet9_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
   const a=document.createElement('a'),u=URL.createObjectURL(new Blob([buildTxt(d)],{type:'text/plain'}));a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
   $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
 }
