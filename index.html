@@ -51,7 +51,7 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:13px}
 <main class="in" id="panel" role="tabpanel"></main>
 <footer class="in">Original practice problems. Results are saved as a text file and emailed when each test is graded.</footer>
 
-<!-- EXAMS: one entry per tab. Add a test by appending to its "tests" list; add an exam by appending a new object. A test with "previous": true is listed in the collapsed Previous section. Tests with a "section" name are grouped under that heading, in order of first appearance. -->
+<!-- EXAMS: one entry per tab. Add a test by appending to its "tests" list; add an exam by appending a new object. A subject with "hidden": true is left off the home page (its pages stay online). A test with "previous": true is listed in the collapsed Previous section. Tests with a "section" name are grouped under that heading, in order of first appearance. -->
 <script type="application/json" id="exams">
 [
   {
@@ -88,13 +88,14 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:13px}
       {"file": "Physics/intro-4.html", "title": "Intro Worksheet 4: Mechanics", "note": "25 problems, A–D · motion, forces, energy, momentum", "section": "Intro"},
       {"file": "Physics/intro-5.html", "title": "Intro Worksheet 5: Mechanics", "note": "25 problems, A–D · motion, forces, energy, momentum", "section": "Intro"},
       {"file": "Physics/fma-1.html", "title": "F=ma Practice 1: Mechanics", "note": "25 problems, A–E · contest-level difficulty", "section": "F=ma"}
-    ]
+    ],
+    "hidden": true
   }
 ]
 </script>
 <script>
 {
-const exams=JSON.parse(document.getElementById('exams').textContent);
+const exams=JSON.parse(document.getElementById('exams').textContent).filter(e=>!e.hidden);
 const tabs=document.getElementById('tabs'),panel=document.getElementById('panel');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 tabs.innerHTML=exams.map(e=>`<a href="#${esc(e.id)}" role="tab" id="tab-${esc(e.id)}">${esc(e.name)}</a>`).join('');
