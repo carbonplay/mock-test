@@ -163,16 +163,16 @@ const Q=[];
 {
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 Q.push(
-{t:'C', q:`Simplify:  4q − 9 − 7q + 12 + 2q − q`, o:[`−q + 3`,`−2q − 21`,`14q + 3`,`−2q + 3`], a:3, why:'q terms: 4 − 7 + 2 − 1 = −2, so −2q. Numbers: −9 + 12 = 3. So −2q + 3.'},
-{t:'C', q:`Simplify:  −7e + ${fr('5','3')} − 3 + 4e`, o:[`−11e − ${fr('4','3')}`,`−3e − ${fr('4','3')}`,`−3e + ${fr('14','3')}`,`3e − ${fr('4','3')}`], a:1, why:'e terms: −7e + 4e = −3e. Numbers: 5/3 − 3 = 5/3 − 9/3 = −4/3. So −3e − 4/3.'},
-{t:'C', q:`Simplify:  ${fr('5d','6')} − d + ${fr('d','3')}`, o:[`${fr('d','6')}`,`−${fr('d','6')}`,`${fr('7d','6')}`,`${fr('13d','6')}`], a:0, why:'Use sixths: 5d/6 − 6d/6 + 2d/6. Then 5 − 6 + 2 = 1, so d/6.'},
-{t:'C', q:`Simplify:  −${fr('f','2')} + 6 + ${fr('3f','4')} − ${fr('1','2')}`, o:[`${fr('5','4')}f + ${fr('11','2')}`,`${fr('1','4')}f + ${fr('11','2')}`,`${fr('1','4')}f + ${fr('13','2')}`,`${fr('2','6')}f + ${fr('11','2')}`], a:1, why:'f terms: −2f/4 + 3f/4 = f/4. Numbers: 6 − 1/2 = 12/2 − 1/2 = 11/2.'},
-{t:'D', q:`Simplify:  3(5j − 2) − (4j − 7)`, o:[`11j − 13`,`11j − 1`,`11j + 1`,`19j + 1`], a:2, why:'The minus in front of (4j − 7) flips both signs: −4j + 7. With 15j − 6: 11j and −6 + 7 = 1. So 11j + 1.'},
-{t:'D', q:`Simplify:  −5(2 − 3b) + 2(4b + 9)`, o:[`23b + 8`,`23b − 28`,`23b − 1`,`−7b + 8`], a:0, why:'Distribute: −10 + 15b + 8b + 18 (−5 × −3b = +15b). Combine: 23b + 8.'},
-{t:'D', q:`Simplify:  4(3a − 1) − (a + 2)(5 − 2)`, o:[`9a + 2`,`11a − 6`,`15a − 10`,`9a − 10`], a:3, why:'First 5 − 2 = 3, so the second part is −3(a + 2) = −3a − 6. The first part is 12a − 4. Combine: 9a − 10.'},
-{t:'F', q:`Simplify:  ${fr('3','5')}(10y − 5) − ${fr('2','3')}(9y − 12)`, o:[`−11`,`12y + 5`,`5`,`12y − 11`], a:2, why:'(3/5)(10y − 5) = 6y − 3. (2/3)(9y − 12) = 6y − 8, and subtracting flips the signs: −6y + 8. The y terms cancel and −3 + 8 = 5.'},
-{t:'F', q:`Simplify:  2g + 9 − ${fr('16g − 24','8')}`, o:[`12`,`6`,`4g + 12`,`4g + 6`], a:0, why:'(16g − 24)/8 = 2g − 3. Subtracting flips both signs: 2g + 9 − 2g + 3. The g terms cancel and 9 + 3 = 12.'},
-{t:'F', q:`Simplify:  ${fr('3s − 2','4')} − ${fr('s − 5','6')}`, o:[`${fr('7s − 16','12')}`,`${fr('7s + 4','12')}`,`${fr('11s + 4','12')}`,`${fr('2s + 3','10')}`], a:1, why:'Common denominator 12: 3(3s − 2)/12 − 2(s − 5)/12. Top: 9s − 6 − 2s + 10 = 7s + 4. So (7s + 4)/12.'}
+{t:'C', q:`Simplify:  −6n + 2n + 10n − 3n`, o:[`−3n`,`−11n`,`3n`,`21n`], a:2, why:'Add the coefficients: −6 + 2 + 10 − 3 = 3. So 3n.'},
+{t:'C', q:`Simplify:  7 + 5p − 12 − 8p + 2p`, o:[`−3p − 5`,`−p − 5`,`−p + 19`,`15p − 5`], a:1, why:'p terms: 5p − 8p + 2p = −p. Numbers: 7 − 12 = −5. So −p − 5.'},
+{t:'C', q:`Simplify:  ${fr('2q','3')} − ${fr('q','4')} + ${fr('q','6')}`, o:[`${fr('7q','12')}`,`${fr('q','4')}`,`${fr('13q','12')}`,`${fr('2q','5')}`], a:0, why:'Use twelfths: 8q/12 − 3q/12 + 2q/12. Then 8 − 3 + 2 = 7, so 7q/12.'},
+{t:'C', q:`Simplify:  2r − ${fr('5','6')} + ${fr('r','3')} − 1`, o:[`${fr('5','3')}r − ${fr('11','6')}`,`${fr('7','3')}r + ${fr('1','6')}`,`${fr('7','3')}r − ${fr('6','7')}`,`${fr('7','3')}r − ${fr('11','6')}`], a:3, why:'r terms: 2r + r/3 = 6r/3 + r/3 = 7r/3. Numbers: −5/6 − 1 = −5/6 − 6/6 = −11/6.'},
+{t:'D', q:`Simplify:  3(6s + 4) + 2(3s − 8)`, o:[`24s − 4`,`24s + 28`,`24s + 4`,`21s − 4`], a:0, why:'Distribute: 18s + 12 + 6s − 16. Combine: 24s and 12 − 16 = −4. So 24s − 4.'},
+{t:'D', q:`Simplify:  5(t − 6) − 3(2t − 9)`, o:[`−t − 57`,`−t − 3`,`11t − 3`,`−t − 39`], a:1, why:'Distribute the −3 to both terms: 5t − 30 − 6t + 27 (−3 × −9 = +27). Combine: −t − 3.'},
+{t:'D', q:`Simplify:  −4(u + 2) + (3u − 5)(4 − 2) + 10`, o:[`2u − 8`,`2u − 28`,`−u − 3`,`10u − 8`], a:0, why:'First 4 − 2 = 2, so the middle part is 2(3u − 5) = 6u − 10. The first part is −4u − 8. All together: 2u and −8 − 10 + 10 = −8. So 2u − 8.'},
+{t:'F', q:`Simplify:  ${fr('1','2')}(14v + 8) − ${fr('2','7')}(21v − 14)`, o:[`v`,`13v + 8`,`v + 8`,`v + 4`], a:2, why:'(1/2)(14v + 8) = 7v + 4. (2/7)(21v − 14) = 6v − 4, and subtracting flips the signs: −6v + 4. Combine: v + 8.'},
+{t:'F', q:`Simplify:  5w − 2 + ${fr('9 − 12w','3')}`, o:[`9w + 1`,`w + 1`,`w − 5`,`−w + 1`], a:1, why:'(9 − 12w)/3 = 3 − 4w. Then 5w − 2 + 3 − 4w: the w terms give w and the numbers give 1. So w + 1.'},
+{t:'F', q:`Simplify:  ${fr('3a − 2','5')} − ${fr('a + 1','2')}`, o:[`${fr('a + 1','10')}`,`${fr('2a − 3','3')}`,`${fr('11a − 9','10')}`,`${fr('a − 9','10')}`], a:3, why:'Common denominator 10: 2(3a − 2)/10 − 5(a + 1)/10. Top: 6a − 4 − 5a − 5 = a − 9. So (a − 9)/10.'}
 );
 }
 globalThis.__key=Q.map(x=>x.a);

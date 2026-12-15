@@ -163,16 +163,16 @@ const Q=[];
 {
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 Q.push(
-{t:'C', q:`Simplify:  −3b + 8b − 9b + b`, o:[`−4b`,`−3b`,`3b`,`21b`], a:1, why:'Add the coefficients: −3 + 8 − 9 + 1 = −3. So −3b.'},
-{t:'C', q:`Simplify:  15 − 7c + 2 + 4c − 10`, o:[`−3c + 27`,`11c + 7`,`3c + 7`,`−3c + 7`], a:3, why:'c terms: −7c + 4c = −3c. Numbers: 15 + 2 − 10 = 7. So −3c + 7.'},
-{t:'C', q:`Simplify:  −${fr('2t','5')} + t − ${fr('t','10')}`, o:[`−${fr('t','2')}`,`${fr('t','2')}`,`${fr('3t','10')}`,`${fr('3t','15')}`], a:1, why:'Use tenths: −4t/10 + 10t/10 − t/10. Then −4 + 10 − 1 = 5, so 5t/10 = t/2.'},
-{t:'C', q:`Simplify:  ${fr('3','2')}v − 5 + ${fr('v','3')} + 7`, o:[`${fr('7','6')}v + 2`,`${fr('11','6')}v + 2`,`${fr('11','6')}v − 12`,`${fr('4','5')}v + 2`], a:1, why:'v terms: 3v/2 + v/3 = 9v/6 + 2v/6 = 11v/6. Numbers: −5 + 7 = 2.'},
-{t:'D', q:`Simplify:  2(7h − 3) + 5(h + 4)`, o:[`19h + 14`,`19h − 26`,`19h − 2`,`9h + 14`], a:0, why:'Distribute: 14h − 6 + 5h + 20. Combine: 19h and −6 + 20 = 14. So 19h + 14.'},
-{t:'D', q:`Simplify:  6(2k + 3) − 4(k − 5)`, o:[`8k + 38`,`8k − 2`,`8k + 23`,`16k + 38`], a:0, why:'Distribute the −4 to both terms: 12k + 18 − 4k + 20 (−4 × −5 = +20). Combine: 8k + 38.'},
-{t:'D', q:`Simplify:  −2(m + 6) − (3m − 1)(2 + 2)`, o:[`−14m − 16`,`−5m − 11`,`−14m − 8`,`10m − 8`], a:2, why:'First 2 + 2 = 4, so the second part is −4(3m − 1) = −12m + 4. The first part is −2m − 12. Combine: −14m − 8.'},
-{t:'F', q:`Simplify:  ${fr('2','3')}(6u + 9) − ${fr('1','2')}(4u − 10)`, o:[`2u + 1`,`6u + 11`,`2u + 11`,`2u + 6`], a:2, why:'(2/3)(6u + 9) = 4u + 6. (1/2)(4u − 10) = 2u − 5, and subtracting flips the signs: −2u + 5. Combine: 2u + 11.'},
-{t:'F', q:`Simplify:  ${fr('18 − 4w','2')} + ${fr('5w + 20','5')}`, o:[`−w + 13`,`−w + 5`,`w + 13`,`−3w + 13`], a:0, why:'Divide each part: 9 − 2w and w + 4. Combine: −2w + w = −w and 9 + 4 = 13. So −w + 13.'},
-{t:'F', q:`Simplify:  ${fr('2r − 1','3')} + ${fr('r + 4','2')}`, o:[`${fr('3r + 3','5')}`,`${fr('7r + 3','6')}`,`${fr('7r + 14','6')}`,`${fr('7r + 10','6')}`], a:3, why:'Common denominator 6: 2(2r − 1)/6 + 3(r + 4)/6. Top: 4r − 2 + 3r + 12 = 7r + 10. So (7r + 10)/6.'}
+{t:'C', q:`Simplify:  8b − 3b − 9b + 2b`, o:[`2b`,`−6b`,`−2b`,`22b`], a:2, why:'Add the coefficients: 8 − 3 − 9 + 2 = −2. So −2b.'},
+{t:'C', q:`Simplify:  11 − 4c + 9c − 15 − 2c`, o:[`5c − 4`,`3c − 4`,`3c − 26`,`−15c − 4`], a:1, why:'c terms: −4c + 9c − 2c = 3c. Numbers: 11 − 15 = −4. So 3c − 4.'},
+{t:'C', q:`Simplify:  ${fr('5d','8')} + ${fr('d','4')} − d`, o:[`${fr('d','8')}`,`${fr('7d','8')}`,`${fr('6d','12')}`,`−${fr('d','8')}`], a:3, why:'Use eighths: 5d/8 + 2d/8 − 8d/8. Then 5 + 2 − 8 = −1, so −d/8.'},
+{t:'C', q:`Simplify:  −${fr('4','5')}e + 3 − ${fr('e','10')} − ${fr('1','2')}`, o:[`−${fr('9','10')}e + ${fr('5','2')}`,`−${fr('5','15')}e + ${fr('5','2')}`,`−${fr('9','10')}e + ${fr('7','2')}`,`−${fr('7','10')}e + ${fr('5','2')}`], a:0, why:'e terms: −8e/10 − e/10 = −9e/10. Numbers: 3 − 1/2 = 5/2. So −(9/10)e + 5/2.'},
+{t:'D', q:`Simplify:  6(2f − 1) + 5(f + 3)`, o:[`17f + 9`,`17f − 21`,`17f − 3`,`13f + 9`], a:0, why:'Distribute: 12f − 6 + 5f + 15. Combine: 17f and −6 + 15 = 9. So 17f + 9.'},
+{t:'D', q:`Simplify:  4(3g − 5) − 7(g − 2)`, o:[`5g − 34`,`5g − 6`,`19g − 6`,`5g − 22`], a:1, why:'Distribute the −7 to both terms: 12g − 20 − 7g + 14 (−7 × −2 = +14). Combine: 5g − 6.'},
+{t:'D', q:`Simplify:  −2(5 − 3h) − (h − 4)(6 − 3) + h`, o:[`4h − 22`,`3h + 2`,`6h − 6`,`4h + 2`], a:3, why:'First 6 − 3 = 3, so the middle part is −3(h − 4) = −3h + 12. The first part is −10 + 6h. All together: 6h − 3h + h = 4h and −10 + 12 = 2. So 4h + 2.'},
+{t:'F', q:`Simplify:  ${fr('3','5')}(15j − 10) + ${fr('1','4')}(12 − 8j)`, o:[`11j − 3`,`7j − 3`,`7j − 9`,`7j + 3`], a:1, why:'(3/5)(15j − 10) = 9j − 6. (1/4)(12 − 8j) = 3 − 2j. Combine: 9j − 2j = 7j and −6 + 3 = −3. So 7j − 3.'},
+{t:'F', q:`Simplify:  ${fr('18k − 12','6')} − ${fr('10 − 15k','5')}`, o:[`−4`,`6k`,`6k − 4`,`6k − 2`], a:2, why:'Divide each part: 3k − 2 and 2 − 3k. Subtracting flips both signs: 3k − 2 − 2 + 3k = 6k − 4.'},
+{t:'F', q:`Simplify:  ${fr('m + 4','3')} + ${fr('2m − 1','4')}`, o:[`${fr('10m + 13','12')}`,`${fr('3m + 3','7')}`,`${fr('10m + 3','12')}`,`${fr('10m + 19','12')}`], a:0, why:'Common denominator 12: 4(m + 4)/12 + 3(2m − 1)/12. Top: 4m + 16 + 6m − 3 = 10m + 13. So (10m + 13)/12.'}
 );
 }
 globalThis.__key=Q.map(x=>x.a);
