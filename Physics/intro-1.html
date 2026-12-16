@@ -107,6 +107,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     <div class="actions">
       <button class="btn" id="share" type="button">Share (copy results)</button>
       <button class="btn ghost" id="save" type="button">Save results again</button>
+      <button class="btn ghost" id="showall" type="button">Show all solutions</button>
       <button class="btn ghost" id="retry" type="button">Retake the test</button>
     </div>
     <p class="note" id="saveNote"></p>
@@ -137,12 +138,15 @@ main.on{display:block}
 .opts.fit .opt>span{white-space:nowrap}
 .opt:has(input:checked){border-color:var(--blue);background:light-dark(#e8f0fc,#1a3354)}
 .opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
-.opt.correct{border-color:var(--green);background:light-dark(#e5f6ec,#123a26)}
-.opt.picked-wrong{border-color:var(--red);background:light-dark(#fde8ea,#3d1a20)}
+.locked.shown .opt.correct{border-color:var(--green);background:light-dark(#e5f6ec,#123a26)}
+.locked .opt.picked-wrong{border-color:var(--red);background:light-dark(#fde8ea,#3d1a20)}
 .mark{position:absolute;top:10px;right:16px;font:700 30px/1 Kalam,cursive}
 .right .mark{color:var(--green)}.wrong .mark{color:var(--red)}
 .why{display:none;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:light-dark(#f2f6fc,#0f1e33);border-left:4px solid var(--blue);font-size:15px}
-.locked .why{display:block}
+.locked.shown .why{display:block}
+.solbtn{display:none;margin-top:12px;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);font:600 15px Lexend,system-ui,sans-serif;cursor:pointer}
+.locked:not(.shown) .solbtn{display:flex;align-items:center}
+.solbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .warn{color:var(--red);font-weight:600;margin:0}
 </style>
@@ -201,7 +205,7 @@ const form=$('quiz'),sheet=$('sheet'),warn=$('warn'),clock=$('clock');
 form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline:0"><legend style="position:absolute;left:-9999px">Problem ${i+1}</legend><span class="mark" aria-hidden="true"></span>
 <div class="qh"><span class="num">${i+1}</span><div style="flex:1"><p class="qt">${x.q}</p>${x.fig||''}
 <div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>
-<span class="tag"></span><p class="why"></p></div></div></fieldset>`).join('');
+<span class="tag"></span><button type="button" class="solbtn">Show solution</button><p class="why"></p></div></div></fieldset>`).join('');
 function fitOpts(){if(!form.offsetWidth)return;form.querySelectorAll('.opts').forEach(o=>{for(const c of ['short','mid','long']){o.classList.remove('short','mid','long');o.classList.add(c,'fit');const ok=[...o.querySelectorAll('.opt')].every(l=>l.scrollWidth<=l.clientWidth+1&&[...l.children].every(k=>k.scrollWidth<=k.clientWidth+1));if(ok)break;o.classList.remove('fit');if(c==='long')break}})}
 {let w=-1;new ResizeObserver(()=>{if(form.offsetWidth!==w){w=form.offsetWidth;fitOpts()}}).observe(form)}
 sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
@@ -234,7 +238,7 @@ function grade(timeUp){
   const used=Math.round((Date.now()-started)/1000);
   $('scoreTxt').textContent=`${s}/${Q.length}`;
   $('scoreHead').textContent=timeUp?'Time’s up!':s>=.84*Q.length?'Outstanding!':s>=.68*Q.length?'Excellent work!':s>=.48*Q.length?'Solid result':'Good practice run';
-  $('scoreSub').textContent=`Time spent: ${fmt(used)}. Each problem below now shows the correct answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
+  $('scoreSub').textContent=`Time spent: ${fmt(used)}. Each problem below shows ✓ or ✗. Tap Show solution under a problem to see the answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
   $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
   const missed=Q.map((x,i)=>pick(i)===x.a?0:i+1).filter(Boolean);
   lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>pick(i)),now:new Date()};
@@ -243,14 +247,14 @@ function grade(timeUp){
   $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 let lastData=null;
-function buildTxt(d){
+function buildTxt(d,full){
   const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/Q.length*100);
   const lines=[document.title+' — Results','='.repeat(document.title.length+10),'',
    'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
    'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time spent: '+d.used,'',
    'Score by topic','--------------',...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
-   'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',14)+pad('Correct',10)+'Result',
-   ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v===x.a?' ':'x')+(i+1),5)+pad(v<0?'-':L[v],14)+pad(L[x.a],10)+(v===x.a?'correct':v<0?'blank':'wrong')}),'',
+   'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',14)+(full?pad('Correct',10):'')+'Result',
+   ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v===x.a?' ':'x')+(i+1),5)+pad(v<0?'-':L[v],14)+(full?pad(L[x.a],10):'')+(v===x.a?'correct':v<0?'blank':'wrong')}),'',
    'Missed: '+(d.missed.length?d.missed.join(', '):'none'),''];
   return lines.join('\r\n');
 }
@@ -269,7 +273,7 @@ async function sendMail(){
   try{
     const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${d.s}/${Q.length}`,from_name:'Mock Tests',
-        Student:d.who,Score:`${d.s} / ${Q.length}`,'Time spent':d.used,Results:buildTxt(d)})});
+        Student:d.who,Score:`${d.s} / ${Q.length}`,'Time spent':d.used,Results:buildTxt(d,true)})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.success)throw new Error(j.message||('error '+r.status));
     n.textContent='Results were emailed to your teacher.';
@@ -283,6 +287,8 @@ $('share').addEventListener('click',async()=>{
   if(!ok){try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand('copy');ta.remove()}catch(e){}}
   b.textContent=ok?'Copied! Paste it into a text or email':'Copy failed';setTimeout(()=>b.textContent='Share (copy results)',2500);
 });
+form.addEventListener('click',e=>{const b=e.target.closest('.solbtn');if(b){e.preventDefault();b.closest('.q').classList.add('shown')}});
+$('showall').addEventListener('click',()=>{document.querySelectorAll('.q.locked').forEach(c=>c.classList.add('shown'))});
 $('retry').addEventListener('click',()=>{
   form.reset();done=false;$('mailNote').textContent='';$('remail').hidden=true;left=0;clock.textContent='0:00';clock.classList.remove('low');warn.dataset.ok='';
   $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
