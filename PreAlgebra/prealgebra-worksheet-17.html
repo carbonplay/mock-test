@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PreAlgebra Worksheet 11: Simplifying Expressions</title>
+<title>PreAlgebra Worksheet 17: Simplifying Expressions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -41,7 +41,7 @@ header p{margin:0;opacity:.92}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 </style>
 <header><div class="wrap">
-  <h1>PreAlgebra Worksheet 11: Simplifying Expressions</h1>
+  <h1>PreAlgebra Worksheet 17: Simplifying Expressions</h1>
   <p>10 problems · 20 minutes · combining like terms, distributing, fractions</p>
 </div></header>
 <div class="wrap">
@@ -167,16 +167,16 @@ const Q=[];
 {
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 Q.push(
-{t:'C', q:`Simplify:  8b − 3b − 9b + 2b`, o:[`2b`,`−6b`,`−2b`,`22b`], a:2, why:'Add the coefficients: 8 − 3 − 9 + 2 = −2. So −2b.'},
-{t:'C', q:`Simplify:  11 − 4c + 9c − 15 − 2c`, o:[`5c − 4`,`3c − 4`,`3c − 26`,`−15c − 4`], a:1, why:'c terms: −4c + 9c − 2c = 3c. Numbers: 11 − 15 = −4. So 3c − 4.'},
-{t:'C', q:`Simplify:  ${fr('5d','8')} + ${fr('d','4')} − d`, o:[`${fr('d','8')}`,`${fr('7d','8')}`,`${fr('6d','12')}`,`−${fr('d','8')}`], a:3, why:'Use eighths: 5d/8 + 2d/8 − 8d/8. Then 5 + 2 − 8 = −1, so −d/8.'},
-{t:'C', q:`Simplify:  −${fr('4','5')}e + 3 − ${fr('e','10')} − ${fr('1','2')}`, o:[`−${fr('9','10')}e + ${fr('5','2')}`,`−${fr('5','15')}e + ${fr('5','2')}`,`−${fr('9','10')}e + ${fr('7','2')}`,`−${fr('7','10')}e + ${fr('5','2')}`], a:0, why:'e terms: −8e/10 − e/10 = −9e/10. Numbers: 3 − 1/2 = 5/2. So −(9/10)e + 5/2.'},
-{t:'D', q:`Simplify:  6(2f − 1) + 5(f + 3)`, o:[`17f + 9`,`17f − 21`,`17f − 3`,`13f + 9`], a:0, why:'Distribute: 12f − 6 + 5f + 15. Combine: 17f and −6 + 15 = 9. So 17f + 9.'},
-{t:'D', q:`Simplify:  4(3g − 5) − 7(g − 2)`, o:[`5g − 34`,`5g − 6`,`19g − 6`,`5g − 22`], a:1, why:'Distribute the −7 to both terms: 12g − 20 − 7g + 14 (−7 × −2 = +14). Combine: 5g − 6.'},
-{t:'D', q:`Simplify:  −2(5 − 3h) − (h − 4)(6 − 3) + h`, o:[`4h − 22`,`3h + 2`,`6h − 6`,`4h + 2`], a:3, why:'First 6 − 3 = 3, so the middle part is −3(h − 4) = −3h + 12. The first part is −10 + 6h. All together: 6h − 3h + h = 4h and −10 + 12 = 2. So 4h + 2.'},
-{t:'F', q:`Simplify:  ${fr('3','5')}(15j − 10) + ${fr('1','4')}(12 − 8j)`, o:[`11j − 3`,`7j − 3`,`7j − 9`,`7j + 3`], a:1, why:'(3/5)(15j − 10) = 9j − 6. (1/4)(12 − 8j) = 3 − 2j. Combine: 9j − 2j = 7j and −6 + 3 = −3. So 7j − 3.'},
-{t:'F', q:`Simplify:  ${fr('18k − 12','6')} − ${fr('10 − 15k','5')}`, o:[`−4`,`6k`,`6k − 4`,`6k − 2`], a:2, why:'Divide each part: 3k − 2 and 2 − 3k. Subtracting flips both signs: 3k − 2 − 2 + 3k = 6k − 4.'},
-{t:'F', q:`Simplify:  ${fr('m + 4','3')} + ${fr('2m − 1','4')}`, o:[`${fr('10m + 13','12')}`,`${fr('3m + 3','7')}`,`${fr('10m + 3','12')}`,`${fr('10m + 19','12')}`], a:0, why:'Common denominator 12: 4(m + 4)/12 + 3(2m − 1)/12. Top: 4m + 16 + 6m − 3 = 10m + 13. So (10m + 13)/12.'}
+{t:'C', q:`Simplify:  −8m + 3m + 11m − m`, o:[`6m`,`−5m`,`5m`,`23m`], a:2, why:'Add the coefficients: −8 + 3 + 11 − 1 = 5 (the lone −m is −1m). So 5m.'},
+{t:'C', q:`Simplify:  4 − 9n + 15 + 5n − 21`, o:[`−4n + 40`,`−4n − 2`,`−14n − 2`,`4n − 2`], a:1, why:'n terms: −9n + 5n = −4n. Numbers: 4 + 15 − 21 = −2. So −4n − 2.'},
+{t:'C', q:`Simplify:  ${fr('7a','12')} − ${fr('a','3')} − ${fr('a','6')}`, o:[`−${fr('a','12')}`,`${fr('5a','12')}`,`${fr('13a','12')}`,`${fr('a','12')}`], a:3, why:'Use twelfths: 7a/12 − 4a/12 − 2a/12. Then 7 − 4 − 2 = 1, so a/12.'},
+{t:'C', q:`Simplify:  3b − ${fr('1','4')} − ${fr('5b','2')} + ${fr('3','2')}`, o:[`${fr('1','2')}b + ${fr('5','4')}`,`${fr('11','2')}b + ${fr('5','4')}`,`${fr('1','2')}b − ${fr('7','4')}`,`${fr('1','2')}b + ${fr('1','2')}`], a:0, why:'b terms: 6b/2 − 5b/2 = b/2. Numbers: −1/4 + 3/2 = −1/4 + 6/4 = 5/4.'},
+{t:'D', q:`Simplify:  6(4c − 1) + 2(3c + 7)`, o:[`30c + 8`,`30c − 20`,`30c + 1`,`27c + 8`], a:0, why:'Distribute: 24c − 6 + 6c + 14. Combine: 30c and −6 + 14 = 8. So 30c + 8.'},
+{t:'D', q:`Simplify:  3(5d + 6) − 8(d − 2)`, o:[`7d + 2`,`7d + 34`,`23d + 34`,`7d + 20`], a:1, why:'Distribute the −8 to both terms: 15d + 18 − 8d + 16 (−8 × −2 = +16). Combine: 7d + 34.'},
+{t:'D', q:`Simplify:  −4(3 − 2e) − (e + 5)(9 − 7) + 6`, o:[`6e − 6`,`7e − 11`,`6e − 16`,`−10e − 16`], a:2, why:'First 9 − 7 = 2, so the middle part is −2(e + 5) = −2e − 10. The first part is −12 + 8e. All together: 8e − 2e = 6e and −12 − 10 + 6 = −16.'},
+{t:'F', q:`Simplify:  ${fr('2','9')}(27f − 18) + ${fr('3','8')}(16 − 8f)`, o:[`3f + 2`,`9f + 2`,`3f − 10`,`3f − 2`], a:0, why:'(2/9)(27f − 18) = 6f − 4. (3/8)(16 − 8f) = 6 − 3f. Combine: 6f − 3f = 3f and −4 + 6 = 2. So 3f + 2.'},
+{t:'F', q:`Simplify:  ${fr('35g + 14','7')} − ${fr('12g + 30','6')}`, o:[`3g + 7`,`7g − 3`,`3g + 3`,`3g − 3`], a:3, why:'Divide each part: 5g + 2 and 2g + 5. Subtracting flips both signs: 5g + 2 − 2g − 5 = 3g − 3.'},
+{t:'F', q:`Simplify:  ${fr('h − 3','4')} + ${fr('h + 2','3')}`, o:[`${fr('2h − 1','7')}`,`${fr('7h − 1','12')}`,`${fr('7h − 17','12')}`,`${fr('7h + 1','12')}`], a:1, why:'Common denominator 12: 3(h − 3)/12 + 4(h + 2)/12. Top: 3h − 9 + 4h + 8 = 7h − 1. So (7h − 1)/12.'}
 );
 }
 globalThis.__key=Q.map(x=>x.a);
@@ -243,7 +243,7 @@ function buildTxt(d,full){
 function saveTxt(){
   const d=lastData;if(!d)return;
   const t=d.now,p2=n=>String(n).padStart(2,'0'),nm=d.who.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'student';
-  const fname=`TestPreAlg_Worksheet11_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
+  const fname=`TestPreAlg_Worksheet17_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
   const a=document.createElement('a'),u=URL.createObjectURL(new Blob([buildTxt(d)],{type:'text/plain'}));a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
   $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
 }
