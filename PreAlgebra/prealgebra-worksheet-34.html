@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PreAlgebra Worksheet 24: Simplifying Expressions</title>
+<title>PreAlgebra Worksheet 34: Simplifying Expressions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -40,7 +40,7 @@ header p{margin:0;opacity:.92}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 </style>
 <header><div class="wrap">
-  <h1>PreAlgebra Worksheet 24: Simplifying Expressions</h1>
+  <h1>PreAlgebra Worksheet 34: Simplifying Expressions</h1>
   <p>10 problems · 20 minutes · combining like terms, distributing, fractions</p>
 </div></header>
 <div class="wrap">
@@ -168,16 +168,16 @@ const Q=[];
 {
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 Q.push(
-{t:'C', q:`Simplify:  −6h − 4h + 13h + h`, o:[`3h`,`4h`,`−4h`,`24h`], a:1, why:'Add the coefficients: −6 − 4 + 13 + 1 = 4 (the lone h is 1h). So 4h.'},
-{t:'C', q:`Simplify:  10 + 2j − 17 − 7j + 4j`, o:[`−j − 7`,`−2j − 7`,`−j + 27`,`13j − 7`], a:0, why:'j terms: 2j − 7j + 4j = −j. Numbers: 10 − 17 = −7. So −j − 7.'},
-{t:'C', q:`Simplify:  ${fr('k','2')} + ${fr('k','8')} − ${fr('3k','4')}`, o:[`${fr('k','8')}`,`${fr('11k','8')}`,`−${fr('k','8')}`,`−${fr('k','14')}`], a:2, why:'Use eighths: 4k/8 + k/8 − 6k/8. Then 4 + 1 − 6 = −1, so −k/8.'},
-{t:'C', q:`Simplify:  5m − ${fr('3','2')} − ${fr('4m','3')} + ${fr('5','6')}`, o:[`${fr('19','3')}m − ${fr('2','3')}`,`${fr('11','3')}m − ${fr('2','3')}`,`${fr('11','3')}m − ${fr('7','3')}`,`${fr('1','3')}m − ${fr('2','3')}`], a:1, why:'m terms: 15m/3 − 4m/3 = 11m/3. Numbers: −3/2 + 5/6 = −9/6 + 5/6 = −4/6 = −2/3.'},
-{t:'D', q:`Simplify:  2(6n + 5) + 7(n − 3)`, o:[`19n − 11`,`19n + 31`,`19n + 7`,`13n − 11`], a:0, why:'Distribute: 12n + 10 + 7n − 21. Combine: 19n and 10 − 21 = −11. So 19n − 11.'},
-{t:'D', q:`Simplify:  4(4p − 3) − 5(3p − 2)`, o:[`p − 2`,`p − 22`,`p − 14`,`31p − 2`], a:0, why:'Distribute the −5 to both terms: 16p − 12 − 15p + 10 (−5 × −2 = +10). Combine: p − 2.'},
-{t:'D', q:`Simplify:  −(5q + 2) + 4(q − 1) − (q − 6)(3 − 1)`, o:[`−3q − 18`,`−2q`,`−3q + 6`,`7q + 6`], a:2, why:'The first minus flips both signs: −5q − 2. Then 4q − 4. Last, 3 − 1 = 2, so −2(q − 6) = −2q + 12. All together: −5q + 4q − 2q = −3q and −2 − 4 + 12 = 6.'},
-{t:'F', q:`Simplify:  ${fr('5','7')}(14r + 21) − ${fr('3','5')}(15r − 10)`, o:[`r + 9`,`r + 21`,`r − 21`,`19r + 21`], a:1, why:'(5/7)(14r + 21) = 10r + 15. (3/5)(15r − 10) = 9r − 6, and subtracting flips the signs: −9r + 6. Combine: r + 21.'},
-{t:'F', q:`Simplify:  2s + ${fr('18 − 15s','3')} + 4`, o:[`−3s + 2`,`−3s + 14`,`7s + 10`,`−3s + 10`], a:3, why:'(18 − 15s)/3 = 6 − 5s. Then 2s + 6 − 5s + 4: the s terms give −3s and the numbers give 10. So −3s + 10.'},
-{t:'F', q:`Simplify:  ${fr('3t + 1','2')} − ${fr('t + 2','3')}`, o:[`${fr('7t + 7','6')}`,`${fr('2t − 1','5')}`,`${fr('11t − 1','6')}`,`${fr('7t − 1','6')}`], a:3, why:'Common denominator 6: 3(3t + 1)/6 − 2(t + 2)/6. Top: 9t + 3 − 2t − 4 = 7t − 1. So (7t − 1)/6.'}
+{t:'C', q:`Simplify:<br><span style=\'white-space:nowrap\'>6a</span> <span style=\'white-space:nowrap\'>− 9a</span> <span style=\'white-space:nowrap\'>− a</span> <span style=\'white-space:nowrap\'>+ 10a</span>`, o:[`7a`,`−6a`,`26a`,`6a`], a:3, why:'Add the coefficients: 6 − 9 − 1 + 10 = 6 (the lone −a is −1a). So 6a.'},
+{t:'C', q:`Simplify:<br><span style=\'white-space:nowrap\'>−19</span> <span style=\'white-space:nowrap\'>− 7s</span> <span style=\'white-space:nowrap\'>+ 5s</span> <span style=\'white-space:nowrap\'>+ 14</span> <span style=\'white-space:nowrap\'>+ s</span>`, o:[`−2s − 5`,`−s − 5`,`−s − 33`,`13s − 5`], a:1, why:'s terms: −7s + 5s + s = −s (the lone s is 1s). Numbers: −19 + 14 = −5. So −s − 5.'},
+{t:'C', q:`Simplify:<br><span style=\'white-space:nowrap\'>${fr('9c','10')}</span> <span style=\'white-space:nowrap\'>+ ${fr('c','4')}</span> <span style=\'white-space:nowrap\'>− ${fr('4c','5')}</span>`, o:[`−${fr('7c','20')}`,`${fr('39c','20')}`,`${fr('7c','20')}`,`${fr('6c','19')}`], a:2, why:'Use twentieths: 18c/20 + 5c/20 − 16c/20. Then 18 + 5 − 16 = 7, so 7c/20.'},
+{t:'C', q:`Simplify:<br><span style=\'white-space:nowrap\'>6m</span> <span style=\'white-space:nowrap\'>− 4</span> <span style=\'white-space:nowrap\'>+ ${fr('m','5')}</span> <span style=\'white-space:nowrap\'>− ${fr('1','2')}</span>`, o:[`−${fr('31','5')}m − ${fr('9','2')}`,`${fr('31','5')}m − ${fr('9','2')}`,`${fr('31','5')}m + ${fr('7','2')}`,`${fr('29','5')}m − ${fr('9','2')}`], a:1, why:'m terms: 30m/5 + m/5 = 31m/5. Numbers: −1/2 − 4 = −9/2.'},
+{t:'D', q:`Simplify:<br><span style=\'white-space:nowrap\'>6(3h + 5)</span> <span style=\'white-space:nowrap\'>+ 7(h − 1)</span>`, o:[`25h + 23`,`25h + 29`,`25h + 37`,`19h + 23`], a:0, why:'Distribute: 18h + 30 + 7h − 7. Combine: 25h and 30 − 7 = 23. So 25h + 23.'},
+{t:'D', q:`Simplify:<br><span style=\'white-space:nowrap\'>4(2k − 2)</span> <span style=\'white-space:nowrap\'>− 2(6k − 3)</span>`, o:[`−4k − 2`,`−4k − 14`,`20k − 2`,`−4k − 5`], a:0, why:'Distribute the −2 to both terms: 8k − 8 − 12k + 6 (−2 × −3 = +6). Combine: −4k − 2.'},
+{t:'D', q:`Simplify:<br><span style=\'white-space:nowrap\'>−(8 − n)</span> <span style=\'white-space:nowrap\'>+ (4n − 1)(6 − 4)</span> <span style=\'white-space:nowrap\'>− 4n</span>`, o:[`n − 9`,`5n + 6`,`13n − 10`,`5n − 10`], a:3, why:'First 6 − 4 = 2, so the middle part is 2(4n − 1) = 8n − 2. The minus in front flips both signs: n − 8. All together: 5n for the n terms and −10 for the numbers. So 5n − 10.'},
+{t:'F', q:`Simplify:<br><span style=\'white-space:nowrap\'>${fr('3','4')}(4r − 16)</span> <span style=\'white-space:nowrap\'>− ${fr('5','7')}(21r − 14)</span>`, o:[`−12r − 22`,`−12r − 2`,`18r − 2`,`−12r + 2`], a:1, why:'(3/4)(4r − 16) = 3r − 12. (5/7)(21r − 14) = 15r − 10, and subtracting flips the signs: −15r + 10. Combine: −12r − 2.'},
+{t:'F', q:`Simplify:<br><span style=\'white-space:nowrap\'>${fr('24 − 24b','6')}</span> <span style=\'white-space:nowrap\'>− ${fr('20b + 20','5')}</span>`, o:[`−8b + 8`,`8`,`−8b`,`8b`], a:2, why:'Divide each part: −4b + 4 and 4b + 4. Subtracting flips both signs: −4b + 4 − 4b − 4 = −8b.'},
+{t:'F', q:`Simplify:<br><span style=\'white-space:nowrap\'>${fr('2w − 5','8')}</span> <span style=\'white-space:nowrap\'>+ ${fr('4w − 6','4')}</span>`, o:[`${fr('10w − 17','8')}`,`${fr('10w − 11','8')}`,`${fr('10w + 7','8')}`,`${fr('6w − 11','12')}`], a:0, why:'Common denominator 8: (2w − 5)/8 + 2(4w − 6)/8. Top: 2w − 5 + (8w − 12) = 10w − 17. So (10w − 17)/8.'}
 );
 }
 globalThis.__key=Q.map(x=>x.a);
@@ -245,7 +245,7 @@ function buildTxt(d,full){
 function saveTxt(){
   const d=lastData;if(!d)return;
   const t=d.now,p2=n=>String(n).padStart(2,'0'),nm=d.who.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'student';
-  const fname=`TestPreAlg_Worksheet24_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
+  const fname=`TestPreAlg_Worksheet34_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
   const a=document.createElement('a'),u=URL.createObjectURL(new Blob([buildTxt(d)],{type:'text/plain'}));a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
   $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
 }
