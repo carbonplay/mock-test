@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PreAlgebra Worksheet 19: Simplifying Expressions</title>
+<title>PreAlgebra Worksheet 22: Simplifying Expressions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -22,7 +22,6 @@ button{font:inherit}
 .btn{min-height:48px;padding:0 28px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:var(--paper);font-weight:700;font-size:17px;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--blue)}
 .btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15;margin:0 2px}.fr>span+span{border-top:1.5px solid currentColor}
 </style>
 </head>
 <body>
@@ -41,7 +40,7 @@ header p{margin:0;opacity:.92}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 </style>
 <header><div class="wrap">
-  <h1>PreAlgebra Worksheet 19: Simplifying Expressions</h1>
+  <h1>PreAlgebra Worksheet 22: Simplifying Expressions</h1>
   <p>10 problems · 20 minutes · combining like terms, distributing, fractions</p>
 </div></header>
 <div class="wrap">
@@ -135,6 +134,7 @@ main.on{display:block}
 .opts.mid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .opts.long{grid-template-columns:1fr}
 .opts.fit .opt>span{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15;margin:0 2px}.fr>span+span{border-top:1.5px solid currentColor}
 .opt:has(input:checked){border-color:var(--blue);background:light-dark(#e8f0fc,#1a3354)}
 .opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 .locked.shown .opt.correct{border-color:var(--green);background:light-dark(#e5f6ec,#123a26)}
@@ -162,21 +162,22 @@ main.on{display:block}
 const S='stroke="currentColor" stroke-width="1.8" fill="none"';
 const DS='stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" fill="none"';
 const SH='fill="var(--blue)" fill-opacity=".25"';
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 const T={"C": "Combining like terms", "D": "Distributing", "F": "Fractions"};
 const Q=[];
 {
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 Q.push(
-{t:'C', q:`Simplify:  −9k + 4k + 2k + 6k`, o:[`3k`,`−3k`,`−9k`,`21k`], a:0, why:'Add the coefficients: −9 + 4 + 2 + 6 = 3. So 3k.'},
-{t:'C', q:`Simplify:  18 − 5m + 4 + m − 25`, o:[`−5m − 3`,`−4m − 3`,`−6m − 3`,`−4m + 47`], a:1, why:'m terms: −5m + m = −4m (the lone m is 1m). Numbers: 18 + 4 − 25 = −3. So −4m − 3.'},
-{t:'C', q:`Simplify:  ${fr('n','2')} − ${fr('n','3')} + ${fr('3n','4')}`, o:[`${fr('n','12')}`,`${fr('19n','12')}`,`${fr('11n','12')}`,`${fr('3n','9')}`], a:2, why:'Use twelfths: 6n/12 − 4n/12 + 9n/12. Then 6 − 4 + 9 = 11, so 11n/12.'},
-{t:'C', q:`Simplify:  −${fr('7','2')}p + ${fr('3','4')} + 2p − ${fr('5','8')}`, o:[`−${fr('11','2')}p + ${fr('1','8')}`,`−${fr('3','2')}p + ${fr('11','8')}`,`−${fr('5','2')}p + ${fr('1','8')}`,`−${fr('3','2')}p + ${fr('1','8')}`], a:3, why:'p terms: −7p/2 + 4p/2 = −3p/2. Numbers: 3/4 − 5/8 = 6/8 − 5/8 = 1/8.'},
-{t:'D', q:`Simplify:  5(3q + 4) + 3(2q − 7)`, o:[`21q + 41`,`21q − 1`,`21q + 13`,`18q − 1`], a:1, why:'Distribute: 15q + 20 + 6q − 21. Combine: 21q and 20 − 21 = −1. So 21q − 1.'},
-{t:'D', q:`Simplify:  4(r + 6) − 9(r − 3)`, o:[`−5r − 3`,`−5r + 51`,`−5r + 27`,`13r + 51`], a:1, why:'Distribute the −9 to both terms: 4r + 24 − 9r + 27 (−9 × −3 = +27). Combine: −5r + 51.'},
-{t:'D', q:`Simplify:  −7(s − 2) + (4s + 1)(5 − 3) − 2s`, o:[`−s + 12`,`−5s + 15`,`−s + 16`,`3s + 16`], a:2, why:'First 5 − 3 = 2, so the middle part is 2(4s + 1) = 8s + 2. The first part is −7s + 14. All together: −7s + 8s − 2s = −s and 14 + 2 = 16.'},
-{t:'F', q:`Simplify:  ${fr('3','4')}(12t + 8) − ${fr('5','6')}(6t − 18)`, o:[`4t − 9`,`4t + 9`,`14t + 21`,`4t + 21`], a:3, why:'(3/4)(12t + 8) = 9t + 6. (5/6)(6t − 18) = 5t − 15, and subtracting flips the signs: −5t + 15. Combine: 4t + 21.'},
-{t:'F', q:`Simplify:  ${fr('30 + 12u','6')} − ${fr('8u − 20','4')}`, o:[`10`,`0`,`4u`,`4u + 10`], a:0, why:'Divide each part: 5 + 2u and 2u − 5. Subtracting flips both signs: 5 + 2u − 2u + 5. The u terms cancel and 5 + 5 = 10.'},
-{t:'F', q:`Simplify:  ${fr('v + 6','5')} + ${fr('2v − 3','10')}`, o:[`${fr('4v + 9','10')}`,`${fr('3v + 3','15')}`,`${fr('4v + 3','10')}`,`${fr('4v + 15','10')}`], a:0, why:'Common denominator 10: 2(v + 6)/10 + (2v − 3)/10. Top: 2v + 12 + 2v − 3 = 4v + 9. So (4v + 9)/10.'}
+{t:'C', q:`Simplify:  −7m + 12m − 2m − m`, o:[`3m`,`−2m`,`22m`,`2m`], a:3, why:'Add the coefficients: −7 + 12 − 2 − 1 = 2 (the lone −m is −1m). So 2m.'},
+{t:'C', q:`Simplify:  6 + 4n − 15 − 9n + 3n`, o:[`−2n − 9`,`−2n + 21`,`−16n − 9`,`2n − 9`], a:0, why:'n terms: 4n − 9n + 3n = −2n. Numbers: 6 − 15 = −9. So −2n − 9.'},
+{t:'C', q:`Simplify:  ${fr('p','5')} + ${fr('3p','10')} − ${fr('p','2')}`, o:[`${fr('p','5')}`,`0`,`p`,`${fr('3p','17')}`], a:1, why:'Use tenths: 2p/10 + 3p/10 − 5p/10. Then 2 + 3 − 5 = 0, so everything cancels: the answer is 0.'},
+{t:'C', q:`Simplify:  −2q + ${fr('5','6')} + ${fr('3q','4')} + ${fr('1','3')}`, o:[`−${fr('11','4')}q + ${fr('7','6')}`,`−${fr('5','4')}q + ${fr('7','6')}`,`−${fr('5','4')}q + ${fr('1','2')}`,`${fr('1','2')}q + ${fr('7','6')}`], a:1, why:'q terms: −8q/4 + 3q/4 = −5q/4. Numbers: 5/6 + 1/3 = 5/6 + 2/6 = 7/6.'},
+{t:'D', q:`Simplify:  7(r + 3) + 2(4r − 9)`, o:[`15r + 3`,`15r + 39`,`15r + 12`,`11r + 3`], a:0, why:'Distribute: 7r + 21 + 8r − 18. Combine: 15r and 21 − 18 = 3. So 15r + 3.'},
+{t:'D', q:`Simplify:  8(s − 1) − 3(3s − 4)`, o:[`−s + 4`,`−s − 20`,`−s − 4`,`17s + 4`], a:0, why:'Distribute the −3 to both terms: 8s − 8 − 9s + 12 (−3 × −4 = +12). Combine: −s + 4.'},
+{t:'D', q:`Simplify:  −5(2 − t) − (3t + 2)(4 − 1) + 6t`, o:[`2t − 4`,`8t − 12`,`2t − 16`,`−10t − 16`], a:2, why:'First 4 − 1 = 3, so the middle part is −3(3t + 2) = −9t − 6. The first part is −10 + 5t. All together: 5t − 9t + 6t = 2t and −10 − 6 = −16.'},
+{t:'F', q:`Simplify:  ${fr('4','5')}(10u + 15) − ${fr('2','3')}(9u − 6)`, o:[`2u + 8`,`2u + 16`,`2u − 16`,`14u + 16`], a:1, why:'(4/5)(10u + 15) = 8u + 12. (2/3)(9u − 6) = 6u − 4, and subtracting flips the signs: −6u + 4. Combine: 2u + 16.'},
+{t:'F', q:`Simplify:  7v + 2 − ${fr('12v − 18','6')}`, o:[`5v − 1`,`5v + 1`,`5v + 5`,`9v + 5`], a:2, why:'(12v − 18)/6 = 2v − 3. Subtracting flips both signs: 7v + 2 − 2v + 3 = 5v + 5.'},
+{t:'F', q:`Simplify:  ${fr('2w − 3','5')} + ${fr('w + 4','2')}`, o:[`${fr('3w + 1','7')}`,`${fr('9w + 1','10')}`,`${fr('9w + 26','10')}`,`${fr('9w + 14','10')}`], a:3, why:'Common denominator 10: 2(2w − 3)/10 + 5(w + 4)/10. Top: 4w − 6 + 5w + 20 = 9w + 14. So (9w + 14)/10.'}
 );
 }
 globalThis.__key=Q.map(x=>x.a);
@@ -191,12 +192,13 @@ function fitOpts(){if(!form.offsetWidth)return;form.querySelectorAll('.opts').fo
 sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
 const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
 form.addEventListener('change',e=>{const i=+e.target.name.slice(1);$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
-let left=1200,timer=null,done=false,started=0;
+const LIMIT=1200;
+let left=LIMIT,timer=null,done=false,started=0;
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-function tick(){if(done)return;left=1200-Math.floor((Date.now()-started)/1000);clock.textContent=fmt(Math.max(left,0));clock.classList.toggle('low',left<=300);if(left<=0)grade(true)}
-let who='';
+function tick(){if(done)return;const el=Math.floor((Date.now()-started)/1000);if(!LIMIT){left=el;clock.textContent=fmt(el);return}left=LIMIT-el;clock.textContent=fmt(Math.max(left,0));clock.classList.toggle('low',left<=300);if(left<=0)grade(true)}
 document.addEventListener('visibilitychange',()=>{if(timer&&!done)tick()});
 window.addEventListener('focus',()=>{if(timer&&!done)tick()});
+let who='';
 $('go').addEventListener('click',()=>{who=$('name').value.trim();if(!who){$('nwarn').hidden=false;$('name').focus();return}$('nwarn').hidden=true;$('start').style.display='none';$('bar').classList.add('on');$('main').classList.add('on');started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0})});
 $('submit').addEventListener('click',()=>{
   if(done)return;
@@ -217,7 +219,7 @@ function grade(timeUp){
     card.querySelector('.why').textContent=(ok?'Correct. ':v<0?`Left blank. Answer: (${L[x.a]}). `:`Answer: (${L[x.a]}). `)+x.why;
     const b=$('s'+i);b.classList.remove('done');b.classList.add(ok?'ok':'no');
   });
-  const used=Math.min(1200,Math.round((Date.now()-started)/1000));
+  const used=LIMIT?Math.min(LIMIT,Math.round((Date.now()-started)/1000)):Math.round((Date.now()-started)/1000);
   $('scoreTxt').textContent=`${s}/${Q.length}`;
   $('scoreHead').textContent=timeUp?'Time’s up!':s>=.84*Q.length?'Outstanding!':s>=.68*Q.length?'Excellent work!':s>=.48*Q.length?'Solid result':'Good practice run';
   $('scoreSub').textContent=`Time used: ${fmt(used)}. Each problem below shows ✓ or ✗. Tap Show solution under a problem to see the answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
@@ -233,7 +235,7 @@ function buildTxt(d,full){
   const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/Q.length*100);
   const lines=[document.title+' — Results','='.repeat(document.title.length+10),'',
    'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
-   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time used:  '+d.used+' of 20:00'+(d.timeUp?' (time ran out)':''),'',
+   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time used:  '+d.used+(LIMIT?' of 20:00':'')+(d.timeUp?' (time ran out)':''),'',
    'Score by topic','--------------',...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
    'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',14)+(full?pad('Correct',10):'')+'Result',
    ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v===x.a?' ':'x')+(i+1),5)+pad(v<0?'-':L[v],14)+(full?pad(L[x.a],10):'')+(v===x.a?'correct':v<0?'blank':'wrong')}),'',
@@ -243,7 +245,7 @@ function buildTxt(d,full){
 function saveTxt(){
   const d=lastData;if(!d)return;
   const t=d.now,p2=n=>String(n).padStart(2,'0'),nm=d.who.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'student';
-  const fname=`TestPreAlg_Worksheet19_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
+  const fname=`TestPreAlg_Worksheet22_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
   const a=document.createElement('a'),u=URL.createObjectURL(new Blob([buildTxt(d)],{type:'text/plain'}));a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
   $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
 }
@@ -272,7 +274,7 @@ $('share').addEventListener('click',async()=>{
 form.addEventListener('click',e=>{const b=e.target.closest('.solbtn');if(b){e.preventDefault();b.closest('.q').classList.add('shown')}});
 $('showall').addEventListener('click',()=>{document.querySelectorAll('.q.locked').forEach(c=>c.classList.add('shown'))});
 $('retry').addEventListener('click',()=>{
-  form.reset();done=false;$('mailNote').textContent='';$('remail').hidden=true;left=1200;clock.textContent='20:00';clock.classList.remove('low');warn.dataset.ok='';
+  form.reset();done=false;$('mailNote').textContent='';$('remail').hidden=true;left=LIMIT;clock.textContent=fmt(LIMIT);clock.classList.remove('low');warn.dataset.ok='';
   $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
   Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
   started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
