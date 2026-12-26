@@ -267,72 +267,57 @@ const LOCK=true;
 /* LOCK mode: first submit only marks what is wrong, the student redoes those problems and resubmits,
    Email 1 goes out after the first submit; email 2 after the resubmit, with both tries and the code
    that opens the answers. A perfect first try, or running out of time on it, sends one email with the code.
-   The code is the result itself, compressed: which problems were missed and what was answered on each
-   try, then 2 check characters tied to this test. Nothing about it is random. */
+   The code is at most 7 characters: which problems were missed and which were fixed on the second try,
+   then 2 check characters tied to this test. The exact answers of both tries are kept in this browser
+   (and in the email), so the review shows them on the device used for the test. */
 const TAG="A7";
 let phase=1,first=[],second=null,code='',rv=[];
 const active=i=>phase===1||!first[i].ok;
 const snap=i=>({t:pickTxt(i),ok:isRight(i),blank:isBlank(i)});
 const minus=v=>String(v).toUpperCase().replace(/[−–—‒]/g,'-').replace(/[⁄∕÷]/g,'/');
-/* what was typed, reduced to: OK, ? (blank), NS (no solution), X (can't be read), a letter, or [sign,top,bottom] */
-function norm(i,f){
-  if(f.ok)return 'OK';if(f.blank)return '?';if(!Q[i].f)return f.t;
-  if(readAns(f.t)===null)return 'X';if(readAns(f.t)==='none')return 'NS';
-  const v=minus(f.t).replace(/^.*=/,'').replace(/[()]/g,'').replace(/ ?\/ ?/g,'/').replace(/\s+/g,' ').trim();
-  let m=/^([+-]?) ?(?:(\d+) )?(\d+)\/([+-]?)(\d+)$/.exec(v),n,d,g=(m&&m[1]==='-')!==(m&&m[4]==='-');
-  if(m){n=+(m[2]||0)*m[5]+ +m[3];d=+m[5]}
-  else{m=/^([+-]?) ?(\d*)\.?(\d*)$/.exec(v);if(!m)return 'X';g=m[1]==='-';const z=m[3].replace(/0+$/,'');n=+(m[2]+z);d=10**z.length;const G=(a,b)=>b?G(b,a%b):a,k=G(n,d);n/=k;d/=k}
-  return n<2**24&&d<2**24?[g&&n?1:0,n,d]:'X';
-}
-const showAns=x=>x==='?'?'left blank':x==='NS'?'no solution':x==='X'?'not a number':Array.isArray(x)?(x[0]?'−':'')+x[1]+(x[2]>1?'/'+x[2]:''):x;
 /* exact arithmetic coder: common results take fewer characters */
-const AB='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',MAG=[3,6,8,10,12,10,8,6,4,3,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1];
+const AB='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 function coder(str){
   let lo=0n,ra=1n,de=1n;const dec=str!==undefined;let v=0n,vd=1n;
   if(dec)for(const c of str){v=v*32n+BigInt(AB.indexOf(c));vd*=32n}
   return {
-    sym(w,k){const T=BigInt(w.reduce((a,b)=>a+b,0));lo*=T;de*=T;
-      let c=0n;
-      if(dec){for(k=0;k<w.length;k++){const n=c+BigInt(w[k]);if(w[k]&&v*de<(lo+ra*n)*vd)break;c=n}if(k===w.length)throw 0}
+    sym(w,k){const T=BigInt(w.reduce((a,b)=>a+b,0));lo*=T;de*=T;let c=0n;
+      if(dec){for(k=0;k<w.length;k++){const n=c+BigInt(w[k]);if(v*de<(lo+ra*n)*vd)break;c=n}if(k===w.length)throw 0}
       else for(let j=0;j<k;j++)c+=BigInt(w[j]);
       lo+=ra*c;ra*=BigInt(w[k]);return k},
-    end(){for(let L=0,p=1n;;L++,p*=32n){const x=(lo*p+de-1n)/de;if(x*de<(lo+ra)*p){let o='',y=x;for(let j=0;j<L;j++){o=AB[Number(y%32n)]+o;y/=32n}return o}}}
+    end(){for(let n=0,p=1n;;n++,p*=32n){const x=(lo*p+de-1n)/de;if(x*de<(lo+ra)*p){let o='',y=x;for(let j=0;j<n;j++){o=AB[Number(y%32n)]+o;y/=32n}return o}}}
   };
 }
-/* one routine both writes and reads, so the two can't disagree */
-function run(c,D){
-  const out={},W=[2,1],miss=[];
-  Q.forEach((_,i)=>{const k=c.sym(W,D?+(i in D.w):0);W[k]++;if(k)miss.push(i)});
-  if(!miss.length)return out;
-  const two=c.sym([1,12],D?+D.two:0);let bl=1,ok=4;
-  const mag=n=>{const b=c.sym(MAG,n?n.toString(2).length:0);let r=b?1:0;for(let j=b-2;j>=0;j--)r=r*2+c.sym([1,1],n?Math.floor(n/2**j)%2:0);return r};
-  const one=(i,x,not,second)=>{
-    if(!Q[i].f){
-      const opt=[...Q[i].o.keys()].filter(j=>j!==Q[i].a&&L[j]!==not),w=[second?ok*2:0,bl,...opt.map(()=>3)];
-      const k=c.sym(w,x===undefined?0:x==='OK'?0:x==='?'?1:2+opt.indexOf(L.indexOf(x)));return k===0?'OK':k===1?'?':L[opt[k-2]];
-    }
-    const K=['OK','?','NS','X'],isA=Array.isArray(x);
-    const k=c.sym([second?ok*3:0,bl*2,1,1,14,5],x===undefined?0:isA?(x[2]>1?5:4):K.indexOf(x));if(k<4)return K[k];
-    const n=mag(isA?x[1]:0),g=n?c.sym([1,1],isA?x[0]:0):0,d=k===5?mag(isA?x[2]:0):1;return [g,n,d];
-  };
-  for(const i of miss){const t=D&&D.w[i],a=one(i,t&&t.a,null,false);if(a==='?')bl+=3;let b=null;
-    if(two){b=one(i,t&&t.b,a,true);if(b==='OK')ok+=2;else if(b==='?')bl+=3}out[i]={a,b}}
-  return out;
+/* one routine both writes and reads. st[i]: 0 right, 1 fixed on the second try, 2 still wrong.
+   Kind A stores all three. Kind B (too many missed for 5 characters) and kind C (time ran out before a
+   second try) store only right or missed. The check characters tell the kinds apart. */
+function run(c,kind,st){
+  if(kind!=='A')return Q.map((_,i)=>c.sym([1,1],st?+(st[i]>0):0)*2);
+  const W=[4,1],V=[2,1];
+  return Q.map((_,i)=>{const m=c.sym(W,st?+(st[i]>0):0);W[m]++;if(!m)return 0;const k=c.sym(V,st?st[i]-1:0);V[k]++;return k+1});
 }
-const check=b=>{let h=17;const k=TAG+'pencil'+b;for(let j=0;j<k.length;j++)h=(h*131+k.charCodeAt(j)*(j+3))%899981;return AB[h%32]+AB[Math.floor(h/32)%32]};
-const dash=c=>c.replace(/(.{4})(?=.)/g,'$1-');
+const write=(kind,st)=>{const c=coder();run(c,kind,st);return c.end()};
+const check=(b,kind)=>{let h=17;const k=TAG+kind+'pencil'+b;for(let j=0;j<k.length;j++)h=(h*131+k.charCodeAt(j)*(j+3))%899981;return AB[h%32]+AB[Math.floor(h/32)%32]};
+const KEEP='review '+TAG,said=t=>t==='-'?'left blank':t;
+const kept=()=>{try{return JSON.parse(localStorage.getItem(KEEP))||[]}catch(e){return []}};
 function makeCode(){
-  const w={};Q.forEach((_,i)=>{if(!first[i].ok)w[i]={a:norm(i,first[i]),b:second?norm(i,second[i]):null}});
-  const c=coder();run(c,{w,two:!!second});const b=c.end();return dash(b+check(b));
+  const st=first.map((f,i)=>f.ok?0:second&&second[i].ok?1:2);let kind=second||st.every(x=>!x)?'A':'C',b=write(kind,st);
+  if(b.length>5){kind='B';b=write(kind,st)}
+  const code=b+check(b,kind),w={};first.forEach((f,i)=>{if(!f.ok)w[i]={a:said(f.t),b:second?(second[i].ok?'OK':said(second[i].t)):null}});
+  try{localStorage.setItem(KEEP,JSON.stringify([{code,who,w},...kept().filter(x=>x.code!==code)].slice(0,12)))}catch(e){}
+  return code;
 }
-const normCode=v=>minus(v).replace(/[^A-Z0-9]/g,'').replace(/0/g,'O').replace(/1/g,'I');
+const normCode=v=>String(v).toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/0/g,'O').replace(/1/g,'I');
+/* b: 'OK' fixed, null no second try, '' wrong but the text isn't known here, undefined not in the code */
 function openCode(v){
-  const c=normCode(v),b=c.slice(0,-2),bad={err:'That code isn’t right for this test. Copy it from the results email and try again.'};
-  if(c.length<2||[...c].some(x=>!AB.includes(x))||check(b)!==c.slice(-2))return bad;
-  let r;try{r=run(coder(b));const e=coder(),two=Object.values(r).some(x=>x.b!==null);run(e,{w:r,two});if(e.end()!==b)return bad}catch(e){return bad}
-  const w={};for(const i in r)w[i]={a:showAns(r[i].a),b:r[i].b===null?null:r[i].b==='OK'?'OK':showAns(r[i].b)};
-  return {w};
+  const c=normCode(v),b=c.slice(0,-2),bad={err:'That code isn’t right for this test. Check the results email and try again.'};
+  if(c.length<2||c.length>7||[...c].some(x=>!AB.includes(x)))return bad;
+  const kind=['A','B','C'].find(k=>{if(check(b,k)!==c.slice(-2))return false;try{return write(k,run(coder(b),k))===b}catch(e){return false}});if(!kind)return bad;
+  const mine=kept().find(x=>x.code===c);if(mine)return {w:mine.w,who:mine.who};
+  const w={};run(coder(b),kind).forEach((x,i)=>{if(x)w[i]={a:'',b:kind==='C'?null:kind==='B'?undefined:x===1?'OK':''}});
+  return {w,far:Object.keys(w).length>0};
 }
+const FAR=' The exact answers show only on the device used for the test. They are also in the results email.';
 /* shows both tries, the answer and the explanation for every problem that was wrong */
 function review(w){
   Q.forEach((x,i)=>{const c=$('q'+i),labs=c.querySelectorAll('.opt'),r=w[i];
@@ -341,8 +326,9 @@ function review(w){
     const why=c.querySelector('.why');why.textContent=`Answer: ${ansTxt(x)}. `+x.why;
     if(!r)return;
     const d=document.createElement('div');d.className='tries';
-    const row=(n,t,ok)=>{const e=document.createElement('span');e.className=ok?'good':'bad';e.textContent=`${n}: ${t} ${ok?'✓':'✗'}`;d.append(e)};
-    row('First try',r.a,false);if(r.b===null)row('Second try','none, time ran out',false);else row('Second try',r.b==='OK'?'right':r.b,r.b==='OK');
+    const row=(n,t,ok)=>{const e=document.createElement('span');e.className=ok?'good':'bad';e.textContent=`${n}: ${t}${ok?' ✓':ok===false?' ✗':''}`;d.append(e)};
+    row('First try',r.a||'wrong',false);
+    if(r.b===null)row('Second try','none, time ran out');else if(r.b===undefined)row('Second try','see the results email');else row('Second try',r.b==='OK'?'right':r.b||'wrong',r.b==='OK');
     why.before(d);c.classList.add('shown');
     if(!x.f)[r.a,r.b].forEach(t=>{const j=L.indexOf(t);if(t&&t.length===1&&j>=0&&labs[j])labs[j].classList.add('picked-wrong')});
   });
@@ -351,15 +337,15 @@ function review(w){
 const ansTxt=x=>x.f?(readAns(x.f.v)==='none'?'no solution':(x.f.pre?x.f.pre+' ':'')+x.f.v):`(${L[x.a]})`;
 $('lock').addEventListener('submit',e=>{e.preventDefault();const r=openCode($('code').value);
   if(r.err||normCode($('code').value)!==normCode(code)){$('codeMsg').textContent=r.err||'That code is from a different try. Use the code from the newest results email.';return}
-  review(r.w);const n=Object.keys(r.w).length;$('scoreSub').textContent=n?`Unlocked. The ${n===1?'problem':n+' problems'} you missed on the first try ${n===1?'is':'are'} open below with both tries and the answer.`:'Unlocked. You missed nothing. Tap Show solution to see how a problem is solved.'});
+  const w={};first.forEach((f,i)=>{if(!f.ok)w[i]={a:said(f.t),b:second?(second[i].ok?'OK':said(second[i].t)):null}});review(w);const n=Object.keys(w).length;$('scoreSub').textContent=n?`Unlocked. The ${n===1?'problem':n+' problems'} you missed on the first try ${n===1?'is':'are'} open below with both tries and the answer.`:'Unlocked. You missed nothing. Tap Show solution to see how a problem is solved.'});
 if(LOCK)$('reopen').hidden=false;
 $('reopen').addEventListener('submit',e=>{e.preventDefault();const r=openCode($('code0').value);if(r.err){$('code0Msg').textContent=r.err;return}
   $('start').style.display='none';$('main').classList.add('on');done=true;$('submit').hidden=true;
   let s1=0,s2=0;Q.forEach((x,i)=>{const c=$('q'+i),w=r.w[i],ok=!w||w.b==='OK';if(!w)s1++;if(ok)s2++;
-    if(x.f)box(i).value=ok?x.f.v:w.b&&!['left blank','not a number'].includes(w.b)?w.b:'';else if(ok)c.querySelectorAll('input')[x.a].checked=true;
+    if(x.f)box(i).value=ok?x.f.v:w.b&&w.b!=='left blank'?w.b:'';else if(ok)c.querySelectorAll('input')[x.a].checked=true;
     c.classList.add(ok?'right':'wrong');c.querySelector('.mark').textContent=ok?'✓':'✗';c.querySelector('.tag').textContent=T[x.t];c.querySelectorAll('input').forEach(b=>b.disabled=true)});
-  review(r.w);$('scoreTxt').textContent=`${s2}/${Q.length}`;$('scoreHead').textContent='Review';
-  $('scoreSub').textContent=`First try: ${s1}/${Q.length}. After the second try: ${s2}/${Q.length}. Every problem missed on the first try is open below with both tries and the answer.`;
+  review(r.w);const part=Object.values(r.w).some(x=>x.b===undefined);$('scoreTxt').textContent=`${part?s1:s2}/${Q.length}`;$('scoreHead').textContent=(r.who?r.who+': ':'')+'Review';
+  $('scoreSub').textContent=`First try: ${s1}/${Q.length}. ${part?'':`After the second try: ${s2}/${Q.length}. `}${s1<Q.length?'Every problem missed on the first try is open below with the answer.':'Nothing was missed.'}${r.far?FAR:''}`;
   ['share','save','retry'].forEach(k=>$(k).hidden=true);$('result').classList.add('show');$('result').scrollIntoView({block:'start'})});
 window.addEventListener('beforeunload',e=>{if(LOCK&&phase===2&&!done)e.preventDefault()});
 function startRedo(){
