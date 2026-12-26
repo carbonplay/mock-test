@@ -96,7 +96,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .lock{margin:16px 0 0;padding:14px;border:2px dashed var(--line);border-radius:12px}
 .lock label{display:block;font-weight:600;margin:0 0 8px}
 .lrow{display:flex;flex-wrap:wrap;gap:10px}
-.lock input{flex:1 1 14em;width:100%;text-transform:uppercase;min-height:48px;padding:0 14px;font:600 20px Lexend,sans-serif;letter-spacing:.04em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.lock input{flex:1 1 10em;width:100%;text-transform:uppercase;min-height:48px;padding:0 14px;font:600 20px Lexend,sans-serif;letter-spacing:.06em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
 .lock input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
 .lock .warn:empty{display:none}
 .result .lock .warn{margin:8px 0 0;color:var(--red)}
@@ -189,7 +189,7 @@ main.on{display:block}
 .warn{color:var(--red);font-weight:600;margin:0}
 </style>
 <main class="wrap" id="main">
-  <section class="banner" id="banner" hidden aria-live="polite"><h2 id="bannerHead"></h2><p id="bannerTxt"></p></section>
+  <section class="banner" id="banner" hidden aria-live="polite"><h2 id="bannerHead"></h2><p id="bannerTxt"></p><p class="note" id="bannerMail"></p></section>
   <form id="quiz" novalidate></form>
   <div class="actions">
     <button class="btn" id="submit" type="button">Submit test</button>
@@ -253,34 +253,70 @@ const LOCK=true;
 /* LOCK mode: first submit only marks what is wrong, the student redoes those problems and resubmits,
    Email 1 goes out after the first submit; email 2 after the resubmit, with both tries and the code
    that opens the answers. A perfect first try, or running out of time on it, sends one email with the code.
-   Code: TAG;3:first,second;5:first,second;Cnnnn   (OK = right on the second try, ? = left blank, NS = no solution).
-   The C number is a check, so a mistyped or made-up code is refused. */
+   The code is the result itself, compressed: which problems were missed and what was answered on each
+   try, then 2 check characters tied to this test. Nothing about it is random. */
 const TAG="W9";
 let phase=1,first=[],second=null,code='',rv=[];
 const active=i=>phase===1||!first[i].ok;
 const snap=i=>({t:pickTxt(i),ok:isRight(i),blank:isBlank(i)});
 const minus=v=>String(v).toUpperCase().replace(/[−–—‒]/g,'-').replace(/[⁄∕÷]/g,'/');
-function codeAns(i,t){
-  if(t==='-'&&!Q[i].f||!t||t==='-')return '?';
-  if(!Q[i].f)return t;
-  if(readAns(t)==='none')return 'NS';
-  let v=minus(t).replace(/^.*=/,'').replace(/[()]/g,'').replace(/\s+/g,' ').trim(),m=/^([+-]?) ?(\d+) (\d+) ?\/ ?(\d+)$/.exec(v);
-  if(m)v=(m[1]==='-'?'-':'')+(+m[2]*m[4]+ +m[3])+'/'+m[4];
-  v=v.replace(/[^A-Z0-9\/.+-]/g,'').slice(0,20);
-  return !v?'X':v==='OK'||v==='NS'?v+'X':v;
+/* what was typed, reduced to: OK, ? (blank), NS (no solution), X (can't be read), a letter, or [sign,top,bottom] */
+function norm(i,f){
+  if(f.ok)return 'OK';if(f.blank)return '?';if(!Q[i].f)return f.t;
+  if(readAns(f.t)===null)return 'X';if(readAns(f.t)==='none')return 'NS';
+  const v=minus(f.t).replace(/^.*=/,'').replace(/[()]/g,'').replace(/ ?\/ ?/g,'/').replace(/\s+/g,' ').trim();
+  let m=/^([+-]?) ?(?:(\d+) )?(\d+)\/([+-]?)(\d+)$/.exec(v),n,d,g=(m&&m[1]==='-')!==(m&&m[4]==='-');
+  if(m){n=+(m[2]||0)*m[5]+ +m[3];d=+m[5]}
+  else{m=/^([+-]?) ?(\d*)\.?(\d*)$/.exec(v);if(!m)return 'X';g=m[1]==='-';const z=m[3].replace(/0+$/,'');n=+(m[2]+z);d=10**z.length;const G=(a,b)=>b?G(b,a%b):a,k=G(n,d);n/=k;d/=k}
+  return n<2**24&&d<2**24?[g&&n?1:0,n,d]:'X';
 }
-const check=b=>{let h=17;const k='pencil'+b;for(let j=0;j<k.length;j++)h=(h*131+k.charCodeAt(j)*(j+3))%899981;return 'C'+(1000+h%9000)};
+const showAns=x=>x==='?'?'left blank':x==='NS'?'no solution':x==='X'?'not a number':Array.isArray(x)?(x[0]?'−':'')+x[1]+(x[2]>1?'/'+x[2]:''):x;
+/* exact arithmetic coder: common results take fewer characters */
+const AB='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',MAG=[3,6,8,10,12,10,8,6,4,3,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1];
+function coder(str){
+  let lo=0n,ra=1n,de=1n;const dec=str!==undefined;let v=0n,vd=1n;
+  if(dec)for(const c of str){v=v*32n+BigInt(AB.indexOf(c));vd*=32n}
+  return {
+    sym(w,k){const T=BigInt(w.reduce((a,b)=>a+b,0));lo*=T;de*=T;
+      let c=0n;
+      if(dec){for(k=0;k<w.length;k++){const n=c+BigInt(w[k]);if(w[k]&&v*de<(lo+ra*n)*vd)break;c=n}if(k===w.length)throw 0}
+      else for(let j=0;j<k;j++)c+=BigInt(w[j]);
+      lo+=ra*c;ra*=BigInt(w[k]);return k},
+    end(){for(let L=0,p=1n;;L++,p*=32n){const x=(lo*p+de-1n)/de;if(x*de<(lo+ra)*p){let o='',y=x;for(let j=0;j<L;j++){o=AB[Number(y%32n)]+o;y/=32n}return o}}}
+  };
+}
+/* one routine both writes and reads, so the two can't disagree */
+function run(c,D){
+  const out={},W=[2,1],miss=[];
+  Q.forEach((_,i)=>{const k=c.sym(W,D?+(i in D.w):0);W[k]++;if(k)miss.push(i)});
+  if(!miss.length)return out;
+  const two=c.sym([1,12],D?+D.two:0);let bl=1,ok=4;
+  const mag=n=>{const b=c.sym(MAG,n?n.toString(2).length:0);let r=b?1:0;for(let j=b-2;j>=0;j--)r=r*2+c.sym([1,1],n?Math.floor(n/2**j)%2:0);return r};
+  const one=(i,x,not,second)=>{
+    if(!Q[i].f){
+      const opt=[...Q[i].o.keys()].filter(j=>j!==Q[i].a&&L[j]!==not),w=[second?ok*2:0,bl,...opt.map(()=>3)];
+      const k=c.sym(w,x===undefined?0:x==='OK'?0:x==='?'?1:2+opt.indexOf(L.indexOf(x)));return k===0?'OK':k===1?'?':L[opt[k-2]];
+    }
+    const K=['OK','?','NS','X'],isA=Array.isArray(x);
+    const k=c.sym([second?ok*3:0,bl*2,1,1,14,5],x===undefined?0:isA?(x[2]>1?5:4):K.indexOf(x));if(k<4)return K[k];
+    const n=mag(isA?x[1]:0),g=n?c.sym([1,1],isA?x[0]:0):0,d=k===5?mag(isA?x[2]:0):1;return [g,n,d];
+  };
+  for(const i of miss){const t=D&&D.w[i],a=one(i,t&&t.a,null,false);if(a==='?')bl+=3;let b=null;
+    if(two){b=one(i,t&&t.b,a,true);if(b==='OK')ok+=2;else if(b==='?')bl+=3}out[i]={a,b}}
+  return out;
+}
+const check=b=>{let h=17;const k=TAG+'pencil'+b;for(let j=0;j<k.length;j++)h=(h*131+k.charCodeAt(j)*(j+3))%899981;return AB[h%32]+AB[Math.floor(h/32)%32]};
+const dash=c=>c.replace(/(.{4})(?=.)/g,'$1-');
 function makeCode(){
-  const w=Q.map((_,i)=>i).filter(i=>!first[i].ok).map(i=>`${i+1}:${codeAns(i,first[i].t)}${second?','+(second[i].ok?'OK':codeAns(i,second[i].t)):''}`);
-  const b=[TAG,...(w.length?w:['NONE'])].join(';');return b+';'+check(b);
+  const w={};Q.forEach((_,i)=>{if(!first[i].ok)w[i]={a:norm(i,first[i]),b:second?norm(i,second[i]):null}});
+  const c=coder();run(c,{w,two:!!second});const b=c.end();return dash(b+check(b));
 }
-const normCode=v=>minus(v).replace(/\s/g,'').replace(/[;.,]+$/,'');
+const normCode=v=>minus(v).replace(/[^A-Z0-9]/g,'').replace(/0/g,'O').replace(/1/g,'I');
 function openCode(v){
-  const c=normCode(v),k=c.lastIndexOf(';'),b=c.slice(0,k);
-  if(k<0||check(b)!==c.slice(k+1))return {err:'That code isn’t right. Copy it from the results email and try again.'};
-  const p=b.split(';'),tag=p.shift();if(tag!==TAG)return {err:`That code is for a different worksheet (${tag}).`};
-  const show=x=>x==='?'?'left blank':x==='NS'?'no solution':x.replace(/-/g,'−'),w={};
-  if(p[0]!=='NONE')for(const x of p){const m=/^(\d+):([^,]+)(?:,(.+))?$/.exec(x);if(!m||!Q[m[1]-1])return {err:'That code isn’t right.'};w[m[1]-1]={a:show(m[2]),b:m[3]===undefined?null:m[3]==='OK'?'OK':show(m[3])}}
+  const c=normCode(v),b=c.slice(0,-2),bad={err:'That code isn’t right for this test. Copy it from the results email and try again.'};
+  if(c.length<2||[...c].some(x=>!AB.includes(x))||check(b)!==c.slice(-2))return bad;
+  let r;try{r=run(coder(b));const e=coder(),two=Object.values(r).some(x=>x.b!==null);run(e,{w:r,two});if(e.end()!==b)return bad}catch(e){return bad}
+  const w={};for(const i in r)w[i]={a:showAns(r[i].a),b:r[i].b===null?null:r[i].b==='OK'?'OK':showAns(r[i].b)};
   return {w};
 }
 /* shows both tries, the answer and the explanation for every problem that was wrong */
@@ -300,13 +336,13 @@ function review(w){
 }
 const ansTxt=x=>x.f?(readAns(x.f.v)==='none'?'no solution':(x.f.pre?x.f.pre+' ':'')+x.f.v):`(${L[x.a]})`;
 $('lock').addEventListener('submit',e=>{e.preventDefault();const r=openCode($('code').value);
-  if(r.err||normCode($('code').value)!==code){$('codeMsg').textContent=r.err||'That code is from a different try. Use the code from the newest results email.';return}
+  if(r.err||normCode($('code').value)!==normCode(code)){$('codeMsg').textContent=r.err||'That code is from a different try. Use the code from the newest results email.';return}
   review(r.w);const n=Object.keys(r.w).length;$('scoreSub').textContent=n?`Unlocked. The ${n===1?'problem':n+' problems'} you missed on the first try ${n===1?'is':'are'} open below with both tries and the answer.`:'Unlocked. You missed nothing. Tap Show solution to see how a problem is solved.'});
 if(LOCK)$('reopen').hidden=false;
 $('reopen').addEventListener('submit',e=>{e.preventDefault();const r=openCode($('code0').value);if(r.err){$('code0Msg').textContent=r.err;return}
   $('start').style.display='none';$('main').classList.add('on');done=true;$('submit').hidden=true;
   let s1=0,s2=0;Q.forEach((x,i)=>{const c=$('q'+i),w=r.w[i],ok=!w||w.b==='OK';if(!w)s1++;if(ok)s2++;
-    if(x.f)box(i).value=ok?x.f.v:w.b&&w.b!=='left blank'?w.b:'';else if(ok)c.querySelectorAll('input')[x.a].checked=true;
+    if(x.f)box(i).value=ok?x.f.v:w.b&&!['left blank','not a number'].includes(w.b)?w.b:'';else if(ok)c.querySelectorAll('input')[x.a].checked=true;
     c.classList.add(ok?'right':'wrong');c.querySelector('.mark').textContent=ok?'✓':'✗';c.querySelector('.tag').textContent=T[x.t];c.querySelectorAll('input').forEach(b=>b.disabled=true)});
   review(r.w);$('scoreTxt').textContent=`${s2}/${Q.length}`;$('scoreHead').textContent='Review';
   $('scoreSub').textContent=`First try: ${s1}/${Q.length}. After the second try: ${s2}/${Q.length}. Every problem missed on the first try is open below with both tries and the answer.`;
@@ -349,7 +385,7 @@ function gradeLock(timeUp){
   $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
   lastData={who,s,s1,used:fmt(used),timeUp,tp:tp1,first,second,code,now:new Date()};
   $('lock').hidden=false;$('showall').hidden=true;$('code').value='';$('codeMsg').textContent='';
-  saveTxt();sendMail();
+  sendMail();setTimeout(saveTxt,1200);
   $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function lockTxt(d,full){
@@ -360,7 +396,7 @@ function lockTxt(d,full){
    'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
    'First try:  '+d.s1+' / '+N+' ('+Math.round(d.s1/N*100)+'%)',...(d.second?['After redo: '+d.s+' / '+N+' ('+Math.round(d.s/N*100)+'%)']:[]),
    'Time used:  '+d.used+(LIMIT?' of 20:00':'')+(d.timeUp?' (time ran out)':''),'',
-   ...(d.waiting?['The student is now redoing the missed problems. A second email with the secret code','comes after they resubmit.','']:full?['Secret code: '+d.code,'  How to read it: problem number, then the first try, then the second try.','  OK = right on the second try, ? = left blank, NS = no solution. The C number at the end is a check.','  Type it on the results page, or on the start page of this worksheet, to open the review.','']:[]),
+   ...(d.waiting?['The student is now redoing the missed problems. The next email comes after that.','']:full?['Code:       '+d.code,'            (opens the review of the missed problems)','']:[]),
    ...(d.waiting?[]:[...hd('SECOND TRY: MISSED PROBLEMS ONLY'),
    ...(!miss.length?['  Nothing was missed on the first try.']:!d.second?['  Time ran out on the first try, so there was no second try.']:['  '+P(' #',5)+P('First try',W)+P('Second try',W)+ch+'Result',
      ...miss.map(i=>'  '+P((d.second[i].ok?' ':'x')+(i+1),5)+P(nm(d.first[i].t),W)+P(nm(d.second[i].t),W)+cor(Q[i])+(d.second[i].ok?'fixed':d.second[i].blank?'blank':'still wrong')),
@@ -409,7 +445,7 @@ function grade(timeUp){
   $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
   const missed=Q.map((x,i)=>isRight(i)?0:i+1).filter(Boolean);
   lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>({t:pickTxt(i),ok:isRight(i),blank:isBlank(i)})),now:new Date()};
-  openAll();saveTxt();sendMail();
+  openAll();sendMail();setTimeout(saveTxt,1200);
   $('scoreHead').textContent=who+': '+$('scoreHead').textContent;
   $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -435,19 +471,31 @@ function saveTxt(){
   $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
 }
 $('save').addEventListener('click',saveTxt);
-let mailing=false,nextMail=null;
-async function sendMail(data){
-  const d=data&&data.who?data:lastData;if(!d)return;if(mailing){if(d!==mailing)nextMail=d;return}mailing=d;
-  const n=$('mailNote'),b=$('remail');n.textContent='Emailing results…';b.hidden=true;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function post(body){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);
   try{
-    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${d.second?`${d.s1}/${Q.length}, then ${d.s}/${Q.length} after redo`:`${d.s}/${Q.length}${d.waiting?' on the first try':''}`}`,from_name:'Mock Tests',
-        Student:d.who,...(d.second?{'First try':`${d.s1} / ${Q.length}`,'After redo':`${d.s} / ${Q.length}`}:{Score:`${d.s} / ${Q.length}`}),'Time used':d.used,...(d.code?{'Secret code':d.code}:{}),Results:buildTxt(d,true)})});
+    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',keepalive:true,signal:ac.signal,headers:{'Content-Type':'application/json','Accept':'application/json'},body});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.success)throw new Error(j.message||('error '+r.status));
-    n.textContent='Results were emailed to your teacher.';
-  }catch(e){n.textContent='Couldn’t email the results. Your results file is still saved. ('+(navigator.onLine===false?'no internet connection':(e&&e.message)||'error')+')';b.hidden=false}
-  mailing=false;if(nextMail){const q=nextMail;nextMail=null;sendMail(q)}
+    if(!r.ok||!j.success){const e=new Error((j.message||(j.body&&j.body.message)||'error')+' ['+r.status+']');e.status=r.status;throw e}
+  }finally{clearTimeout(t)}
+}
+/* each email is sent on its own, so a slow first email never holds up the second */
+async function sendMail(data){
+  const d=data&&data.who?data:lastData;if(!d||d.sending)return;d.sending=true;
+  const n=$(d.waiting?'bannerMail':'mailNote'),b=$('remail');n.textContent='Emailing results…';if(!d.waiting)b.hidden=true;
+  const score=d.second?`${d.s1}/${Q.length} on the first try, ${d.s}/${Q.length} after the redo`:`${d.s}/${Q.length}${d.waiting?' on the first try':''}`;
+  const body=JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${score}`,from_name:'Mock Tests',
+    Student:d.who,Score:score,'Time used':d.used,...(d.code?{Code:d.code}:{}),Results:buildTxt(d,true)});
+  let err=null;
+  for(const pause of [0,4000,15000]){
+    if(pause)await wait(pause);
+    try{await post(body);err=null;break}catch(e){err=e;if(e.status===429||e.status===400||e.status===403)break}
+  }
+  d.sending=false;
+  if(!err)n.textContent=d.waiting?'First result emailed.':'Results were emailed at '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.';
+  else n.textContent='The email didn’t go through: '+(navigator.onLine===false?'no internet connection':err.status===429?'too many emails from this network in a short time. Wait an hour, then press the button below':err.name==='AbortError'?'the email service didn’t answer':err.message||'unknown error')+(d.waiting?'. It will be included in the next email.':'.');
+  if(!d.waiting){b.hidden=false;b.textContent=err?'Try emailing results again':'Send the email again'}
 }
 $('remail').addEventListener('click',sendMail);
 $('share').addEventListener('click',async()=>{
