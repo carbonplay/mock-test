@@ -91,7 +91,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .lock{margin:16px 0 0;padding:14px;border:2px dashed var(--line);border-radius:12px}
 .lock label{display:block;font-weight:600;margin:0 0 8px}
 .lrow{display:flex;flex-wrap:wrap;gap:10px}
-.lock input{width:9em;min-height:48px;padding:0 14px;font:600 20px Lexend,sans-serif;letter-spacing:.1em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.lock input{width:11em;max-width:100%;text-transform:uppercase;min-height:48px;padding:0 14px;font:600 20px Lexend,sans-serif;letter-spacing:.1em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
 .lock input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
 .result .lock .warn{margin:8px 0 0;color:var(--red)}
 .trow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
@@ -118,7 +118,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     </div>
     <form class="lock" id="lock" hidden>
       <label for="code">Secret code to see the answers</label>
-      <div class="lrow"><input id="code" type="text" inputmode="numeric" maxlength="12" autocomplete="off"><button class="btn" type="submit">Unlock</button></div>
+      <div class="lrow"><input id="code" type="text" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Unlock</button></div>
       <p class="warn" id="codeMsg" role="status"></p>
     </form>
     <p class="note" id="saveNote"></p>
@@ -234,8 +234,12 @@ form.addEventListener('click',e=>{const k=e.target.closest('.key');if(!k)return;
 const LOCK=true;
 /* with LOCK on, the answers are put on the page only after the code from the results email is typed */
 let code='',rv=[];
+/* code = 5 random digits (2-9) with one letter mixed in for each missed problem: A=1, B=2, C=3 ... */
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+function makeCode(){const c=Array.from({length:5},()=>String(2+rnd(8)));let at=0;Q.forEach((x,i)=>{if(!isRight(i)){at+=rnd(c.length-at+1);c.splice(at,0,String.fromCharCode(65+i));at++}});return c.join('')}
+const normCode=v=>v.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/1/g,'I').replace(/0/g,'O');
 function openAll(){rv.forEach(f=>f());rv=[];document.querySelectorAll('.q.locked').forEach(c=>c.classList.add('open'));$('lock').hidden=true;$('showall').hidden=false}
-$('lock').addEventListener('submit',e=>{e.preventDefault();const v=$('code').value.replace(/\D/g,'');if(code&&v===code){openAll();$('scoreSub').textContent='Unlocked. Tap Show solution under a problem to see the answer and how to solve it.'}else $('codeMsg').textContent='That code isn’t right. Check the results email and try again.'});
+$('lock').addEventListener('submit',e=>{e.preventDefault();const v=normCode($('code').value);if(code&&v===code){openAll();$('scoreSub').textContent='Unlocked. Tap Show solution under a problem to see the answer and how to solve it.'}else $('codeMsg').textContent='That code isn’t right. Check the results email and try again.'});
 const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
 form.addEventListener('change',e=>{const i=+e.target.name.slice(1);if(Q[i].f){showHint(i);return}$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
 const LIMIT=1200;
@@ -255,7 +259,7 @@ $('submit').addEventListener('click',()=>{
   grade(false);
 });
 function grade(timeUp){
-  done=true;clearInterval(timer);rv=[];code=LOCK?String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000):'';warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;
+  done=true;clearInterval(timer);rv=[];code=LOCK?makeCode():'';warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;
   let s=0;const tp={};
   Q.forEach((x,i)=>{
     const card=$('q'+i),v=pick(i),labs=card.querySelectorAll('.opt'),ok=isRight(i),blank=isBlank(i);
@@ -285,7 +289,7 @@ function buildTxt(d,full){
   const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/Q.length*100);
   const lines=[document.title+' — Results','='.repeat(document.title.length+10),'',
    'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
-   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time used:  '+d.used+(LIMIT?' of 20:00':'')+(d.timeUp?' (time ran out)':''),...(full&&d.code?['Secret code: '+d.code+'  (type it on the results page to unlock the answers)']:[]),'',
+   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time used:  '+d.used+(LIMIT?' of 20:00':'')+(d.timeUp?' (time ran out)':''),...(full&&d.code?['Secret code: '+d.code+'  (type it on the results page to unlock the answers)','             Letters in the code are the missed problems: A=1, B=2, C=3, and so on. Ignore the digits.']:[]),'',
    'Score by topic','--------------',...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
    'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',W)+(full?pad('Correct',K):'')+'Result',
    ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v.ok?' ':'x')+(i+1),5)+pad(v.t,W)+(full?pad(keyTxt(x),K):'')+(v.ok?'correct':v.blank?'blank':'wrong')}),'',
