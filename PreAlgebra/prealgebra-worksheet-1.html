@@ -47,10 +47,12 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   <section class="start" id="start">
     <h2>Before you begin</h2>
     <ul>
-      <li>Each problem has one correct answer, A–D. Every correct answer is worth 1 point.</li>
-      <li>Three problems ask you to simplify an expression and seven are about equations. In many equations, simplify each side first. Problems get harder as you go.</li>
+      <li>Problems 1, 5 and 7 ask you to simplify an expression. Choose the one correct answer, A–D.</li>
+      <li>The other seven problems are about equations. Type your answer in the box. You can type a whole number, a fraction like −7/4, or a decimal. If an equation has no solution, type: no solution.</li>
+      <li>Every correct answer is worth 1 point. In many equations, simplify each side first. Problems get harder as you go.</li>
       <li>Show your steps on scratch paper. No calculators.</li>
       <li>The clock starts when you press Start and counts down from 20 minutes. When time runs out the worksheet is graded automatically.</li>
+      <li>After you submit, you will see your score and which problems were right. The answers stay locked until the secret code from the results email is typed in.</li>
     </ul>
     <label class="nm" for="name">Student name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
     <div class="actions"><button class="btn" id="go" type="button">Start the 20-minute test</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
@@ -86,6 +88,12 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .result h2{font-size:24px;margin:0 0 4px}
 .result p{margin:0 0 10px;color:var(--muted)}
 .topics{display:grid;gap:8px;margin:18px 0 16px}
+.lock{margin:16px 0 0;padding:14px;border:2px dashed var(--line);border-radius:12px}
+.lock label{display:block;font-weight:600;margin:0 0 8px}
+.lrow{display:flex;flex-wrap:wrap;gap:10px}
+.lock input{width:9em;min-height:48px;padding:0 14px;font:600 20px Lexend,sans-serif;letter-spacing:.1em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.lock input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.result .lock .warn{margin:8px 0 0;color:var(--red)}
 .trow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
 .tbar{height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
 .tbar i{display:block;height:100%;background:var(--blue)}
@@ -108,6 +116,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
       <button class="btn ghost" id="showall" type="button">Show all solutions</button>
       <button class="btn ghost" id="retry" type="button">Retake the test</button>
     </div>
+    <form class="lock" id="lock" hidden>
+      <label for="code">Secret code to see the answers</label>
+      <div class="lrow"><input id="code" type="text" inputmode="numeric" maxlength="12" autocomplete="off"><button class="btn" type="submit">Unlock</button></div>
+      <p class="warn" id="codeMsg" role="status"></p>
+    </form>
     <p class="note" id="saveNote"></p>
     <p class="note" id="mailNote"></p>
     <button class="btn ghost" id="remail" type="button" hidden>Try emailing results again</button>
@@ -139,12 +152,21 @@ main.on{display:block}
 .opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 .locked.shown .opt.correct{border-color:var(--green);background:light-dark(#e5f6ec,#123a26)}
 .locked .opt.picked-wrong{border-color:var(--red);background:light-dark(#fde8ea,#3d1a20)}
+.fill{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.fill label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;white-space:nowrap}
+.fill input{width:9.5em;min-height:48px;padding:0 12px;font:600 18px Lexend,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.fill input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.key{width:44px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--blue);font:700 20px Lexend,sans-serif;cursor:pointer}
+.key:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.hint{flex-basis:100%;margin:0;font-size:14px;color:var(--red)}
+.right .fill input{border-color:var(--green);opacity:1}.wrong .fill input{border-color:var(--red);opacity:1}
+.locked .key{display:none}
 .mark{position:absolute;top:10px;right:16px;font:700 30px/1 Kalam,cursive}
 .right .mark{color:var(--green)}.wrong .mark{color:var(--red)}
 .why{display:none;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:light-dark(#f2f6fc,#0f1e33);border-left:4px solid var(--blue);font-size:15px}
 .locked.shown .why{display:block}
 .solbtn{display:none;margin-top:12px;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);font:600 15px Lexend,system-ui,sans-serif;cursor:pointer}
-.locked:not(.shown) .solbtn{display:flex;align-items:center}
+.locked.open:not(.shown) .solbtn{display:flex;align-items:center}
 .solbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .warn{color:var(--red);font-weight:600;margin:0}
@@ -166,28 +188,56 @@ const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 const T={"S": "Simplifying expressions", "E": "Solving equations"};
 const Q=[
 {t:'S', q:`Simplify:<br><span style='white-space:nowrap'>7a − 3 − 12a + 9 + a</span>`, o:[`<span style='white-space:nowrap'>−5a + 6</span>`,`<span style='white-space:nowrap'>−4a + 6</span>`,`<span style='white-space:nowrap'>−4a − 12</span>`,`<span style='white-space:nowrap'>20a + 6</span>`], a:1, why:"a terms: 7a − 12a + a = −4a (the lone a is 1a). Numbers: −3 + 9 = 6. So −4a + 6."},
-{t:'E', q:`Solve for t:<br><span style='white-space:nowrap'>−6t + 17</span> <span style='white-space:nowrap'>= 59</span>`, o:[`t = <span style='white-space:nowrap'>−7</span>`,`t = <span style='white-space:nowrap'>7</span>`,`t = <span style='white-space:nowrap'>36</span>`,`t = <span style='white-space:nowrap'>48</span>`], a:0, why:"Subtract 17 from both sides: −6t = 42. Divide by −6: t = −7. Check: −6(−7) + 17 = 42 + 17 = 59."},
-{t:'E', q:`Solve for m:<br><span style='white-space:nowrap'>6m − 5 + 2m</span> <span style='white-space:nowrap'>= 16 + m + 7</span>`, o:[`m = <span style='white-space:nowrap'>${fr('18','7')}</span>`,`m = <span style='white-space:nowrap'>${fr('28','9')}</span>`,`m = <span style='white-space:nowrap'>4</span>`,`m = <span style='white-space:nowrap'>28</span>`], a:2, why:"Combine each side first: 8m − 5 = 23 + m. Subtract m: 7m − 5 = 23. Add 5: 7m = 28, so m = 4."},
-{t:'E', q:`If <span style='white-space:nowrap'>4p − 3</span> <span style='white-space:nowrap'>= 12</span>, what is the value of <span style='white-space:nowrap'>8p + 1</span>?`, o:[`<span style='white-space:nowrap'>16</span>`,`<span style='white-space:nowrap'>25</span>`,`<span style='white-space:nowrap'>30</span>`,`<span style='white-space:nowrap'>31</span>`], a:3, why:"Add 3: 4p = 15. Then 8p is twice that: 8p = 30. So 8p + 1 = 31. (You never need to find p itself.)"},
+{t:'E', q:`Solve for t:<br><span style='white-space:nowrap'>−6t + 17</span> <span style='white-space:nowrap'>= 59</span>`, f:{pre:'t =',v:'−7'}, why:"Subtract 17 from both sides: −6t = 42. Divide by −6: t = −7. Check: −6(−7) + 17 = 42 + 17 = 59."},
+{t:'E', q:`Solve for m:<br><span style='white-space:nowrap'>6m − 5 + 2m</span> <span style='white-space:nowrap'>= 16 + m + 7</span>`, f:{pre:'m =',v:'4'}, why:"Combine each side first: 8m − 5 = 23 + m. Subtract m: 7m − 5 = 23. Add 5: 7m = 28, so m = 4."},
+{t:'E', q:`If <span style='white-space:nowrap'>4p − 3</span> <span style='white-space:nowrap'>= 12</span>, what is the value of <span style='white-space:nowrap'>8p + 1</span>?`, f:{pre:'',v:'31'}, why:"Add 3: 4p = 15. Then 8p is twice that: 8p = 30. So 8p + 1 = 31. (You never need to find p itself.)"},
 {t:'S', q:`Simplify:<br><span style='white-space:nowrap'>${fr('3','4')}(8d − 12) − ${fr('1','2')}(4d − 10)</span>`, o:[`<span style='white-space:nowrap'>4d − 14</span>`,`<span style='white-space:nowrap'>4d − 4</span>`,`<span style='white-space:nowrap'>8d − 4</span>`,`<span style='white-space:nowrap'>4d − 19</span>`], a:1, why:"(3/4)(8d − 12) = 6d − 9. (1/2)(4d − 10) = 2d − 5, and subtracting flips the signs: −2d + 5. Combine: 4d − 4."},
-{t:'E', q:`Solve for w:<br><span style='white-space:nowrap'>${fr('3','4')}w + ${fr('2','3')}</span> <span style='white-space:nowrap'>= −${fr('5','6')}</span>`, o:[`w = <span style='white-space:nowrap'>−2</span>`,`w = <span style='white-space:nowrap'>−${fr('9','8')}</span>`,`w = <span style='white-space:nowrap'>−${fr('2','9')}</span>`,`w = <span style='white-space:nowrap'>2</span>`], a:0, why:"Multiply every term by 12 to clear the fractions: 9w + 8 = −10. Subtract 8: 9w = −18, so w = −2."},
+{t:'E', q:`Solve for w:<br><span style='white-space:nowrap'>${fr('3','4')}w + ${fr('2','3')}</span> <span style='white-space:nowrap'>= −${fr('5','6')}</span>`, f:{pre:'w =',v:'−2'}, why:"Multiply every term by 12 to clear the fractions: 9w + 8 = −10. Subtract 8: 9w = −18, so w = −2."},
 {t:'S', q:`Simplify:<br><span style='white-space:nowrap'>${fr('h + 5','4')} − ${fr('h − 1','6')}</span>`, o:[`<span style='white-space:nowrap'>${fr('h + 6','12')}</span>`,`<span style='white-space:nowrap'>${fr('h + 13','12')}</span>`,`<span style='white-space:nowrap'>${fr('5h + 17','12')}</span>`,`<span style='white-space:nowrap'>${fr('h + 17','12')}</span>`], a:3, why:"Common denominator 12: 3(h + 5)/12 − 2(h − 1)/12. Top: 3h + 15 − 2h + 2 = h + 17 (−2 × −1 = +2). So (h + 17)/12."},
-{t:'E', q:`Solve for c:<br><span style='white-space:nowrap'>4(3c − 5) − 6(c − 2)</span> <span style='white-space:nowrap'>= 5(c + 1) − 2(4 − c)</span>`, o:[`c = <span style='white-space:nowrap'>−29</span>`,`c = <span style='white-space:nowrap'>−19</span>`,`c = <span style='white-space:nowrap'>−5</span>`,`c = <span style='white-space:nowrap'>5</span>`], a:2, why:"Simplify each side first. Left: 12c − 20 − 6c + 12 = 6c − 8. Right: 5c + 5 − 8 + 2c = 7c − 3. Now 6c − 8 = 7c − 3. Subtract 6c and add 3: −5 = c."},
-{t:'E', q:`Solve for k:<br><span style='white-space:nowrap'>${fr('3k + 1','5')}</span> <span style='white-space:nowrap'>= −${fr('1 − 5k','7')}</span>`, o:[`k = <span style='white-space:nowrap'>−3</span>`,`k = <span style='white-space:nowrap'>−${fr('1','2')}</span>`,`k = <span style='white-space:nowrap'>3</span>`,`k = <span style='white-space:nowrap'>12</span>`], a:2, why:"The minus sign flips the top: −(1 − 5k) = 5k − 1. Multiply both sides by 35: 7(3k + 1) = 5(5k − 1), so 21k + 7 = 25k − 5. Then 12 = 4k, so k = 3."},
-{t:'E', q:`Solve for n:<br><span style='white-space:nowrap'>${fr('n + 5','3')} + ${fr('n − 2','6')}</span> <span style='white-space:nowrap'>= ${fr('3n + 7','12')}</span>`, o:[`n = <span style='white-space:nowrap'>−${fr('17','3')}</span>`,`n = <span style='white-space:nowrap'>−3</span>`,`n = <span style='white-space:nowrap'>${fr('4','3')}</span>`,`n = <span style='white-space:nowrap'>3</span>`], a:1, why:"Multiply every term by 12: 4(n + 5) + 2(n − 2) = 3n + 7. Distribute: 4n + 20 + 2n − 4 = 3n + 7, so 6n + 16 = 3n + 7. Then 3n = −9, so n = −3."}
+{t:'E', q:`Solve for c:<br><span style='white-space:nowrap'>4(3c − 5) − 6(c − 2)</span> <span style='white-space:nowrap'>= 5(c + 1) − 2(4 − c)</span>`, f:{pre:'c =',v:'−5'}, why:"Simplify each side first. Left: 12c − 20 − 6c + 12 = 6c − 8. Right: 5c + 5 − 8 + 2c = 7c − 3. Now 6c − 8 = 7c − 3. Subtract 6c and add 3: −5 = c."},
+{t:'E', q:`Solve for k:<br><span style='white-space:nowrap'>${fr('3k + 1','5')}</span> <span style='white-space:nowrap'>= −${fr('1 − 5k','7')}</span>`, f:{pre:'k =',v:'3'}, why:"The minus sign flips the top: −(1 − 5k) = 5k − 1. Multiply both sides by 35: 7(3k + 1) = 5(5k − 1), so 21k + 7 = 25k − 5. Then 12 = 4k, so k = 3."},
+{t:'E', q:`Solve for n:<br><span style='white-space:nowrap'>${fr('n + 5','3')} + ${fr('n − 2','6')}</span> <span style='white-space:nowrap'>= ${fr('3n + 7','12')}</span>`, f:{pre:'n =',v:'−3'}, why:"Multiply every term by 12: 4(n + 5) + 2(n − 2) = 3n + 7. Distribute: 4n + 20 + 2n − 4 = 3n + 7, so 6n + 16 = 3n + 7. Then 3n = −9, so n = −3."}
 ];
-globalThis.__key=Q.map(x=>x.a);
+globalThis.__key=Q.map(x=>x.f?x.f.v:x.a);
 const L='ABCDE',$=id=>document.getElementById(id);
 const form=$('quiz'),sheet=$('sheet'),warn=$('warn'),clock=$('clock');
 form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline:0"><legend style="position:absolute;left:-9999px">Problem ${i+1}</legend><span class="mark" aria-hidden="true"></span>
 <div class="qh"><span class="num">${i+1}</span><div style="flex:1"><p class="qt">${x.q}</p>${x.fig||''}
-<div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>
+${x.f?`<div class="fill"><label>${x.f.pre||'Answer:'} <input type="text" name="q${i}" aria-label="Answer to problem ${i+1}" maxlength="30" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label><button type="button" class="key" data-k="−" aria-label="Type a minus sign">−</button><button type="button" class="key" data-k="/" aria-label="Type a fraction bar">/</button><p class="hint" hidden></p></div>`:`<div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>`}
 <span class="tag"></span><button type="button" class="solbtn">Show solution</button><p class="why"></p></div></div></fieldset>`).join('');
 function fitOpts(){if(!form.offsetWidth)return;form.querySelectorAll('.opts').forEach(o=>{for(const c of ['short','mid','long']){o.classList.remove('short','mid','long');o.classList.add(c,'fit');const ok=[...o.querySelectorAll('.opt')].every(l=>l.scrollWidth<=l.clientWidth+1&&[...l.children].every(k=>k.scrollWidth<=k.clientWidth+1));if(ok)break;o.classList.remove('fit');if(c==='long')break}})}
 {let w=-1;new ResizeObserver(()=>{if(form.offsetWidth!==w){w=form.offsetWidth;fitOpts()}}).observe(form)}
 sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
+const HINT='Type a number, such as −3, 2.5 or 7/4, or type: no solution';
+/* reads what was typed: a number, 'none' for no solution, or null if it can't be read */
+function readAns(t){
+  t=String(t).toLowerCase().replace(/[−–—‒]/g,'-').replace(/[⁄∕÷]/g,'/').replace(/^.*=/,'').replace(/[()]/g,'').replace(/\s+/g,' ').trim().replace(/\.$/,'');
+  if(/^(there is |it has |has )?(no|none|no sol|no solutions?|∅)$/.test(t))return 'none';
+  t=t.replace(/ ?\/ ?/g,'/').replace(/^([+-]) /,'$1');
+  let m;
+  if(m=/^([+-]?)(\d+) (\d+)\/(\d+)$/.exec(t))return +m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):null;
+  if(m=/^([+-]?\d+)\/([+-]?\d+)$/.exec(t))return +m[2]?m[1]/m[2]:null;
+  return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)?+t:null;
+}
+const box=i=>form.querySelector(`.fill input[name=q${i}]`);
+const isBlank=i=>Q[i].f?!box(i).value.trim():pick(i)<0;
+const isRight=i=>{if(!Q[i].f)return pick(i)===Q[i].a;if(isBlank(i))return false;const a=readAns(box(i).value),b=readAns(Q[i].f.v);return a!==null&&(a===b||(typeof a==='number'&&typeof b==='number'&&Math.abs(a-b)<1e-9))};
+const keyTxt=x=>x.f?(readAns(x.f.v)==='none'?'No solution':x.f.v):L[x.a];
+const pickTxt=i=>isBlank(i)?'-':Q[i].f?box(i).value.trim().replace(/\s+/g,' '):L[pick(i)];
+const unread=i=>Q[i].f&&!isBlank(i)&&readAns(box(i).value)===null;
+const showHint=i=>{const h=$('q'+i).querySelector('.hint');h.textContent=HINT;h.hidden=!unread(i)};
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('input',e=>{if(!e.target.closest('.fill'))return;const i=+e.target.name.slice(1);$('s'+i).classList.toggle('done',!isBlank(i));if(!unread(i))showHint(i);warn.hidden=true;warn.dataset.ok=''});
+form.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.closest('.fill input'))return;e.preventDefault();const i=+e.target.name.slice(1),n=$('q'+(i+1));showHint(i);e.target.blur();if(!unread(i)&&n){n.scrollIntoView({behavior:'smooth',block:'start'});if(Q[i+1].f)box(i+1).focus({preventScroll:true})}});
+form.addEventListener('pointerdown',e=>{if(e.target.closest('.key'))e.preventDefault()});
+form.addEventListener('click',e=>{const k=e.target.closest('.key');if(!k)return;const b=k.closest('.fill').querySelector('input');if(b.disabled)return;const a=b.selectionStart??b.value.length,z=b.selectionEnd??a;b.setRangeText(k.dataset.k,a,z,'end');b.focus();b.dispatchEvent(new Event('input',{bubbles:true}))});
+const LOCK=true;
+/* with LOCK on, the answers are put on the page only after the code from the results email is typed */
+let code='',rv=[];
+function openAll(){rv.forEach(f=>f());rv=[];document.querySelectorAll('.q.locked').forEach(c=>c.classList.add('open'));$('lock').hidden=true;$('showall').hidden=false}
+$('lock').addEventListener('submit',e=>{e.preventDefault();const v=$('code').value.replace(/\D/g,'');if(code&&v===code){openAll();$('scoreSub').textContent='Unlocked. Tap Show solution under a problem to see the answer and how to solve it.'}else $('codeMsg').textContent='That code isn’t right. Check the results email and try again.'});
 const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
-form.addEventListener('change',e=>{const i=+e.target.name.slice(1);$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
+form.addEventListener('change',e=>{const i=+e.target.name.slice(1);if(Q[i].f){showHint(i);return}$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
 const LIMIT=1200;
 let left=LIMIT,timer=null,done=false,started=0;
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
@@ -198,43 +248,47 @@ let who='';
 $('go').addEventListener('click',()=>{who=$('name').value.trim();if(!who){$('nwarn').hidden=false;$('name').focus();return}$('nwarn').hidden=true;$('start').style.display='none';$('bar').classList.add('on');$('main').classList.add('on');started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0})});
 $('submit').addEventListener('click',()=>{
   if(done)return;
-  const miss=Q.map((_,i)=>i).filter(i=>pick(i)<0);
+  const bad=Q.map((_,i)=>i).filter(unread);
+  if(bad.length&&warn.dataset.ok!=='1'){bad.forEach(showHint);warn.textContent=`The answer to problem ${bad.map(i=>i+1).join(', ')} can’t be read. Fix it, or press Submit again to finish anyway.`;warn.hidden=false;warn.dataset.ok='1';$('q'+bad[0]).scrollIntoView({behavior:'smooth',block:'start'});return}
+  const miss=Q.map((_,i)=>i).filter(isBlank);
   if(miss.length&&warn.dataset.ok!=='1'){warn.textContent=`${miss.length} problem${miss.length>1?'s':''} still blank (no penalty for guessing). Press Submit again to finish anyway.`;warn.hidden=false;warn.dataset.ok='1';$('q'+miss[0]).scrollIntoView({behavior:'smooth',block:'start'});return}
   grade(false);
 });
 function grade(timeUp){
-  done=true;clearInterval(timer);warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;
+  done=true;clearInterval(timer);rv=[];code=LOCK?String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000):'';warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;
   let s=0;const tp={};
   Q.forEach((x,i)=>{
-    const card=$('q'+i),v=pick(i),labs=card.querySelectorAll('.opt'),ok=v===x.a;
+    const card=$('q'+i),v=pick(i),labs=card.querySelectorAll('.opt'),ok=isRight(i),blank=isBlank(i);
     tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(ok){s++;tp[x.t][0]++}
-    card.classList.add('locked',ok?'right':'wrong');card.querySelectorAll('input').forEach(r=>r.disabled=true);
-    labs[x.a].classList.add('correct');if(!ok&&v>=0)labs[v].classList.add('picked-wrong');
+    card.classList.add('locked',ok?'right':'wrong');card.querySelectorAll('input').forEach(r=>r.disabled=true);if(x.f)card.querySelector('.hint').hidden=true;
+    if(!x.f)rv.push(()=>labs[x.a].classList.add('correct'));if(!x.f&&!ok&&v>=0)labs[v].classList.add('picked-wrong');
     card.querySelector('.mark').textContent=ok?'✓':'✗';
     card.querySelector('.tag').textContent=T[x.t];
-    card.querySelector('.why').textContent=(ok?'Correct. ':v<0?`Left blank. Answer: (${L[x.a]}). `:`Answer: (${L[x.a]}). `)+x.why;
+    rv.push(()=>{card.querySelector('.why').textContent=(ok?'Correct. ':(blank?'Left blank. ':'')+(x.f?`Answer: ${readAns(x.f.v)==='none'?'no solution':(x.f.pre?x.f.pre+' ':'')+x.f.v}. `:`Answer: (${L[x.a]}). `))+x.why;});
     const b=$('s'+i);b.classList.remove('done');b.classList.add(ok?'ok':'no');
   });
   const used=LIMIT?Math.min(LIMIT,Math.round((Date.now()-started)/1000)):Math.round((Date.now()-started)/1000);
   $('scoreTxt').textContent=`${s}/${Q.length}`;
   $('scoreHead').textContent=timeUp?'Time’s up!':s>=.84*Q.length?'Outstanding!':s>=.68*Q.length?'Excellent work!':s>=.48*Q.length?'Solid result':'Good practice run';
-  $('scoreSub').textContent=`Time used: ${fmt(used)}. Each problem below shows ✓ or ✗. Tap Show solution under a problem to see the answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
+  $('scoreSub').textContent=`Time used: ${fmt(used)}. Each problem below shows ✓ or ✗. ${LOCK?'The answers are locked. The secret code is in the results email.':'Tap Show solution under a problem to see the answer and how to solve it.'} Green and red bubbles in the bar jump to each problem.`;
   $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
-  const missed=Q.map((x,i)=>pick(i)===x.a?0:i+1).filter(Boolean);
-  lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>pick(i)),now:new Date()};
-  saveTxt();sendMail();
+  const missed=Q.map((x,i)=>isRight(i)?0:i+1).filter(Boolean);
+  lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>({t:pickTxt(i),ok:isRight(i),blank:isBlank(i)})),now:new Date()};
+  if(LOCK){$('lock').hidden=false;$('showall').hidden=true;$('code').value='';$('codeMsg').textContent=''}else openAll();
+  lastData.code=code;saveTxt();sendMail();
   $('scoreHead').textContent=who+': '+$('scoreHead').textContent;
   $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 let lastData=null;
 function buildTxt(d,full){
+  const W=Math.max(14,...d.picks.map(v=>v.t.length+2)),K=Math.max(10,...Q.map(x=>keyTxt(x).length+2));
   const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/Q.length*100);
   const lines=[document.title+' — Results','='.repeat(document.title.length+10),'',
    'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
-   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time used:  '+d.used+(LIMIT?' of 20:00':'')+(d.timeUp?' (time ran out)':''),'',
+   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time used:  '+d.used+(LIMIT?' of 20:00':'')+(d.timeUp?' (time ran out)':''),...(full&&d.code?['Secret code: '+d.code+'  (type it on the results page to unlock the answers)']:[]),'',
    'Score by topic','--------------',...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
-   'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',14)+(full?pad('Correct',10):'')+'Result',
-   ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v===x.a?' ':'x')+(i+1),5)+pad(v<0?'-':L[v],14)+(full?pad(L[x.a],10):'')+(v===x.a?'correct':v<0?'blank':'wrong')}),'',
+   'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',W)+(full?pad('Correct',K):'')+'Result',
+   ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v.ok?' ':'x')+(i+1),5)+pad(v.t,W)+(full?pad(keyTxt(x),K):'')+(v.ok?'correct':v.blank?'blank':'wrong')}),'',
    'Missed: '+(d.missed.length?d.missed.join(', '):'none'),''];
   return lines.join('\r\n');
 }
@@ -253,7 +307,7 @@ async function sendMail(){
   try{
     const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${d.s}/${Q.length}`,from_name:'Mock Tests',
-        Student:d.who,Score:`${d.s} / ${Q.length}`,'Time used':d.used,Results:buildTxt(d,true)})});
+        Student:d.who,Score:`${d.s} / ${Q.length}`,'Time used':d.used,...(d.code?{'Secret code':d.code}:{}),Results:buildTxt(d,true)})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.success)throw new Error(j.message||('error '+r.status));
     n.textContent='Results were emailed to your teacher.';
@@ -270,9 +324,9 @@ $('share').addEventListener('click',async()=>{
 form.addEventListener('click',e=>{const b=e.target.closest('.solbtn');if(b){e.preventDefault();b.closest('.q').classList.add('shown')}});
 $('showall').addEventListener('click',()=>{document.querySelectorAll('.q.locked').forEach(c=>c.classList.add('shown'))});
 $('retry').addEventListener('click',()=>{
-  form.reset();done=false;$('mailNote').textContent='';$('remail').hidden=true;left=LIMIT;clock.textContent=fmt(LIMIT);clock.classList.remove('low');warn.dataset.ok='';
+  form.reset();done=false;code='';rv=[];$('lock').hidden=true;$('mailNote').textContent='';$('remail').hidden=true;left=LIMIT;clock.textContent=fmt(LIMIT);clock.classList.remove('low');warn.dataset.ok='';
   $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
-  Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
+  Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelector('.why').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
   started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
 });
 }
