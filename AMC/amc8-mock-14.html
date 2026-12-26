@@ -51,15 +51,10 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
       <li>Problems get harder as you go. 1–10 are warm-ups, 11–20 take a few steps, and 21–25 are the hardest.</li>
       <li>Scratch paper, graph paper, a ruler and a compass are allowed. No calculators.</li>
       <li>The clock starts when you press Start. It keeps running while you redo problems. When time runs out, the test is sent automatically.</li>
-      <li>You get two tries. After you submit, the page marks which problems are wrong. Redo them and press Resubmit. The answers stay locked until you type in the secret code from the results email.</li>
+      <li>You get two tries. After you submit, the page marks which problems are wrong. Redo them and press Resubmit. Then tap Expand under a problem to see both tries, the answer and how to solve it.</li>
     </ul>
     <label class="nm" for="name">Student name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
     <div class="actions"><button class="btn" id="go" type="button">Start the 40-minute test</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
-    <form class="lock" id="reopen" hidden>
-      <label for="code0">Already finished? Type your secret code to see the review</label>
-      <div class="lrow"><input id="code0" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button class="btn ghost" type="submit">Open review</button></div>
-      <p class="warn" id="code0Msg" role="status"></p>
-    </form>
     <p class="note">All problems are original practice problems written in the AMC 8 style. They are not taken from real contests.</p>
   </section>
 </div>
@@ -92,13 +87,6 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .result h2{font-size:24px;margin:0 0 4px}
 .result p{margin:0 0 10px;color:var(--muted)}
 .topics{display:grid;gap:8px;margin:18px 0 16px}
-.lock{margin:16px 0 0;padding:14px;border:2px dashed var(--line);border-radius:12px}
-.lock label{display:block;font-weight:600;margin:0 0 8px}
-.lrow{display:flex;flex-wrap:wrap;gap:10px}
-.lock input{flex:1 1 10em;width:100%;text-transform:uppercase;min-height:48px;padding:0 14px;font:600 20px Lexend,sans-serif;letter-spacing:.06em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
-.lock input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
-.lock .warn:empty{display:none}
-.result .lock .warn{margin:8px 0 0;color:var(--red)}
 .trow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
 .tbar{height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
 .tbar i{display:block;height:100%;background:var(--blue)}
@@ -118,15 +106,10 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     <div class="actions">
       <button class="btn" id="share" type="button">Share (copy results)</button>
       <button class="btn ghost" id="save" type="button">Save results again</button>
-      <button class="btn ghost" id="showall" type="button">Show all solutions</button>
+      <button class="btn ghost" id="showall" type="button">Expand all</button>
       <button class="btn ghost" id="retry" type="button">Retake the test</button>
     </div>
-    <form class="lock" id="lock" hidden>
-      <label for="code">Type the secret code to review the wrong problems</label>
-      <div class="lrow"><input id="code" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Unlock</button></div>
-      <p class="warn" id="codeMsg" role="status"></p>
-    </form>
-    <p class="note" id="saveNote"></p>
+        <p class="note" id="saveNote"></p>
     <p class="note" id="mailNote"></p>
     <button class="btn ghost" id="remail" type="button" hidden>Try emailing results again</button>
   </section>
@@ -182,7 +165,8 @@ main.on{display:block}
 .why{display:none;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:light-dark(#f2f6fc,#0f1e33);border-left:4px solid var(--blue);font-size:15px}
 .locked.shown .why{display:block}
 .solbtn{display:none;margin-top:12px;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);font:600 15px Lexend,system-ui,sans-serif;cursor:pointer}
-.locked.open:not(.shown) .solbtn{display:flex;align-items:center}
+.locked.open .solbtn{display:flex;align-items:center}
+.locked:not(.shown) .tries{display:none}
 .solbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .warn{color:var(--red);font-weight:600;margin:0}
@@ -236,7 +220,7 @@ const form=$('quiz'),sheet=$('sheet'),warn=$('warn'),clock=$('clock');
 form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline:0"><legend style="position:absolute;left:-9999px">Problem ${i+1}</legend><span class="mark" aria-hidden="true"></span>
 <div class="qh"><span class="num">${i+1}</span><div style="flex:1"><p class="qt">${x.q}</p>${x.fig||''}
 ${x.f?`<div class="fill"><label>${x.f.pre||'Answer:'} <input type="text" name="q${i}" aria-label="Answer to problem ${i+1}" maxlength="30" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label><button type="button" class="key" data-k="−" aria-label="Type a minus sign">−</button><button type="button" class="key" data-k="/" aria-label="Type a fraction bar">/</button><p class="hint" hidden></p></div>`:`<div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>`}
-<span class="tag"></span><button type="button" class="solbtn">Show solution</button><p class="why"></p></div></div></fieldset>`).join('');
+<span class="tag"></span><button type="button" class="solbtn" aria-expanded="false">Expand ▾</button><p class="why"></p></div></div></fieldset>`).join('');
 function fitOpts(){if(!form.offsetWidth)return;form.querySelectorAll('.opts').forEach(o=>{for(const c of ['short','mid','long']){o.classList.remove('short','mid','long');o.classList.add(c,'fit');const ok=[...o.querySelectorAll('.opt')].every(l=>l.scrollWidth<=l.clientWidth+1&&[...l.children].every(k=>k.scrollWidth<=k.clientWidth+1));if(ok)break;o.classList.remove('fit');if(c==='long')break}})}
 {let w=-1;new ResizeObserver(()=>{if(form.offsetWidth!==w){w=form.offsetWidth;fitOpts()}}).observe(form)}
 sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
@@ -263,62 +247,17 @@ form.addEventListener('input',e=>{if(!e.target.closest('.fill'))return;const i=+
 form.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.closest('.fill input'))return;e.preventDefault();const i=+e.target.name.slice(1),n=$('q'+(i+1));showHint(i);e.target.blur();if(!unread(i)&&n){n.scrollIntoView({behavior:'smooth',block:'start'});if(Q[i+1].f)box(i+1).focus({preventScroll:true})}});
 form.addEventListener('pointerdown',e=>{if(e.target.closest('.key'))e.preventDefault()});
 form.addEventListener('click',e=>{const k=e.target.closest('.key');if(!k)return;const b=k.closest('.fill').querySelector('input');if(b.disabled)return;const a=b.selectionStart??b.value.length,z=b.selectionEnd??a;b.setRangeText(k.dataset.k,a,z,'end');b.focus();b.dispatchEvent(new Event('input',{bubbles:true}))});
-const LOCK=true;
-/* LOCK mode: first submit only marks what is wrong, the student redoes those problems and resubmits,
-   Email 1 goes out after the first submit; email 2 after the resubmit, with both tries and the code
-   that opens the answers. A perfect first try, or running out of time on it, sends one email with the code.
-   The code is at most 7 characters: which problems were missed and which were fixed on the second try,
-   then 2 check characters tied to this test. The exact answers of both tries are kept in this browser
-   (and in the email), so the review shows them on the device used for the test. */
-const TAG="A14";
-let phase=1,first=[],second=null,code='',rv=[];
+/* TWO tries: the first submit only marks what is wrong and sends email 1. The student redoes those
+   problems and resubmits, which sends email 2 with both tries. Only then can each problem be expanded to
+   show both tries, the answer and the explanation. A perfect first try, or running out of time, ends the
+   test at once with one email. */
+const TWO=true;
+let phase=1,first=[],second=null,rv=[];
 const active=i=>phase===1||!first[i].ok;
 const snap=i=>({t:pickTxt(i),ok:isRight(i),blank:isBlank(i)});
 const minus=v=>String(v).toUpperCase().replace(/[−–—‒]/g,'-').replace(/[⁄∕÷]/g,'/');
-/* exact arithmetic coder: common results take fewer characters */
-const AB='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-function coder(str){
-  let lo=0n,ra=1n,de=1n;const dec=str!==undefined;let v=0n,vd=1n;
-  if(dec)for(const c of str){v=v*32n+BigInt(AB.indexOf(c));vd*=32n}
-  return {
-    sym(w,k){const T=BigInt(w.reduce((a,b)=>a+b,0));lo*=T;de*=T;let c=0n;
-      if(dec){for(k=0;k<w.length;k++){const n=c+BigInt(w[k]);if(v*de<(lo+ra*n)*vd)break;c=n}if(k===w.length)throw 0}
-      else for(let j=0;j<k;j++)c+=BigInt(w[j]);
-      lo+=ra*c;ra*=BigInt(w[k]);return k},
-    end(){for(let n=0,p=1n;;n++,p*=32n){const x=(lo*p+de-1n)/de;if(x*de<(lo+ra)*p){let o='',y=x;for(let j=0;j<n;j++){o=AB[Number(y%32n)]+o;y/=32n}return o}}}
-  };
-}
-/* one routine both writes and reads. st[i]: 0 right, 1 fixed on the second try, 2 still wrong.
-   Kind A stores all three. Kind B (too many missed for 5 characters) and kind C (time ran out before a
-   second try) store only right or missed. The check characters tell the kinds apart. */
-function run(c,kind,st){
-  if(kind!=='A')return Q.map((_,i)=>c.sym([1,1],st?+(st[i]>0):0)*2);
-  const W=[4,1],V=[2,1];
-  return Q.map((_,i)=>{const m=c.sym(W,st?+(st[i]>0):0);W[m]++;if(!m)return 0;const k=c.sym(V,st?st[i]-1:0);V[k]++;return k+1});
-}
-const write=(kind,st)=>{const c=coder();run(c,kind,st);return c.end()};
-const check=(b,kind)=>{let h=17;const k=TAG+kind+'pencil'+b;for(let j=0;j<k.length;j++)h=(h*131+k.charCodeAt(j)*(j+3))%899981;return AB[h%32]+AB[Math.floor(h/32)%32]};
-const KEEP='review '+TAG,said=t=>t==='-'?'left blank':t;
-const kept=()=>{try{return JSON.parse(localStorage.getItem(KEEP))||[]}catch(e){return []}};
-function makeCode(){
-  const st=first.map((f,i)=>f.ok?0:second&&second[i].ok?1:2);let kind=second||st.every(x=>!x)?'A':'C',b=write(kind,st);
-  if(b.length>5){kind='B';b=write(kind,st)}
-  const code=b+check(b,kind),w={};first.forEach((f,i)=>{if(!f.ok)w[i]={a:said(f.t),b:second?(second[i].ok?'OK':said(second[i].t)):null}});
-  try{localStorage.setItem(KEEP,JSON.stringify([{code,who,w},...kept().filter(x=>x.code!==code)].slice(0,12)))}catch(e){}
-  return code;
-}
-const normCode=v=>String(v).toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/0/g,'O').replace(/1/g,'I');
-/* b: 'OK' fixed, null no second try, '' wrong but the text isn't known here, undefined not in the code */
-function openCode(v){
-  const c=normCode(v),b=c.slice(0,-2),bad={err:'That code isn’t right for this test. Check the results email and try again.'};
-  if(c.length<2||c.length>7||[...c].some(x=>!AB.includes(x)))return bad;
-  const kind=['A','B','C'].find(k=>{if(check(b,k)!==c.slice(-2))return false;try{return write(k,run(coder(b),k))===b}catch(e){return false}});if(!kind)return bad;
-  const mine=kept().find(x=>x.code===c);if(mine)return {w:mine.w,who:mine.who};
-  const w={};run(coder(b),kind).forEach((x,i)=>{if(x)w[i]={a:'',b:kind==='C'?null:kind==='B'?undefined:x===1?'OK':''}});
-  return {w,far:Object.keys(w).length>0};
-}
-const FAR=' The exact answers show only on the device used for the test. They are also in the results email.';
-/* shows both tries, the answer and the explanation for every problem that was wrong */
+const said=t=>t==='-'?'left blank':t;
+/* fills in both tries, the answer and the explanation; each problem stays closed until Expand is tapped */
 function review(w){
   Q.forEach((x,i)=>{const c=$('q'+i),labs=c.querySelectorAll('.opt'),r=w[i];
     c.classList.add('locked','open');if(!x.f)labs[x.a].classList.add('correct');
@@ -329,25 +268,12 @@ function review(w){
     const row=(n,t,ok)=>{const e=document.createElement('span');e.className=ok?'good':'bad';e.textContent=`${n}: ${t}${ok?' ✓':ok===false?' ✗':''}`;d.append(e)};
     row('First try',r.a||'wrong',false);
     if(r.b===null)row('Second try','none, time ran out');else if(r.b===undefined)row('Second try','see the results email');else row('Second try',r.b==='OK'?'right':r.b||'wrong',r.b==='OK');
-    why.before(d);c.classList.add('shown');
+    why.before(d);
     if(!x.f)[r.a,r.b].forEach(t=>{const j=L.indexOf(t);if(t&&t.length===1&&j>=0&&labs[j])labs[j].classList.add('picked-wrong')});
   });
-  $('lock').hidden=true;$('showall').hidden=false;
 }
 const ansTxt=x=>x.f?(readAns(x.f.v)==='none'?'no solution':(x.f.pre?x.f.pre+' ':'')+x.f.v):`(${L[x.a]})`;
-$('lock').addEventListener('submit',e=>{e.preventDefault();const r=openCode($('code').value);
-  if(r.err||normCode($('code').value)!==normCode(code)){$('codeMsg').textContent=r.err||'That code is from a different try. Use the code from the newest results email.';return}
-  const w={};first.forEach((f,i)=>{if(!f.ok)w[i]={a:said(f.t),b:second?(second[i].ok?'OK':said(second[i].t)):null}});review(w);const n=Object.keys(w).length;$('scoreSub').textContent=n?`Unlocked. The ${n===1?'problem':n+' problems'} you missed on the first try ${n===1?'is':'are'} open below with both tries and the answer.`:'Unlocked. You missed nothing. Tap Show solution to see how a problem is solved.'});
-if(LOCK)$('reopen').hidden=false;
-$('reopen').addEventListener('submit',e=>{e.preventDefault();const r=openCode($('code0').value);if(r.err){$('code0Msg').textContent=r.err;return}
-  $('start').style.display='none';$('main').classList.add('on');done=true;$('submit').hidden=true;
-  let s1=0,s2=0;Q.forEach((x,i)=>{const c=$('q'+i),w=r.w[i],ok=!w||w.b==='OK';if(!w)s1++;if(ok)s2++;
-    if(x.f)box(i).value=ok?x.f.v:w.b&&w.b!=='left blank'?w.b:'';else if(ok)c.querySelectorAll('input')[x.a].checked=true;
-    c.classList.add(ok?'right':'wrong');c.querySelector('.mark').textContent=ok?'✓':'✗';c.querySelector('.tag').textContent=T[x.t];c.querySelectorAll('input').forEach(b=>b.disabled=true)});
-  review(r.w);const part=Object.values(r.w).some(x=>x.b===undefined);$('scoreTxt').textContent=`${part?s1:s2}/${Q.length}`;$('scoreHead').textContent=(r.who?r.who+': ':'')+'Review';
-  $('scoreSub').textContent=`First try: ${s1}/${Q.length}. ${part?'':`After the second try: ${s2}/${Q.length}. `}${s1<Q.length?'Every problem missed on the first try is open below with the answer.':'Nothing was missed.'}${r.far?FAR:''}`;
-  ['share','save','retry'].forEach(k=>$(k).hidden=true);$('result').classList.add('show');$('result').scrollIntoView({block:'start'})});
-window.addEventListener('beforeunload',e=>{if(LOCK&&phase===2&&!done)e.preventDefault()});
+window.addEventListener('beforeunload',e=>{if(TWO&&phase===2&&!done)e.preventDefault()});
 function startRedo(){
   phase=2;const w=[];
   Q.forEach((x,i)=>{const c=$('q'+i),f=first[i],b=$('s'+i);b.classList.remove('done');b.classList.add(f.ok?'ok':'no');c.querySelector('.mark').textContent=f.ok?'✓':'✗';
@@ -362,10 +288,10 @@ function startRedo(){
   $('bannerTxt').textContent=`Redo ${w.length===1?'it':'them'}, then press Resubmit at the bottom. This is your last try.${LIMIT?' The clock is still running.':''} Keep this page open until you resubmit.`;
   const tp={};Q.forEach((x,i)=>{tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(first[i].ok)tp[x.t][0]++});
   const n1=first.filter(f=>f.ok).length;
-  sendMail({who,s:n1,s1:n1,used:fmt(Math.round((Date.now()-started)/1000)),timeUp:false,tp,first,second:null,code:'',waiting:true,now:new Date()});
+  sendMail({who,s:n1,s1:n1,used:fmt(Math.round((Date.now()-started)/1000)),timeUp:false,tp,first,second:null,waiting:true,now:new Date()});
   $('banner').hidden=false;$('banner').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function gradeLock(timeUp){
+function gradeTwo(timeUp){
   if(phase===1){first=Q.map((_,i)=>snap(i));second=null;if(!timeUp&&first.some(f=>!f.ok))return startRedo()}
   else second=Q.map((_,i)=>first[i].ok?null:snap(i));
   done=true;clearInterval(timer);warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;$('banner').hidden=true;
@@ -378,17 +304,17 @@ function gradeLock(timeUp){
     c.querySelector('.mark').textContent=ok?'✓':'✗';c.querySelector('.tag').textContent=T[x.t];
     const b=$('s'+i);b.className=ok?'ok':'no';
   });
-  const el=Math.round((Date.now()-started)/1000),used=LIMIT?Math.min(LIMIT,el):el;code=makeCode();
+  const el=Math.round((Date.now()-started)/1000),used=LIMIT?Math.min(LIMIT,el):el;
   $('scoreTxt').textContent=`${s}/${Q.length}`;
   $('scoreHead').textContent=who+': '+(timeUp?'Time’s up!':s1===Q.length?'Perfect on the first try!':s===Q.length?'All fixed!':s>s1?'Nice fixing!':'Good practice run');
-  $('scoreSub').textContent=(second?`First try: ${s1}/${Q.length}. After the second try: ${s}/${Q.length}. `:'')+`Time used: ${fmt(used)}. The answers are locked. The secret code is in the results email.`;
+  $('scoreSub').textContent=(second?`First try: ${s1}/${Q.length}. After the second try: ${s}/${Q.length}. `:'')+`Time used: ${fmt(used)}. Tap Expand under a problem to see ${second?'both tries, ':''}the answer and how to solve it.`;
   $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
-  lastData={who,s,s1,used:fmt(used),timeUp,tp:tp1,first,second,code,now:new Date()};
-  $('lock').hidden=false;$('showall').hidden=true;$('code').value='';$('codeMsg').textContent='';
+  lastData={who,s,s1,used:fmt(used),timeUp,tp:tp1,first,second,now:new Date()};
+  const w={};first.forEach((f,i)=>{if(!f.ok)w[i]={a:said(f.t),b:second?(second[i].ok?'OK':said(second[i].t)):null}});review(w);
   sendMail();setTimeout(saveTxt,1200);
   $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function lockTxt(d,full){
+function twoTxt(d,full){
   const P=(v,n)=>String(v).padEnd(n),nm=t=>t==='-'?'(blank)':t,N=Q.length,W=2+Math.max(12,...d.first.map(f=>f.t.length),...(d.second||[]).map(f=>f?f.t.length:0)),K=2+Math.max(8,...Q.map(x=>keyTxt(x).length));
   const cor=x=>full?P(keyTxt(x),K):'',ch=full?P('Correct',K):'',hd=t=>[t,'-'.repeat(t.length)];
   const miss=Q.map((_,i)=>i).filter(i=>!d.first[i].ok);
@@ -396,7 +322,7 @@ function lockTxt(d,full){
    'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
    'First try:  '+d.s1+' / '+N+' ('+Math.round(d.s1/N*100)+'%)',...(d.second?['After redo: '+d.s+' / '+N+' ('+Math.round(d.s/N*100)+'%)']:[]),
    'Time used:  '+d.used+(LIMIT?' of 40:00':'')+(d.timeUp?' (time ran out)':''),'',
-   ...(d.waiting?['The student is now redoing the missed problems. The next email comes after that.','']:full?['Code:       '+d.code,'            (opens the review of the missed problems)','']:[]),
+   ...(d.waiting?['The student is now redoing the missed problems. The next email comes after that.','']:[]),
    ...(d.waiting?[]:[...hd('SECOND TRY: MISSED PROBLEMS ONLY'),
    ...(!miss.length?['  Nothing was missed on the first try.']:!d.second?['  Time ran out on the first try, so there was no second try.']:['  '+P(' #',5)+P('First try',W)+P('Second try',W)+ch+'Result',
      ...miss.map(i=>'  '+P((d.second[i].ok?' ':'x')+(i+1),5)+P(nm(d.first[i].t),W)+P(nm(d.second[i].t),W)+cor(Q[i])+(d.second[i].ok?'fixed':d.second[i].blank?'blank':'still wrong')),
@@ -425,7 +351,7 @@ $('submit').addEventListener('click',()=>{
   grade(false);
 });
 function grade(timeUp){
-  if(LOCK)return gradeLock(timeUp);
+  if(TWO)return gradeTwo(timeUp);
   done=true;clearInterval(timer);rv=[];warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;
   let s=0;const tp={};
   Q.forEach((x,i)=>{
@@ -441,7 +367,7 @@ function grade(timeUp){
   const used=LIMIT?Math.min(LIMIT,Math.round((Date.now()-started)/1000)):Math.round((Date.now()-started)/1000);
   $('scoreTxt').textContent=`${s}/${Q.length}`;
   $('scoreHead').textContent=timeUp?'Time’s up!':s>=.84*Q.length?'Outstanding!':s>=.68*Q.length?'Excellent work!':s>=.48*Q.length?'Solid result':'Good practice run';
-  $('scoreSub').textContent=`Time used: ${fmt(used)}. Each problem below shows ✓ or ✗. Tap Show solution under a problem to see the answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
+  $('scoreSub').textContent=`Time used: ${fmt(used)}. Each problem below shows ✓ or ✗. Tap Expand under a problem to see the answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
   $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
   const missed=Q.map((x,i)=>isRight(i)?0:i+1).filter(Boolean);
   lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>({t:pickTxt(i),ok:isRight(i),blank:isBlank(i)})),now:new Date()};
@@ -451,7 +377,7 @@ function grade(timeUp){
 }
 let lastData=null;
 function buildTxt(d,full){
-  if(d.first)return lockTxt(d,full);
+  if(d.first)return twoTxt(d,full);
   const W=Math.max(14,...d.picks.map(v=>v.t.length+2)),K=Math.max(10,...Q.map(x=>keyTxt(x).length+2));
   const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/Q.length*100);
   const lines=[document.title+' — Results','='.repeat(document.title.length+10),'',
@@ -486,7 +412,7 @@ async function sendMail(data){
   const n=$(d.waiting?'bannerMail':'mailNote'),b=$('remail');n.textContent='Emailing results…';if(!d.waiting)b.hidden=true;
   const score=d.second?`${d.s1}/${Q.length} on the first try, ${d.s}/${Q.length} after the redo`:`${d.s}/${Q.length}${d.waiting?' on the first try':''}`;
   const body=JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${score}`,from_name:'Mock Tests',
-    Student:d.who,Score:score,'Time used':d.used,...(d.code?{Code:d.code}:{}),Results:buildTxt(d,true)});
+    Student:d.who,Score:score,'Time used':d.used,Results:buildTxt(d,true)});
   let err=null;
   for(const pause of [0,4000,15000]){
     if(pause)await wait(pause);
@@ -504,12 +430,13 @@ $('share').addEventListener('click',async()=>{
   if(!ok){try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand('copy');ta.remove()}catch(e){}}
   b.textContent=ok?'Copied! Paste it into a text or email':'Copy failed';setTimeout(()=>b.textContent='Share (copy results)',2500);
 });
-form.addEventListener('click',e=>{const b=e.target.closest('.solbtn');if(b){e.preventDefault();b.closest('.q').classList.add('shown')}});
-$('showall').addEventListener('click',()=>{document.querySelectorAll('.q.locked').forEach(c=>c.classList.add('shown'))});
+const expand=(c,on)=>{c.classList.toggle('shown',on);const b=c.querySelector('.solbtn');b.textContent=on?'Collapse ▴':'Expand ▾';b.setAttribute('aria-expanded',on);const q=document.querySelectorAll('.q.locked');$('showall').textContent=[...q].every(x=>x.classList.contains('shown'))?'Collapse all':'Expand all'};
+form.addEventListener('click',e=>{const b=e.target.closest('.solbtn');if(b){e.preventDefault();const c=b.closest('.q');expand(c,!c.classList.contains('shown'))}});
+$('showall').addEventListener('click',()=>{const q=[...document.querySelectorAll('.q.locked')],on=!q.every(c=>c.classList.contains('shown'));q.forEach(c=>expand(c,on))});
 $('retry').addEventListener('click',()=>{
-  form.reset();done=false;code='';rv=[];phase=1;first=[];second=null;$('lock').hidden=true;$('banner').hidden=true;$('submit').textContent='Submit test';document.querySelectorAll('.try1,.tries').forEach(e=>e.remove());$('mailNote').textContent='';$('remail').hidden=true;left=LIMIT;clock.textContent=fmt(LIMIT);clock.classList.remove('low');warn.dataset.ok='';
+  form.reset();done=false;rv=[];phase=1;first=[];second=null;$('banner').hidden=true;$('submit').textContent='Submit test';document.querySelectorAll('.try1,.tries').forEach(e=>e.remove());$('mailNote').textContent='';$('remail').hidden=true;left=LIMIT;clock.textContent=fmt(LIMIT);clock.classList.remove('low');warn.dataset.ok='';
   $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
-  Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelector('.why').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
+  Q.forEach((_,i)=>{const c=$('q'+i);expand(c,false);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelector('.why').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
   started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
 });
 }
