@@ -50,10 +50,16 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
       <li>Each problem has one correct answer, A–E. Every correct answer is worth 1 point and wrong answers cost nothing, so answer everything.</li>
       <li>Problems get harder as you go. 1–10 are warm-ups, 11–20 take a few steps, and 21–25 are the hardest.</li>
       <li>Scratch paper, graph paper, a ruler and a compass are allowed. No calculators.</li>
-      <li>The clock starts when you press Start. When time runs out the test is graded automatically.</li>
+      <li>The clock starts when you press Start. It keeps running while you redo problems. When time runs out, the test is sent automatically.</li>
+      <li>You get two tries. After you submit, the page marks which problems are wrong. Redo them and press Resubmit. The answers stay locked until you type in the secret code from the results email.</li>
     </ul>
     <label class="nm" for="name">Student name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
     <div class="actions"><button class="btn" id="go" type="button">Start the 40-minute test</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
+    <form class="lock" id="reopen" hidden>
+      <label for="code0">Already finished? Type your secret code to see the review</label>
+      <div class="lrow"><input id="code0" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button class="btn ghost" type="submit">Open review</button></div>
+      <p class="warn" id="code0Msg" role="status"></p>
+    </form>
     <p class="note">All problems are original practice problems written in the AMC 8 style. They are not taken from real contests.</p>
   </section>
 </div>
@@ -86,6 +92,13 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .result h2{font-size:24px;margin:0 0 4px}
 .result p{margin:0 0 10px;color:var(--muted)}
 .topics{display:grid;gap:8px;margin:18px 0 16px}
+.lock{margin:16px 0 0;padding:14px;border:2px dashed var(--line);border-radius:12px}
+.lock label{display:block;font-weight:600;margin:0 0 8px}
+.lrow{display:flex;flex-wrap:wrap;gap:10px}
+.lock input{flex:1 1 14em;width:100%;text-transform:uppercase;min-height:48px;padding:0 14px;font:600 20px Lexend,sans-serif;letter-spacing:.04em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.lock input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.lock .warn:empty{display:none}
+.result .lock .warn{margin:8px 0 0;color:var(--red)}
 .trow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
 .tbar{height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
 .tbar i{display:block;height:100%;background:var(--blue)}
@@ -108,6 +121,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
       <button class="btn ghost" id="showall" type="button">Show all solutions</button>
       <button class="btn ghost" id="retry" type="button">Retake the test</button>
     </div>
+    <form class="lock" id="lock" hidden>
+      <label for="code">Type the secret code to review the wrong problems</label>
+      <div class="lrow"><input id="code" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Unlock</button></div>
+      <p class="warn" id="codeMsg" role="status"></p>
+    </form>
     <p class="note" id="saveNote"></p>
     <p class="note" id="mailNote"></p>
     <button class="btn ghost" id="remail" type="button" hidden>Try emailing results again</button>
@@ -139,17 +157,38 @@ main.on{display:block}
 .opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 .locked.shown .opt.correct{border-color:var(--green);background:light-dark(#e5f6ec,#123a26)}
 .locked .opt.picked-wrong{border-color:var(--red);background:light-dark(#fde8ea,#3d1a20)}
+.fill{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.fill label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;white-space:nowrap}
+.fill input{width:9.5em;min-height:48px;padding:0 12px;font:600 18px Lexend,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.fill input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.key{width:44px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--blue);font:700 20px Lexend,sans-serif;cursor:pointer}
+.key:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.hint{flex-basis:100%;margin:0;font-size:14px;color:var(--red)}
+.right .fill input{border-color:var(--green);opacity:1}.wrong .fill input{border-color:var(--red);opacity:1}
+.locked .key{display:none}
+.right .qt::before,.wrong .qt::before,.redo .qt::before{content:'';float:right;width:24px;height:26px}
+@media(max-width:600px){.q,.banner{scroll-margin-top:104px}}
+.result{scroll-margin-top:104px}
+.q.redo{box-shadow:0 0 0 2px var(--red) inset}
+.redo .mark{color:var(--red)}
+.redo .opt.picked-wrong{border-color:var(--red);background:light-dark(#fde8ea,#3d1a20);opacity:.7;cursor:default}
+.try1{margin:12px 0 0;font-size:15px;font-weight:600;color:var(--red)}
+.tries{margin:12px 0 0;display:grid;gap:4px;font-weight:600;font-size:15px}
+.tries .bad{color:var(--red)}.tries .good{color:var(--green)}
+.banner{background:var(--paper);border:2px solid var(--red);border-radius:16px;padding:18px;margin:0 0 16px;scroll-margin-top:70px}
+.banner h2{margin:0 0 6px;font-size:22px}.banner p{margin:0}
 .mark{position:absolute;top:10px;right:16px;font:700 30px/1 Kalam,cursive}
 .right .mark{color:var(--green)}.wrong .mark{color:var(--red)}
 .why{display:none;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:light-dark(#f2f6fc,#0f1e33);border-left:4px solid var(--blue);font-size:15px}
 .locked.shown .why{display:block}
 .solbtn{display:none;margin-top:12px;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);font:600 15px Lexend,system-ui,sans-serif;cursor:pointer}
-.locked:not(.shown) .solbtn{display:flex;align-items:center}
+.locked.open:not(.shown) .solbtn{display:flex;align-items:center}
 .solbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .warn{color:var(--red);font-weight:600;margin:0}
 </style>
 <main class="wrap" id="main">
+  <section class="banner" id="banner" hidden aria-live="polite"><h2 id="bannerHead"></h2><p id="bannerTxt"></p></section>
   <form id="quiz" novalidate></form>
   <div class="actions">
     <button class="btn" id="submit" type="button">Submit test</button>
@@ -165,44 +204,188 @@ const SH='fill="var(--blue)" fill-opacity=".25"';
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 const T={"A": "Arithmetic & algebra", "N": "Number theory", "C": "Counting & probability", "G": "Geometry"};
 const Q=[
-{t:"A",q:"What is (48 ÷ 6) × (9 − 4) − 15?",o:["15", "25", "35", "40", "45"],a:1,why:"48 ÷ 6 = 8 and 9 − 4 = 5. Then 8 × 5 − 15 = 40 − 15 = 25."},
-{t:"A",q:"A recipe uses 2.5 cups of flour for 12 cookies. How many cups are needed for 30 cookies?",o:["5", "5.5", "6", "6.25", "7.5"],a:3,why:"30 cookies is 30/12 = 2.5 batches, so the flour is 2.5 × 2.5 = 6.25 cups."},
-{t:"N",q:"What is the smallest prime number greater than 90?",o:["97", "99", "101", "103", "107"],a:0,why:"91 = 7 × 13, 93 = 3 × 31 and 95 = 5 × 19 are not prime, and 92, 94, 96 are even. 97 is prime."},
-{t:"A",q:"A bus ride costs $2.75. What is the greatest number of rides you can pay for with $20?",o:["5", "6", "7", "8", "9"],a:2,why:"7 rides cost $19.25 and 8 rides would cost $22. So 7."},
-{t:"G",q:"A square with perimeter 36 is cut in half into two identical rectangles. What is the perimeter of one rectangle?",o:["18", "20", "22.5", "24", "27"],a:4,why:"The square’s side is 9, so each rectangle is 9 by 4.5. Its perimeter is 2 × (9 + 4.5) = 27."},
-{t:"N",q:"How many three-digit numbers are multiples of 11?",o:["79", "80", "81", "82", "90"],a:2,why:"They run from 110 = 11 × 10 to 990 = 11 × 90, which is 90 − 10 + 1 = 81 numbers."},
-{t:"A",q:"The average of six numbers is 15. The average of the first four is 12. What is the average of the last two?",o:["21", "22", "24", "27", "30"],a:0,why:"All six add to 90 and the first four add to 48. The last two add to 42, so their average is 21."},
-{t:"C",q:"A lunch special is 1 sandwich (3 choices), 1 drink (4 choices) and 2 different sides chosen from 5. How many different lunches are possible?",o:["40", "60", "80", "100", "120"],a:4,why:"Sides: C(5, 2) = 10 ways. Total: 3 × 4 × 10 = 120."},
-{t:"A",q:"A train 120 meters long passes a signal pole in 8 seconds. What is its speed in kilometers per hour?",o:["15", "54", "60", "72", "90"],a:1,why:"The train moves its own length, 120 m, in 8 s: 15 m/s. Each m/s is 3.6 km/h, so 15 × 3.6 = 54 km/h."},
-{t:"N",q:"Two numbers have greatest common factor 6 and least common multiple 180. One of them is 36. What is the other?",o:["12", "18", "24", "30", "36"],a:3,why:"GCF × LCM = product of the two numbers, so the other is 6 × 180 ÷ 36 = 30. Check: GCF(36, 30) = 6 and LCM = 180."},
-{t:"G",q:"Each interior angle of a regular polygon measures 156°. How many sides does it have?",o:["15", "16", "18", "20", "24"],a:0,why:"Each exterior angle is 180° − 156° = 24°. The exterior angles add up to 360°, so there are 360 ÷ 24 = 15 sides."},
-{t:"C",q:"Two different cards are drawn from ten cards numbered 1 to 10. What is the probability that both numbers are even?",o:["1/5", "2/9", "1/4", "5/18", "1/3"],a:1,why:"The first card is even with probability 5/10, and then the second with probability 4/9. (1/2) × (4/9) = 2/9."},
-{t:"A",q:"Two numbers add up to 40, and their difference is 8. What is their product?",o:["336", "364", "384", "396", "400"],a:2,why:"The numbers are (40 + 8)/2 = 24 and (40 − 8)/2 = 16. Their product is 384."},
-{t:"N",q:"How many positive integers less than 200 are multiples of 6 but not multiples of 9?",o:["11", "16", "18", "20", "22"],a:4,why:"Multiples of 6 below 200: 6 to 198, which is 33 numbers. Those that are also multiples of 9 are multiples of 18: 11 of them. 33 − 11 = 22."},
-{t:"G",q:"What is the distance between the points (−2, 3) and (4, −5)?",o:["7", "8", "9", "10", "14"],a:3,why:"The points differ by 6 across and 8 up and down, so the distance is √(36 + 64) = 10."},
-{t:"C",q:"How many 4-letter arrangements of different letters from A, B, C, D, E start with a vowel?",o:["24", "36", "48", "60", "96"],a:2,why:"The first letter is A or E (2 ways), then 4, 3 and 2 choices for the rest: 2 × 4 × 3 × 2 = 48."},
-{t:"A",q:"Jen walks at 3 km/h and jogs at 6 km/h. In 2 hours she covers 9 km. How many kilometers did she jog?",o:["3", "4", "4.5", "5", "6"],a:4,why:"If she walked the whole time she’d cover 6 km. Each hour of jogging instead adds 3 km, and she needs 3 km more, so she jogged 1 hour: 6 km."},
-{t:"G",q:"A right triangle has hypotenuse 26 and one leg 10. What is its area?",o:["120", "130", "156", "240", "260"],a:0,why:"The other leg is √(676 − 100) = 24. Area = ½ × 10 × 24 = 120."},
-{t:"N",q:"What is the smallest positive integer n for which 180n is a perfect square?",o:["3", "5", "10", "15", "20"],a:1,why:"180 = 2² × 3² × 5. Only the 5 is missing a partner, so n = 5 makes 900 = 30²."},
-{t:"C",q:"In how many ways can 5 people sit around a round table, if seatings that are rotations of each other count as the same?",o:["5", "12", "20", "24", "120"],a:3,why:"Fix one person’s seat to remove rotations. The other 4 can be arranged in 4! = 24 ways."},
-{t:"G",q:"Square ABCD has side 12. Point P is inside the square so that triangle PAB is equilateral. What is the area of triangle PCD?",fig:`<svg class="fig" viewBox="0 0 200 200"><rect x="30" y="30" width="140" height="140" ${S}/><polygon points="30,170 170,170 100,48.8" ${S}/><polygon points="100,48.8 170,30 30,30" ${SH} stroke="currentColor" stroke-width="1.6"/><text x="16" y="186">A</text><text x="174" y="186">B</text><text x="174" y="26">C</text><text x="16" y="26">D</text><text x="96" y="66">P</text></svg>`,o:["72 − 36√3", "36√3 − 36", "72 − 24√3", "36", "36√3"],a:0,why:"The equilateral triangle has height 6√3, so P is 6√3 above AB and 12 − 6√3 below CD. Area of PCD = ½ × 12 × (12 − 6√3) = 72 − 36√3."},
-{t:"C",q:"How many positive integers less than 1000 have exactly two digits equal to 7?",o:["18", "24", "27", "28", "30"],a:2,why:"Write each number with three digits, adding leading zeros (like 077). Choose which 2 of the 3 places hold the 7s (3 ways); the other place is any digit except 7 (9 ways). 3 × 9 = 27."},
-{t:"N",q:"What is the remainder when 2²⁰²⁶ is divided by 13?",o:["3", "5", "8", "10", "12"],a:3,why:"Powers of 2 repeat every 12 steps when divided by 13 (2¹² leaves remainder 1). 2026 = 12 × 168 + 10, so we need 2¹⁰ = 1024 = 13 × 78 + 10. The remainder is 10."},
-{t:"A",q:"How many integers n satisfy (n² − 9)(n² − 49) < 0?",o:["4", "6", "8", "10", "12"],a:1,why:"The product is negative when exactly one factor is negative: 9 < n² < 49. So n² is 16, 25 or 36, giving n = ±4, ±5, ±6. That is 6 integers (don’t forget the negatives!)."},
-{t:"C",q:"A bag holds 3 red, 4 blue and 5 green marbles. Three marbles are drawn without replacement. What is the probability that they are all different colors?",o:["1/11", "3/22", "5/22", "1/4", "3/11"],a:4,why:"There are C(12, 3) = 220 equally likely groups of 3. Groups with one of each color: 3 × 4 × 5 = 60. 60/220 = 3/11."}
+{"t": "A", "q": "What is (48 ÷ 6) × (9 − 4) − 15?", "o": ["15", "25", "35", "40", "45"], "a": 1, "why": "48 ÷ 6 = 8 and 9 − 4 = 5. Then 8 × 5 − 15 = 40 − 15 = 25."},
+{"t": "A", "q": "A recipe uses 2.5 cups of flour for 12 cookies. How many cups are needed for 30 cookies?", "o": ["5", "5.5", "6", "6.25", "7.5"], "a": 3, "why": "30 cookies is 30/12 = 2.5 batches, so the flour is 2.5 × 2.5 = 6.25 cups."},
+{"t": "N", "q": "What is the smallest prime number greater than 90?", "o": ["97", "99", "101", "103", "107"], "a": 0, "why": "91 = 7 × 13, 93 = 3 × 31 and 95 = 5 × 19 are not prime, and 92, 94, 96 are even. 97 is prime."},
+{"t": "A", "q": "A bus ride costs $2.75. What is the greatest number of rides you can pay for with $20?", "o": ["5", "6", "7", "8", "9"], "a": 2, "why": "7 rides cost $19.25 and 8 rides would cost $22. So 7."},
+{"t": "G", "q": "A square with perimeter 36 is cut in half into two identical rectangles. What is the perimeter of one rectangle?", "o": ["18", "20", "22.5", "24", "27"], "a": 4, "why": "The square’s side is 9, so each rectangle is 9 by 4.5. Its perimeter is 2 × (9 + 4.5) = 27."},
+{"t": "N", "q": "How many three-digit numbers are multiples of 11?", "o": ["79", "80", "81", "82", "90"], "a": 2, "why": "They run from 110 = 11 × 10 to 990 = 11 × 90, which is 90 − 10 + 1 = 81 numbers."},
+{"t": "A", "q": "The average of six numbers is 15. The average of the first four is 12. What is the average of the last two?", "o": ["21", "22", "24", "27", "30"], "a": 0, "why": "All six add to 90 and the first four add to 48. The last two add to 42, so their average is 21."},
+{"t": "C", "q": "A lunch special is 1 sandwich (3 choices), 1 drink (4 choices) and 2 different sides chosen from 5. How many different lunches are possible?", "o": ["40", "60", "80", "100", "120"], "a": 4, "why": "Sides: C(5, 2) = 10 ways. Total: 3 × 4 × 10 = 120."},
+{"t": "A", "q": "A train 120 meters long passes a signal pole in 8 seconds. What is its speed in kilometers per hour?", "o": ["15", "54", "60", "72", "90"], "a": 1, "why": "The train moves its own length, 120 m, in 8 s: 15 m/s. Each m/s is 3.6 km/h, so 15 × 3.6 = 54 km/h."},
+{"t": "N", "q": "Two numbers have greatest common factor 6 and least common multiple 180. One of them is 36. What is the other?", "o": ["12", "18", "24", "30", "36"], "a": 3, "why": "GCF × LCM = product of the two numbers, so the other is 6 × 180 ÷ 36 = 30. Check: GCF(36, 30) = 6 and LCM = 180."},
+{"t": "G", "q": "Each interior angle of a regular polygon measures 156°. How many sides does it have?", "o": ["15", "16", "18", "20", "24"], "a": 0, "why": "Each exterior angle is 180° − 156° = 24°. The exterior angles add up to 360°, so there are 360 ÷ 24 = 15 sides."},
+{"t": "C", "q": "Two different cards are drawn from ten cards numbered 1 to 10. What is the probability that both numbers are even?", "o": ["1/5", "2/9", "1/4", "5/18", "1/3"], "a": 1, "why": "The first card is even with probability 5/10, and then the second with probability 4/9. (1/2) × (4/9) = 2/9."},
+{"t": "A", "q": "Two numbers add up to 40, and their difference is 8. What is their product?", "o": ["336", "364", "384", "396", "400"], "a": 2, "why": "The numbers are (40 + 8)/2 = 24 and (40 − 8)/2 = 16. Their product is 384."},
+{"t": "N", "q": "How many positive integers less than 200 are multiples of 6 but not multiples of 9?", "o": ["11", "16", "18", "20", "22"], "a": 4, "why": "Multiples of 6 below 200: 6 to 198, which is 33 numbers. Those that are also multiples of 9 are multiples of 18: 11 of them. 33 − 11 = 22."},
+{"t": "G", "q": "What is the distance between the points (−2, 3) and (4, −5)?", "o": ["7", "8", "9", "10", "14"], "a": 3, "why": "The points differ by 6 across and 8 up and down, so the distance is √(36 + 64) = 10."},
+{"t": "C", "q": "How many 4-letter arrangements of different letters from A, B, C, D, E start with a vowel?", "o": ["24", "36", "48", "60", "96"], "a": 2, "why": "The first letter is A or E (2 ways), then 4, 3 and 2 choices for the rest: 2 × 4 × 3 × 2 = 48."},
+{"t": "A", "q": "Jen walks at 3 km/h and jogs at 6 km/h. In 2 hours she covers 9 km. How many kilometers did she jog?", "o": ["3", "4", "4.5", "5", "6"], "a": 4, "why": "If she walked the whole time she’d cover 6 km. Each hour of jogging instead adds 3 km, and she needs 3 km more, so she jogged 1 hour: 6 km."},
+{"t": "G", "q": "A right triangle has hypotenuse 26 and one leg 10. What is its area?", "o": ["120", "130", "156", "240", "260"], "a": 0, "why": "The other leg is √(676 − 100) = 24. Area = ½ × 10 × 24 = 120."},
+{"t": "N", "q": "What is the smallest positive integer n for which 180n is a perfect square?", "o": ["3", "5", "10", "15", "20"], "a": 1, "why": "180 = 2² × 3² × 5. Only the 5 is missing a partner, so n = 5 makes 900 = 30²."},
+{"t": "C", "q": "In how many ways can 5 people sit around a round table, if seatings that are rotations of each other count as the same?", "o": ["5", "12", "20", "24", "120"], "a": 3, "why": "Fix one person’s seat to remove rotations. The other 4 can be arranged in 4! = 24 ways."},
+{"t": "G", "q": "Square ABCD has side 12. Point P is inside the square so that triangle PAB is equilateral. What is the area of triangle PCD?", "fig": "<svg class=\"fig\" viewBox=\"0 0 200 200\"><rect x=\"30\" y=\"30\" width=\"140\" height=\"140\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><polygon points=\"30,170 170,170 100,48.8\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><polygon points=\"100,48.8 170,30 30,30\" fill=\"var(--blue)\" fill-opacity=\".25\" stroke=\"currentColor\" stroke-width=\"1.6\"/><text x=\"16\" y=\"186\">A<\/text><text x=\"174\" y=\"186\">B<\/text><text x=\"174\" y=\"26\">C<\/text><text x=\"16\" y=\"26\">D<\/text><text x=\"96\" y=\"66\">P<\/text><\/svg>", "o": ["72 − 36√3", "36√3 − 36", "72 − 24√3", "36", "36√3"], "a": 0, "why": "The equilateral triangle has height 6√3, so P is 6√3 above AB and 12 − 6√3 below CD. Area of PCD = ½ × 12 × (12 − 6√3) = 72 − 36√3."},
+{"t": "C", "q": "How many positive integers less than 1000 have exactly two digits equal to 7?", "o": ["18", "24", "27", "28", "30"], "a": 2, "why": "Write each number with three digits, adding leading zeros (like 077). Choose which 2 of the 3 places hold the 7s (3 ways); the other place is any digit except 7 (9 ways). 3 × 9 = 27."},
+{"t": "N", "q": "What is the remainder when 2²⁰²⁶ is divided by 13?", "o": ["3", "5", "8", "10", "12"], "a": 3, "why": "Powers of 2 repeat every 12 steps when divided by 13 (2¹² leaves remainder 1). 2026 = 12 × 168 + 10, so we need 2¹⁰ = 1024 = 13 × 78 + 10. The remainder is 10."},
+{"t": "A", "q": "How many integers n satisfy (n² − 9)(n² − 49) < 0?", "o": ["4", "6", "8", "10", "12"], "a": 1, "why": "The product is negative when exactly one factor is negative: 9 < n² < 49. So n² is 16, 25 or 36, giving n = ±4, ±5, ±6. That is 6 integers (don’t forget the negatives!)."},
+{"t": "C", "q": "A bag holds 3 red, 4 blue and 5 green marbles. Three marbles are drawn without replacement. What is the probability that they are all different colors?", "o": ["1/11", "3/22", "5/22", "1/4", "3/11"], "a": 4, "why": "There are C(12, 3) = 220 equally likely groups of 3. Groups with one of each color: 3 × 4 × 5 = 60. 60/220 = 3/11."}
 ];
-globalThis.__key=Q.map(x=>x.a);
+globalThis.__key=Q.map(x=>x.f?x.f.v:x.a);
 const L='ABCDE',$=id=>document.getElementById(id);
 const form=$('quiz'),sheet=$('sheet'),warn=$('warn'),clock=$('clock');
 form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline:0"><legend style="position:absolute;left:-9999px">Problem ${i+1}</legend><span class="mark" aria-hidden="true"></span>
 <div class="qh"><span class="num">${i+1}</span><div style="flex:1"><p class="qt">${x.q}</p>${x.fig||''}
-<div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>
+${x.f?`<div class="fill"><label>${x.f.pre||'Answer:'} <input type="text" name="q${i}" aria-label="Answer to problem ${i+1}" maxlength="30" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label><button type="button" class="key" data-k="−" aria-label="Type a minus sign">−</button><button type="button" class="key" data-k="/" aria-label="Type a fraction bar">/</button><p class="hint" hidden></p></div>`:`<div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>`}
 <span class="tag"></span><button type="button" class="solbtn">Show solution</button><p class="why"></p></div></div></fieldset>`).join('');
 function fitOpts(){if(!form.offsetWidth)return;form.querySelectorAll('.opts').forEach(o=>{for(const c of ['short','mid','long']){o.classList.remove('short','mid','long');o.classList.add(c,'fit');const ok=[...o.querySelectorAll('.opt')].every(l=>l.scrollWidth<=l.clientWidth+1&&[...l.children].every(k=>k.scrollWidth<=k.clientWidth+1));if(ok)break;o.classList.remove('fit');if(c==='long')break}})}
 {let w=-1;new ResizeObserver(()=>{if(form.offsetWidth!==w){w=form.offsetWidth;fitOpts()}}).observe(form)}
 sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
+const HINT='Type a number, such as −3, 2.5 or 7/4, or type: no solution';
+/* reads what was typed: a number, 'none' for no solution, or null if it can't be read */
+function readAns(t){
+  t=String(t).toLowerCase().replace(/[−–—‒]/g,'-').replace(/[⁄∕÷]/g,'/').replace(/^.*=/,'').replace(/[()]/g,'').replace(/\s+/g,' ').trim().replace(/\.$/,'');
+  if(/^(there is |it has |has )?(no|none|no sol|no solutions?|∅)$/.test(t))return 'none';
+  t=t.replace(/ ?\/ ?/g,'/').replace(/^([+-]) /,'$1');
+  let m;
+  if(m=/^([+-]?)(\d+) (\d+)\/(\d+)$/.exec(t))return +m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):null;
+  if(m=/^([+-]?\d+)\/([+-]?\d+)$/.exec(t))return +m[2]?m[1]/m[2]:null;
+  return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)?+t:null;
+}
+const box=i=>form.querySelector(`.fill input[name=q${i}]`);
+const isBlank=i=>Q[i].f?!box(i).value.trim():pick(i)<0;
+const isRight=i=>{if(!Q[i].f)return pick(i)===Q[i].a;if(isBlank(i))return false;const a=readAns(box(i).value),b=readAns(Q[i].f.v);return a!==null&&(a===b||(typeof a==='number'&&typeof b==='number'&&Math.abs(a-b)<1e-9))};
+const keyTxt=x=>x.f?(readAns(x.f.v)==='none'?'No solution':x.f.v):L[x.a];
+const pickTxt=i=>isBlank(i)?'-':Q[i].f?box(i).value.trim().replace(/\s+/g,' '):L[pick(i)];
+const unread=i=>Q[i].f&&!isBlank(i)&&readAns(box(i).value)===null;
+const showHint=i=>{const h=$('q'+i).querySelector('.hint');h.textContent=HINT;h.hidden=!unread(i)};
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('input',e=>{if(!e.target.closest('.fill'))return;const i=+e.target.name.slice(1);$('s'+i).classList.toggle('done',!isBlank(i));if(phase===2)$('s'+i).classList.toggle('no',isBlank(i));if(!unread(i))showHint(i);warn.hidden=true;warn.dataset.ok=''});
+form.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.closest('.fill input'))return;e.preventDefault();const i=+e.target.name.slice(1),n=$('q'+(i+1));showHint(i);e.target.blur();if(!unread(i)&&n){n.scrollIntoView({behavior:'smooth',block:'start'});if(Q[i+1].f)box(i+1).focus({preventScroll:true})}});
+form.addEventListener('pointerdown',e=>{if(e.target.closest('.key'))e.preventDefault()});
+form.addEventListener('click',e=>{const k=e.target.closest('.key');if(!k)return;const b=k.closest('.fill').querySelector('input');if(b.disabled)return;const a=b.selectionStart??b.value.length,z=b.selectionEnd??a;b.setRangeText(k.dataset.k,a,z,'end');b.focus();b.dispatchEvent(new Event('input',{bubbles:true}))});
+const LOCK=true;
+/* LOCK mode: first submit only marks what is wrong, the student redoes those problems and resubmits,
+   Email 1 goes out after the first submit; email 2 after the resubmit, with both tries and the code
+   that opens the answers. A perfect first try, or running out of time on it, sends one email with the code.
+   Code: TAG;3:first,second;5:first,second;Cnnnn   (OK = right on the second try, ? = left blank, NS = no solution).
+   The C number is a check, so a mistyped or made-up code is refused. */
+const TAG="A9";
+let phase=1,first=[],second=null,code='',rv=[];
+const active=i=>phase===1||!first[i].ok;
+const snap=i=>({t:pickTxt(i),ok:isRight(i),blank:isBlank(i)});
+const minus=v=>String(v).toUpperCase().replace(/[−–—‒]/g,'-').replace(/[⁄∕÷]/g,'/');
+function codeAns(i,t){
+  if(t==='-'&&!Q[i].f||!t||t==='-')return '?';
+  if(!Q[i].f)return t;
+  if(readAns(t)==='none')return 'NS';
+  let v=minus(t).replace(/^.*=/,'').replace(/[()]/g,'').replace(/\s+/g,' ').trim(),m=/^([+-]?) ?(\d+) (\d+) ?\/ ?(\d+)$/.exec(v);
+  if(m)v=(m[1]==='-'?'-':'')+(+m[2]*m[4]+ +m[3])+'/'+m[4];
+  v=v.replace(/[^A-Z0-9\/.+-]/g,'').slice(0,20);
+  return !v?'X':v==='OK'||v==='NS'?v+'X':v;
+}
+const check=b=>{let h=17;const k='pencil'+b;for(let j=0;j<k.length;j++)h=(h*131+k.charCodeAt(j)*(j+3))%899981;return 'C'+(1000+h%9000)};
+function makeCode(){
+  const w=Q.map((_,i)=>i).filter(i=>!first[i].ok).map(i=>`${i+1}:${codeAns(i,first[i].t)}${second?','+(second[i].ok?'OK':codeAns(i,second[i].t)):''}`);
+  const b=[TAG,...(w.length?w:['NONE'])].join(';');return b+';'+check(b);
+}
+const normCode=v=>minus(v).replace(/\s/g,'').replace(/[;.,]+$/,'');
+function openCode(v){
+  const c=normCode(v),k=c.lastIndexOf(';'),b=c.slice(0,k);
+  if(k<0||check(b)!==c.slice(k+1))return {err:'That code isn’t right. Copy it from the results email and try again.'};
+  const p=b.split(';'),tag=p.shift();if(tag!==TAG)return {err:`That code is for a different worksheet (${tag}).`};
+  const show=x=>x==='?'?'left blank':x==='NS'?'no solution':x.replace(/-/g,'−'),w={};
+  if(p[0]!=='NONE')for(const x of p){const m=/^(\d+):([^,]+)(?:,(.+))?$/.exec(x);if(!m||!Q[m[1]-1])return {err:'That code isn’t right.'};w[m[1]-1]={a:show(m[2]),b:m[3]===undefined?null:m[3]==='OK'?'OK':show(m[3])}}
+  return {w};
+}
+/* shows both tries, the answer and the explanation for every problem that was wrong */
+function review(w){
+  Q.forEach((x,i)=>{const c=$('q'+i),labs=c.querySelectorAll('.opt'),r=w[i];
+    c.classList.add('locked','open');if(!x.f)labs[x.a].classList.add('correct');
+    const old=c.querySelector('.try1');if(old)old.remove();
+    const why=c.querySelector('.why');why.textContent=`Answer: ${ansTxt(x)}. `+x.why;
+    if(!r)return;
+    const d=document.createElement('div');d.className='tries';
+    const row=(n,t,ok)=>{const e=document.createElement('span');e.className=ok?'good':'bad';e.textContent=`${n}: ${t} ${ok?'✓':'✗'}`;d.append(e)};
+    row('First try',r.a,false);if(r.b===null)row('Second try','none, time ran out',false);else row('Second try',r.b==='OK'?'right':r.b,r.b==='OK');
+    why.before(d);c.classList.add('shown');
+    if(!x.f)[r.a,r.b].forEach(t=>{const j=L.indexOf(t);if(t&&t.length===1&&j>=0&&labs[j])labs[j].classList.add('picked-wrong')});
+  });
+  $('lock').hidden=true;$('showall').hidden=false;
+}
+const ansTxt=x=>x.f?(readAns(x.f.v)==='none'?'no solution':(x.f.pre?x.f.pre+' ':'')+x.f.v):`(${L[x.a]})`;
+$('lock').addEventListener('submit',e=>{e.preventDefault();const r=openCode($('code').value);
+  if(r.err||normCode($('code').value)!==code){$('codeMsg').textContent=r.err||'That code is from a different try. Use the code from the newest results email.';return}
+  review(r.w);const n=Object.keys(r.w).length;$('scoreSub').textContent=n?`Unlocked. The ${n===1?'problem':n+' problems'} you missed on the first try ${n===1?'is':'are'} open below with both tries and the answer.`:'Unlocked. You missed nothing. Tap Show solution to see how a problem is solved.'});
+if(LOCK)$('reopen').hidden=false;
+$('reopen').addEventListener('submit',e=>{e.preventDefault();const r=openCode($('code0').value);if(r.err){$('code0Msg').textContent=r.err;return}
+  $('start').style.display='none';$('main').classList.add('on');done=true;$('submit').hidden=true;
+  let s1=0,s2=0;Q.forEach((x,i)=>{const c=$('q'+i),w=r.w[i],ok=!w||w.b==='OK';if(!w)s1++;if(ok)s2++;
+    if(x.f)box(i).value=ok?x.f.v:w.b&&w.b!=='left blank'?w.b:'';else if(ok)c.querySelectorAll('input')[x.a].checked=true;
+    c.classList.add(ok?'right':'wrong');c.querySelector('.mark').textContent=ok?'✓':'✗';c.querySelector('.tag').textContent=T[x.t];c.querySelectorAll('input').forEach(b=>b.disabled=true)});
+  review(r.w);$('scoreTxt').textContent=`${s2}/${Q.length}`;$('scoreHead').textContent='Review';
+  $('scoreSub').textContent=`First try: ${s1}/${Q.length}. After the second try: ${s2}/${Q.length}. Every problem missed on the first try is open below with both tries and the answer.`;
+  ['share','save','retry'].forEach(k=>$(k).hidden=true);$('result').classList.add('show');$('result').scrollIntoView({block:'start'})});
+window.addEventListener('beforeunload',e=>{if(LOCK&&phase===2&&!done)e.preventDefault()});
+function startRedo(){
+  phase=2;const w=[];
+  Q.forEach((x,i)=>{const c=$('q'+i),f=first[i],b=$('s'+i);b.classList.remove('done');b.classList.add(f.ok?'ok':'no');c.querySelector('.mark').textContent=f.ok?'✓':'✗';
+    if(f.ok){c.classList.add('locked','right');c.querySelectorAll('input').forEach(r=>r.disabled=true);return}
+    w.push(i+1);c.classList.add('redo');
+    const n=document.createElement('p');n.className='try1';n.textContent=(f.blank?'First try: left blank.':`First try: ${f.t} is not right.`)+' Try again.';
+    c.querySelector('.opts,.fill').before(n);
+    if(x.f){box(i).value='';c.querySelector('.hint').hidden=true}else{const r=c.querySelector('input:checked');if(r){r.checked=false;r.disabled=true;r.closest('.opt').classList.add('picked-wrong')}}
+  });
+  warn.hidden=true;warn.dataset.ok='';$('submit').textContent='Resubmit';
+  $('bannerHead').textContent=w.length===1?`Problem ${w[0]} is wrong`:`${w.length} problems are wrong: ${w.join(', ')}`;
+  $('bannerTxt').textContent=`Redo ${w.length===1?'it':'them'}, then press Resubmit at the bottom. This is your last try.${LIMIT?' The clock is still running.':''} Keep this page open until you resubmit.`;
+  const tp={};Q.forEach((x,i)=>{tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(first[i].ok)tp[x.t][0]++});
+  const n1=first.filter(f=>f.ok).length;
+  sendMail({who,s:n1,s1:n1,used:fmt(Math.round((Date.now()-started)/1000)),timeUp:false,tp,first,second:null,code:'',waiting:true,now:new Date()});
+  $('banner').hidden=false;$('banner').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function gradeLock(timeUp){
+  if(phase===1){first=Q.map((_,i)=>snap(i));second=null;if(!timeUp&&first.some(f=>!f.ok))return startRedo()}
+  else second=Q.map((_,i)=>first[i].ok?null:snap(i));
+  done=true;clearInterval(timer);warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;$('banner').hidden=true;
+  let s1=0,s=0;const tp={},tp1={};
+  Q.forEach((x,i)=>{const c=$('q'+i),ok=first[i].ok||!!(second&&second[i].ok);
+    tp[x.t]=tp[x.t]||[0,0];tp1[x.t]=tp1[x.t]||[0,0];tp[x.t][1]++;tp1[x.t][1]++;if(first[i].ok){s1++;tp1[x.t][0]++}if(ok){s++;tp[x.t][0]++}
+    c.classList.remove('redo');c.classList.add('locked',ok?'right':'wrong');c.querySelectorAll('input').forEach(r=>r.disabled=true);if(x.f)c.querySelector('.hint').hidden=true;
+    if(!ok&&!x.f){const r=c.querySelector('input:checked');if(r)r.closest('.opt').classList.add('picked-wrong')}
+    const n=c.querySelector('.try1');if(n)n.textContent=n.textContent.replace(' Try again.','');
+    c.querySelector('.mark').textContent=ok?'✓':'✗';c.querySelector('.tag').textContent=T[x.t];
+    const b=$('s'+i);b.className=ok?'ok':'no';
+  });
+  const el=Math.round((Date.now()-started)/1000),used=LIMIT?Math.min(LIMIT,el):el;code=makeCode();
+  $('scoreTxt').textContent=`${s}/${Q.length}`;
+  $('scoreHead').textContent=who+': '+(timeUp?'Time’s up!':s1===Q.length?'Perfect on the first try!':s===Q.length?'All fixed!':s>s1?'Nice fixing!':'Good practice run');
+  $('scoreSub').textContent=(second?`First try: ${s1}/${Q.length}. After the second try: ${s}/${Q.length}. `:'')+`Time used: ${fmt(used)}. The answers are locked. The secret code is in the results email.`;
+  $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
+  lastData={who,s,s1,used:fmt(used),timeUp,tp:tp1,first,second,code,now:new Date()};
+  $('lock').hidden=false;$('showall').hidden=true;$('code').value='';$('codeMsg').textContent='';
+  saveTxt();sendMail();
+  $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function lockTxt(d,full){
+  const P=(v,n)=>String(v).padEnd(n),nm=t=>t==='-'?'(blank)':t,N=Q.length,W=2+Math.max(12,...d.first.map(f=>f.t.length),...(d.second||[]).map(f=>f?f.t.length:0)),K=2+Math.max(8,...Q.map(x=>keyTxt(x).length));
+  const cor=x=>full?P(keyTxt(x),K):'',ch=full?P('Correct',K):'',hd=t=>[t,'-'.repeat(t.length)];
+  const miss=Q.map((_,i)=>i).filter(i=>!d.first[i].ok);
+  return [document.title+' — Results','='.repeat(document.title.length+10),'',
+   'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
+   'First try:  '+d.s1+' / '+N+' ('+Math.round(d.s1/N*100)+'%)',...(d.second?['After redo: '+d.s+' / '+N+' ('+Math.round(d.s/N*100)+'%)']:[]),
+   'Time used:  '+d.used+(LIMIT?' of 40:00':'')+(d.timeUp?' (time ran out)':''),'',
+   ...(d.waiting?['The student is now redoing the missed problems. A second email with the secret code','comes after they resubmit.','']:full?['Secret code: '+d.code,'  How to read it: problem number, then the first try, then the second try.','  OK = right on the second try, ? = left blank, NS = no solution. The C number at the end is a check.','  Type it on the results page, or on the start page of this worksheet, to open the review.','']:[]),
+   ...(d.waiting?[]:[...hd('SECOND TRY: MISSED PROBLEMS ONLY'),
+   ...(!miss.length?['  Nothing was missed on the first try.']:!d.second?['  Time ran out on the first try, so there was no second try.']:['  '+P(' #',5)+P('First try',W)+P('Second try',W)+ch+'Result',
+     ...miss.map(i=>'  '+P((d.second[i].ok?' ':'x')+(i+1),5)+P(nm(d.first[i].t),W)+P(nm(d.second[i].t),W)+cor(Q[i])+(d.second[i].ok?'fixed':d.second[i].blank?'blank':'still wrong')),
+     '','  Still wrong: '+(miss.filter(i=>!d.second[i].ok).map(i=>i+1).join(', ')||'none')]),'']),
+   ...hd(d.waiting?'FIRST TRY':'ORIGINAL RESULT: FIRST TRY'),...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+P(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
+   '  '+P(' #',5)+P('Answer',W)+ch+'Result',...Q.map((x,i)=>{const f=d.first[i];return '  '+P((f.ok?' ':'x')+(i+1),5)+P(nm(f.t),W)+cor(x)+(f.ok?'correct':f.blank?'blank':'wrong')}),'',
+   '  Missed: '+(miss.map(i=>i+1).join(', ')||'none'),''].join('\r\n');
+}
+function openAll(){rv.forEach(f=>f());rv=[];document.querySelectorAll('.q.locked').forEach(c=>c.classList.add('open'))}
 const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
-form.addEventListener('change',e=>{const i=+e.target.name.slice(1);$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
+form.addEventListener('change',e=>{const i=+e.target.name.slice(1);if(Q[i].f){setTimeout(()=>{if(!done&&!box(i).disabled)showHint(i)},350);return}$('s'+i).classList.remove('no');$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
 const LIMIT=2400;
 let left=LIMIT,timer=null,done=false,started=0;
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
@@ -213,21 +396,24 @@ let who='';
 $('go').addEventListener('click',()=>{who=$('name').value.trim();if(!who){$('nwarn').hidden=false;$('name').focus();return}$('nwarn').hidden=true;$('start').style.display='none';$('bar').classList.add('on');$('main').classList.add('on');started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0})});
 $('submit').addEventListener('click',()=>{
   if(done)return;
-  const miss=Q.map((_,i)=>i).filter(i=>pick(i)<0);
-  if(miss.length&&warn.dataset.ok!=='1'){warn.textContent=`${miss.length} problem${miss.length>1?'s':''} still blank (no penalty for guessing). Press Submit again to finish anyway.`;warn.hidden=false;warn.dataset.ok='1';$('q'+miss[0]).scrollIntoView({behavior:'smooth',block:'start'});return}
+  const bad=Q.map((_,i)=>i).filter(i=>active(i)&&unread(i));
+  if(bad.length&&warn.dataset.ok!=='1'){bad.forEach(showHint);warn.textContent=`The answer to problem ${bad.map(i=>i+1).join(', ')} can’t be read. Fix it, or press ${$('submit').textContent} again to finish anyway.`;warn.hidden=false;warn.dataset.ok='1';$('q'+bad[0]).scrollIntoView({behavior:'smooth',block:'start'});return}
+  const miss=Q.map((_,i)=>i).filter(i=>active(i)&&isBlank(i));
+  if(miss.length&&warn.dataset.ok!=='1'){warn.textContent=`${miss.length} problem${miss.length>1?'s':''} still blank (no penalty for guessing). Press ${$('submit').textContent} again to finish anyway.`;warn.hidden=false;warn.dataset.ok='1';$('q'+miss[0]).scrollIntoView({behavior:'smooth',block:'start'});return}
   grade(false);
 });
 function grade(timeUp){
-  done=true;clearInterval(timer);warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;
+  if(LOCK)return gradeLock(timeUp);
+  done=true;clearInterval(timer);rv=[];warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;
   let s=0;const tp={};
   Q.forEach((x,i)=>{
-    const card=$('q'+i),v=pick(i),labs=card.querySelectorAll('.opt'),ok=v===x.a;
+    const card=$('q'+i),v=pick(i),labs=card.querySelectorAll('.opt'),ok=isRight(i),blank=isBlank(i);
     tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(ok){s++;tp[x.t][0]++}
-    card.classList.add('locked',ok?'right':'wrong');card.querySelectorAll('input').forEach(r=>r.disabled=true);
-    labs[x.a].classList.add('correct');if(!ok&&v>=0)labs[v].classList.add('picked-wrong');
+    card.classList.add('locked',ok?'right':'wrong');card.querySelectorAll('input').forEach(r=>r.disabled=true);if(x.f)card.querySelector('.hint').hidden=true;
+    if(!x.f)rv.push(()=>labs[x.a].classList.add('correct'));if(!x.f&&!ok&&v>=0)labs[v].classList.add('picked-wrong');
     card.querySelector('.mark').textContent=ok?'✓':'✗';
     card.querySelector('.tag').textContent=T[x.t];
-    card.querySelector('.why').textContent=(ok?'Correct. ':v<0?`Left blank. Answer: (${L[x.a]}). `:`Answer: (${L[x.a]}). `)+x.why;
+    rv.push(()=>{card.querySelector('.why').textContent=(ok?'Correct. ':(blank?'Left blank. ':'')+(x.f?`Answer: ${readAns(x.f.v)==='none'?'no solution':(x.f.pre?x.f.pre+' ':'')+x.f.v}. `:`Answer: (${L[x.a]}). `))+x.why;});
     const b=$('s'+i);b.classList.remove('done');b.classList.add(ok?'ok':'no');
   });
   const used=LIMIT?Math.min(LIMIT,Math.round((Date.now()-started)/1000)):Math.round((Date.now()-started)/1000);
@@ -235,21 +421,23 @@ function grade(timeUp){
   $('scoreHead').textContent=timeUp?'Time’s up!':s>=.84*Q.length?'Outstanding!':s>=.68*Q.length?'Excellent work!':s>=.48*Q.length?'Solid result':'Good practice run';
   $('scoreSub').textContent=`Time used: ${fmt(used)}. Each problem below shows ✓ or ✗. Tap Show solution under a problem to see the answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
   $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
-  const missed=Q.map((x,i)=>pick(i)===x.a?0:i+1).filter(Boolean);
-  lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>pick(i)),now:new Date()};
-  saveTxt();sendMail();
+  const missed=Q.map((x,i)=>isRight(i)?0:i+1).filter(Boolean);
+  lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>({t:pickTxt(i),ok:isRight(i),blank:isBlank(i)})),now:new Date()};
+  openAll();saveTxt();sendMail();
   $('scoreHead').textContent=who+': '+$('scoreHead').textContent;
   $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 let lastData=null;
 function buildTxt(d,full){
+  if(d.first)return lockTxt(d,full);
+  const W=Math.max(14,...d.picks.map(v=>v.t.length+2)),K=Math.max(10,...Q.map(x=>keyTxt(x).length+2));
   const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/Q.length*100);
   const lines=[document.title+' — Results','='.repeat(document.title.length+10),'',
    'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
    'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time used:  '+d.used+(LIMIT?' of 40:00':'')+(d.timeUp?' (time ran out)':''),'',
    'Score by topic','--------------',...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
-   'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',14)+(full?pad('Correct',10):'')+'Result',
-   ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v===x.a?' ':'x')+(i+1),5)+pad(v<0?'-':L[v],14)+(full?pad(L[x.a],10):'')+(v===x.a?'correct':v<0?'blank':'wrong')}),'',
+   'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',W)+(full?pad('Correct',K):'')+'Result',
+   ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v.ok?' ':'x')+(i+1),5)+pad(v.t,W)+(full?pad(keyTxt(x),K):'')+(v.ok?'correct':v.blank?'blank':'wrong')}),'',
    'Missed: '+(d.missed.length?d.missed.join(', '):'none'),''];
   return lines.join('\r\n');
 }
@@ -261,19 +449,19 @@ function saveTxt(){
   $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
 }
 $('save').addEventListener('click',saveTxt);
-let mailing=false;
-async function sendMail(){
-  const d=lastData;if(!d||mailing)return;mailing=true;
+let mailing=false,nextMail=null;
+async function sendMail(data){
+  const d=data&&data.who?data:lastData;if(!d)return;if(mailing){if(d!==mailing)nextMail=d;return}mailing=d;
   const n=$('mailNote'),b=$('remail');n.textContent='Emailing results…';b.hidden=true;
   try{
     const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${d.s}/${Q.length}`,from_name:'Mock Tests',
-        Student:d.who,Score:`${d.s} / ${Q.length}`,'Time used':d.used,Results:buildTxt(d,true)})});
+      body:JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${d.second?`${d.s1}/${Q.length}, then ${d.s}/${Q.length} after redo`:`${d.s}/${Q.length}${d.waiting?' on the first try':''}`}`,from_name:'Mock Tests',
+        Student:d.who,...(d.second?{'First try':`${d.s1} / ${Q.length}`,'After redo':`${d.s} / ${Q.length}`}:{Score:`${d.s} / ${Q.length}`}),'Time used':d.used,...(d.code?{'Secret code':d.code}:{}),Results:buildTxt(d,true)})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.success)throw new Error(j.message||('error '+r.status));
     n.textContent='Results were emailed to your teacher.';
   }catch(e){n.textContent='Couldn’t email the results. Your results file is still saved. ('+(navigator.onLine===false?'no internet connection':(e&&e.message)||'error')+')';b.hidden=false}
-  mailing=false;
+  mailing=false;if(nextMail){const q=nextMail;nextMail=null;sendMail(q)}
 }
 $('remail').addEventListener('click',sendMail);
 $('share').addEventListener('click',async()=>{
@@ -285,9 +473,9 @@ $('share').addEventListener('click',async()=>{
 form.addEventListener('click',e=>{const b=e.target.closest('.solbtn');if(b){e.preventDefault();b.closest('.q').classList.add('shown')}});
 $('showall').addEventListener('click',()=>{document.querySelectorAll('.q.locked').forEach(c=>c.classList.add('shown'))});
 $('retry').addEventListener('click',()=>{
-  form.reset();done=false;$('mailNote').textContent='';$('remail').hidden=true;left=LIMIT;clock.textContent=fmt(LIMIT);clock.classList.remove('low');warn.dataset.ok='';
+  form.reset();done=false;code='';rv=[];phase=1;first=[];second=null;$('lock').hidden=true;$('banner').hidden=true;$('submit').textContent='Submit test';document.querySelectorAll('.try1,.tries').forEach(e=>e.remove());$('mailNote').textContent='';$('remail').hidden=true;left=LIMIT;clock.textContent=fmt(LIMIT);clock.classList.remove('low');warn.dataset.ok='';
   $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
-  Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
+  Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelector('.why').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
   started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
 });
 }

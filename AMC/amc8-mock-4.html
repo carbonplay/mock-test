@@ -9,7 +9,7 @@
 <style>
 /* VOICE: serious but friendly contest practice
    IDEA: a contest booklet plus a bubble answer sheet, graded in red pen
-   PICTURE: the answer-sheet grid of 25 bubbles + a live 40:00 clock; figures drawn per problem
+   PICTURE: the answer-sheet grid of bubbles + a live countdown clock; figures drawn per problem
    COLOUR and TYPE: paper white, contest blue, red-pen accent; Lexend, Kalam for pen marks
    LAYOUT: start card → sticky clock/answer-sheet bar → one column of problems → results */
 :root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0c1828);--paper:light-dark(#fff,#13233a);--grid:light-dark(#dfe8f4,#1d3150);--ink:light-dark(#13213a,#e6eef8);--muted:light-dark(#5a6b82,#9fb1c8);--blue:light-dark(#1c55b0,#82b2ff);--red:light-dark(#d62839,#ff6b78);--green:light-dark(#18864b,#5fd497);--line:light-dark(#c9d7ea,#2a4362)}
@@ -50,10 +50,16 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
       <li>Each problem has one correct answer, A–E. Every correct answer is worth 1 point and wrong answers cost nothing, so answer everything.</li>
       <li>Problems get harder as you go. 1–10 are warm-ups, 11–20 take a few steps, and 21–25 are the hardest.</li>
       <li>Scratch paper, graph paper, a ruler and a compass are allowed. No calculators.</li>
-      <li>The clock starts when you press Start. When time runs out the test is graded automatically.</li>
+      <li>The clock starts when you press Start. It keeps running while you redo problems. When time runs out, the test is sent automatically.</li>
+      <li>You get two tries. After you submit, the page marks which problems are wrong. Redo them and press Resubmit. The answers stay locked until you type in the secret code from the results email.</li>
     </ul>
     <label class="nm" for="name">Student name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
     <div class="actions"><button class="btn" id="go" type="button">Start the 40-minute test</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
+    <form class="lock" id="reopen" hidden>
+      <label for="code0">Already finished? Type your secret code to see the review</label>
+      <div class="lrow"><input id="code0" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button class="btn ghost" type="submit">Open review</button></div>
+      <p class="warn" id="code0Msg" role="status"></p>
+    </form>
     <p class="note">All problems are original practice problems written in the AMC 8 style. They are not taken from real contests.</p>
   </section>
 </div>
@@ -86,6 +92,13 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .result h2{font-size:24px;margin:0 0 4px}
 .result p{margin:0 0 10px;color:var(--muted)}
 .topics{display:grid;gap:8px;margin:18px 0 16px}
+.lock{margin:16px 0 0;padding:14px;border:2px dashed var(--line);border-radius:12px}
+.lock label{display:block;font-weight:600;margin:0 0 8px}
+.lrow{display:flex;flex-wrap:wrap;gap:10px}
+.lock input{flex:1 1 14em;width:100%;text-transform:uppercase;min-height:48px;padding:0 14px;font:600 20px Lexend,sans-serif;letter-spacing:.04em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.lock input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.lock .warn:empty{display:none}
+.result .lock .warn{margin:8px 0 0;color:var(--red)}
 .trow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
 .tbar{height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
 .tbar i{display:block;height:100%;background:var(--blue)}
@@ -95,7 +108,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <div class="wrap">
   <section class="result" id="result" aria-live="polite">
     <div class="rtop">
-      <div class="ring"><svg viewBox="0 0 130 130"><path d="M65 10c32 0 56 22 56 54s-24 56-58 55C31 118 9 94 10 63 11 35 33 13 70 12" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/></svg><b id="scoreTxt">0/25</b></div>
+      <div class="ring"><svg viewBox="0 0 130 130"><path d="M65 10c32 0 56 22 56 54s-24 56-58 55C31 118 9 94 10 63 11 35 33 13 70 12" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/></svg><b id="scoreTxt">0</b></div>
       <div>
         <h2 id="scoreHead">Results</h2>
         <p id="scoreSub"></p>
@@ -108,6 +121,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
       <button class="btn ghost" id="showall" type="button">Show all solutions</button>
       <button class="btn ghost" id="retry" type="button">Retake the test</button>
     </div>
+    <form class="lock" id="lock" hidden>
+      <label for="code">Type the secret code to review the wrong problems</label>
+      <div class="lrow"><input id="code" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Unlock</button></div>
+      <p class="warn" id="codeMsg" role="status"></p>
+    </form>
     <p class="note" id="saveNote"></p>
     <p class="note" id="mailNote"></p>
     <button class="btn ghost" id="remail" type="button" hidden>Try emailing results again</button>
@@ -134,21 +152,43 @@ main.on{display:block}
 .opts.mid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .opts.long{grid-template-columns:1fr}
 .opts.fit .opt>span{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15;margin:0 2px}.fr>span+span{border-top:1.5px solid currentColor}
 .opt:has(input:checked){border-color:var(--blue);background:light-dark(#e8f0fc,#1a3354)}
 .opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 .locked.shown .opt.correct{border-color:var(--green);background:light-dark(#e5f6ec,#123a26)}
 .locked .opt.picked-wrong{border-color:var(--red);background:light-dark(#fde8ea,#3d1a20)}
+.fill{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.fill label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;white-space:nowrap}
+.fill input{width:9.5em;min-height:48px;padding:0 12px;font:600 18px Lexend,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.fill input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.key{width:44px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--blue);font:700 20px Lexend,sans-serif;cursor:pointer}
+.key:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.hint{flex-basis:100%;margin:0;font-size:14px;color:var(--red)}
+.right .fill input{border-color:var(--green);opacity:1}.wrong .fill input{border-color:var(--red);opacity:1}
+.locked .key{display:none}
+.right .qt::before,.wrong .qt::before,.redo .qt::before{content:'';float:right;width:24px;height:26px}
+@media(max-width:600px){.q,.banner{scroll-margin-top:104px}}
+.result{scroll-margin-top:104px}
+.q.redo{box-shadow:0 0 0 2px var(--red) inset}
+.redo .mark{color:var(--red)}
+.redo .opt.picked-wrong{border-color:var(--red);background:light-dark(#fde8ea,#3d1a20);opacity:.7;cursor:default}
+.try1{margin:12px 0 0;font-size:15px;font-weight:600;color:var(--red)}
+.tries{margin:12px 0 0;display:grid;gap:4px;font-weight:600;font-size:15px}
+.tries .bad{color:var(--red)}.tries .good{color:var(--green)}
+.banner{background:var(--paper);border:2px solid var(--red);border-radius:16px;padding:18px;margin:0 0 16px;scroll-margin-top:70px}
+.banner h2{margin:0 0 6px;font-size:22px}.banner p{margin:0}
 .mark{position:absolute;top:10px;right:16px;font:700 30px/1 Kalam,cursive}
 .right .mark{color:var(--green)}.wrong .mark{color:var(--red)}
 .why{display:none;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:light-dark(#f2f6fc,#0f1e33);border-left:4px solid var(--blue);font-size:15px}
 .locked.shown .why{display:block}
 .solbtn{display:none;margin-top:12px;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);font:600 15px Lexend,system-ui,sans-serif;cursor:pointer}
-.locked:not(.shown) .solbtn{display:flex;align-items:center}
+.locked.open:not(.shown) .solbtn{display:flex;align-items:center}
 .solbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .warn{color:var(--red);font-weight:600;margin:0}
 </style>
 <main class="wrap" id="main">
+  <section class="banner" id="banner" hidden aria-live="polite"><h2 id="bannerHead"></h2><p id="bannerTxt"></p></section>
   <form id="quiz" novalidate></form>
   <div class="actions">
     <button class="btn" id="submit" type="button">Submit test</button>
@@ -161,129 +201,243 @@ main.on{display:block}
 const S='stroke="currentColor" stroke-width="1.8" fill="none"';
 const DS='stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" fill="none"';
 const SH='fill="var(--blue)" fill-opacity=".25"';
-const T={A:'Arithmetic & algebra',N:'Number theory',C:'Counting & probability',G:'Geometry'};
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const T={"A": "Arithmetic & algebra", "N": "Number theory", "C": "Counting & probability", "G": "Geometry"};
 const Q=[
- {t:'A',q:'What is the value of 25 × 44 − 25 × 4?',o:['800','900','950','975','1000'],a:4,
-  why:'Factor out 25: 25 × (44 − 4) = 25 × 40 = 1000.'},
- {t:'A',q:'A car uses 3 gallons of gas to drive 84 miles. How many gallons does it need to drive 238 miles?',o:['8','8.5','9','9.5','10'],a:1,
-  why:'The car gets 84 ÷ 3 = 28 miles per gallon. 238 ÷ 28 = 8.5 gallons.'},
- {t:'A',q:'A clock gains 3 minutes every hour. It is set to the correct time at noon. What time does it show when the correct time is 8:00 PM?',o:['8:03 PM','8:08 PM','8:21 PM','8:24 PM','8:27 PM'],a:3,
-  why:'From noon to 8 PM is 8 hours, so the clock gains 8 × 3 = 24 minutes and shows 8:24 PM.'},
- {t:'A',q:'What is the sum of the mean, the median and the mode of the numbers 7, 3, 9, 3, 12, 5, 10, 3?',o:['14','15','15.5','16','16.5'],a:2,
-  why:'Sorted: 3, 3, 3, 5, 7, 9, 10, 12. Mean = 52 ÷ 8 = 6.5. Median = (5 + 7) ÷ 2 = 6. Mode = 3. Sum = 15.5.'},
- {t:'G',q:'Ten unit squares form the staircase shown. What is its perimeter?',
-  fig:`<svg class="fig" viewBox="0 0 200 160"><g ${S}>${[0,1,2,3].map(r=>[...Array(4-r).keys()].map(c=>`<rect x="${50+c*25}" y="${115-r*25}" width="25" height="25"/>`).join('')).join('')}</g></svg>`,
-  o:['12','14','16','18','20'],a:2,
-  why:'Slide the small horizontal steps up and the vertical steps right: they rebuild the edges of a 4-by-4 square. So the perimeter is 4 × 4 = 16.'},
- {t:'N',q:'What is the greatest common divisor of 84 and 126?',o:['14','21','28','42','63'],a:3,
-  why:'84 = 2² · 3 · 7 and 126 = 2 · 3² · 7. They share 2 · 3 · 7 = 42.'},
- {t:'N',q:'How many prime numbers are between 30 and 60?',o:['3','4','5','6','7'],a:4,
-  why:'31, 37, 41, 43, 47, 53, 59. That is 7 primes.'},
- {t:'A',q:'Six painters can paint 4 houses in 10 days. Working at the same rate, how many days would 5 painters need to paint 3 houses?',o:['9','10','12','15','18'],a:0,
-  why:'4 houses take 6 × 10 = 60 painter-days, so 1 house takes 15 painter-days. 3 houses take 45 painter-days, and 45 ÷ 5 painters = 9 days.'},
- {t:'C',q:'Each of Al, Bo and Cy either always tells the truth or always lies. Al says, “Bo is a liar.” Bo says, “Cy is a liar.” Cy says, “Al and Bo are both liars.” Who tells the truth?',o:['Al only','Bo only','Cy only','Al and Cy','Nobody'],a:1,
-  why:'If Cy told the truth, Al and Bo would both lie. But Al lying means Bo is truthful, a contradiction. So Cy lies, which makes Bo’s statement true: Bo is truthful. Then Al’s claim is false, so Al lies. Only Bo tells the truth.'},
- {t:'C',q:'How many different arrangements are there of the letters in the word LEVEL?',o:['20','24','30','60','120'],a:2,
-  why:'5 letters with L twice and E twice: 5! ÷ (2! × 2!) = 120 ÷ 4 = 30.'},
- {t:'N',q:'What is the remainder when 2¹⁰⁰ is divided by 7?',o:['1','2','3','4','5'],a:1,
-  why:'2³ = 8 leaves remainder 1 when divided by 7. 2¹⁰⁰ = (2³)³³ × 2, so the remainder is 1 × 2 = 2.'},
- {t:'G',q:'What is the area of the triangle with vertices (0, 0), (8, 0) and (3, 6)?',
-  fig:`<svg class="fig" viewBox="0 0 220 165"><g stroke="currentColor" stroke-width="1" opacity=".5"><line x1="30" y1="140" x2="200" y2="140"/><line x1="30" y1="20" x2="30" y2="150"/></g><polygon points="30,140 174,140 84,32" ${SH} stroke="currentColor" stroke-width="1.8"/><text x="10" y="156">(0,0)</text><text x="160" y="156">(8,0)</text><text x="90" y="28">(3,6)</text></svg>`,
-  o:['16','18','20','22','24'],a:4,
-  why:'The base along the x-axis is 8 and the height is 6 (the y-value of the top point). Area = ½ × 8 × 6 = 24.'},
- {t:'A',q:'Two runners start together on a 400-meter circular track and run in the same direction, one at 5 meters per second and the other at 3 meters per second. After how many seconds does the faster runner first pass the slower one?',o:['50','80','100','200','400'],a:3,
-  why:'The faster runner gains 2 meters each second and must gain a full lap of 400 meters: 400 ÷ 2 = 200 seconds.'},
- {t:'C',q:'An integer from 1 to 100 is chosen at random. What is the probability that it is divisible by 2 or by 3, but not by 6?',o:['33/100','49/100','1/2','51/100','67/100'],a:3,
-  why:'Multiples of 2: 50. Multiples of 3: 33. Multiples of 6 (counted in both): 16. Remove all multiples of 6: (50 − 16) + (33 − 16) = 34 + 17 = 51. Probability 51/100.'},
- {t:'A',q:'The sum of three consecutive odd numbers is 3 more than twice the largest of them. What is the smallest of the three?',o:['3','5','7','9','11'],a:1,
-  why:'Call them n, n + 2, n + 4. Then 3n + 6 = 2(n + 4) + 3 = 2n + 11, so n = 5. (Check: 5 + 7 + 9 = 21 = 2 × 9 + 3.)'},
- {t:'G',q:'A square is drawn inside a circle of radius 5, with all four corners on the circle. What is the area of the shaded region inside the circle but outside the square?',
-  fig:`<svg class="fig" viewBox="0 0 220 170"><path d="M110 25a60 60 0 1 0 0.01 0z M67.57 42.57h84.86v84.86h-84.86z" fill-rule="evenodd" ${SH}/><circle cx="110" cy="85" r="60" ${S}/><rect x="67.57" y="42.57" width="84.86" height="84.86" ${S}/></svg>`,
-  o:['25π − 50','25π − 25','25π − 100','50π − 50','10π − 25'],a:0,
-  why:'The circle’s area is 25π. The square’s diagonal is the diameter, 10, so its area is 10² ÷ 2 = 50. Shaded area = 25π − 50.'},
- {t:'C',q:'How many squares of any size are in this 4-by-4 grid?',
-  fig:`<svg class="fig" viewBox="0 0 220 170"><g ${S}>${[0,1,2,3,4].map(i=>`<line x1="${50+i*30}" y1="25" x2="${50+i*30}" y2="145"/><line x1="50" y1="${25+i*30}" x2="170" y2="${25+i*30}"/>`).join('')}</g></svg>`,
-  o:['25','30','36','40','50'],a:1,
-  why:'1-by-1: 16. 2-by-2: 9. 3-by-3: 4. 4-by-4: 1. Total 16 + 9 + 4 + 1 = 30.'},
- {t:'N',q:'How many of the integers from 1 to 60 share no common factor with 60 other than 1?',o:['12','14','16','18','20'],a:2,
-  why:'60 = 2² · 3 · 5, so remove multiples of 2, 3 or 5. Multiples: 30 + 20 + 12 − 10 − 6 − 4 + 2 = 44. 60 − 44 = 16.'},
- {t:'A',q:'How many liters of water must be added to 12 liters of a 30% salt solution to make a 20% salt solution?',o:['6','8','9','10','12'],a:0,
-  why:'The salt stays the same: 30% of 12 = 3.6 liters. For that to be 20% of the total, the total must be 3.6 ÷ 0.2 = 18 liters. Add 18 − 12 = 6 liters.'},
- {t:'G',q:'In triangle ABC, AB = AC and angle A = 40°. Point D is on side AC so that BD cuts angle B exactly in half. What is the measure of angle BDC?',
-  fig:`<svg class="fig" viewBox="0 0 220 165"><polygon points="110,20 66,140 154,140" ${S}/><line x1="66" y1="140" x2="136" y2="91" ${S}/><text x="104" y="14">A</text><text x="52" y="154">B</text><text x="156" y="154">C</text><text x="142" y="90">D</text></svg>`,
-  o:['55°','60°','65°','70°','75°'],a:4,
-  why:'Angles B and C are each (180° − 40°) ÷ 2 = 70°, so angle ABD = 35°. Angle BDC is an exterior angle of triangle ABD, so it equals 40° + 35° = 75°.'},
- {t:'C',q:'How many four-digit numbers have digits that strictly increase from left to right, such as 1358?',o:['126','210','252','330','504'],a:0,
-  why:'The digit 0 can’t be used (it would have to come first). Any 4 different digits from 1–9 can be arranged in increasing order in exactly one way, so the count is C(9,4) = 126.'},
- {t:'G',q:'A 10-by-10 square and a 6-by-6 square sit side by side on a line, as shown. A segment joins the top-left corner of the big square to the bottom-right corner of the small square. What is the area of the shaded part of the small square, above the segment?',
-  fig:`<svg class="fig" viewBox="0 0 200 150"><polygon points="120,70 180,70 180,130 120,92.5" ${SH}/><rect x="20" y="30" width="100" height="100" ${S}/><rect x="120" y="70" width="60" height="60" ${S}/><line x1="20" y1="30" x2="180" y2="130" ${S}/><text x="64" y="146">10</text><text x="146" y="146">6</text></svg>`,
-  o:['22.5','24','24.75','25.5','27'],a:2,
-  why:'The segment drops 10 units over a run of 16. Over the small square (the last 6 units) it drops 10 × 6/16 = 3.75. So the unshaded triangle in the small square has legs 6 and 3.75: area 11.25. Shaded = 36 − 11.25 = 24.75.'},
- {t:'N',q:'What is the smallest positive integer whose digits multiply to 360?',o:['589','598','689','2589','3589'],a:0,
-  why:'360 = 2³ · 3² · 5. Fewer digits means a smaller number, and two digits can’t work (9 × 9 = 81 is the most). With three digits, 5 must be one of them and the other two multiply to 72 = 8 × 9. Putting the digits in increasing order gives 589.'},
- {t:'C',q:'In how many ways can 3 identical rooks be placed on a 4-by-4 chessboard so that no two are in the same row or column?',o:['24','48','72','96','144'],a:3,
-  why:'Choose 3 of the 4 rows (4 ways) and 3 of the 4 columns (4 ways), then match rows to columns in 3! = 6 ways. 4 × 4 × 6 = 96.'},
- {t:'C',q:'How many positive integers less than 1000 have digits that add up to 10?',o:['45','54','55','60','63'],a:4,
-  why:'Write each number with three digits, adding leading zeros (so 37 becomes 037). The number of ways to split 10 into three digits is C(12,2) = 66, but 3 of those use a “10” as a digit (10+0+0 in any position). 66 − 3 = 63.'}
+{"t": "A", "q": "What is the value of 25 × 44 − 25 × 4?", "o": ["800", "900", "950", "975", "1000"], "a": 4, "why": "Factor out 25: 25 × (44 − 4) = 25 × 40 = 1000."},
+{"t": "A", "q": "A car uses 3 gallons of gas to drive 84 miles. How many gallons does it need to drive 238 miles?", "o": ["8", "8.5", "9", "9.5", "10"], "a": 1, "why": "The car gets 84 ÷ 3 = 28 miles per gallon. 238 ÷ 28 = 8.5 gallons."},
+{"t": "A", "q": "A clock gains 3 minutes every hour. It is set to the correct time at noon. What time does it show when the correct time is 8:00 PM?", "o": ["8:03 PM", "8:08 PM", "8:21 PM", "8:24 PM", "8:27 PM"], "a": 3, "why": "From noon to 8 PM is 8 hours, so the clock gains 8 × 3 = 24 minutes and shows 8:24 PM."},
+{"t": "A", "q": "What is the sum of the mean, the median and the mode of the numbers 7, 3, 9, 3, 12, 5, 10, 3?", "o": ["14", "15", "15.5", "16", "16.5"], "a": 2, "why": "Sorted: 3, 3, 3, 5, 7, 9, 10, 12. Mean = 52 ÷ 8 = 6.5. Median = (5 + 7) ÷ 2 = 6. Mode = 3. Sum = 15.5."},
+{"t": "G", "q": "Ten unit squares form the staircase shown. What is its perimeter?", "fig": "<svg class=\"fig\" viewBox=\"0 0 200 160\"><g stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"><rect x=\"50\" y=\"115\" width=\"25\" height=\"25\"/><rect x=\"75\" y=\"115\" width=\"25\" height=\"25\"/><rect x=\"100\" y=\"115\" width=\"25\" height=\"25\"/><rect x=\"125\" y=\"115\" width=\"25\" height=\"25\"/><rect x=\"50\" y=\"90\" width=\"25\" height=\"25\"/><rect x=\"75\" y=\"90\" width=\"25\" height=\"25\"/><rect x=\"100\" y=\"90\" width=\"25\" height=\"25\"/><rect x=\"50\" y=\"65\" width=\"25\" height=\"25\"/><rect x=\"75\" y=\"65\" width=\"25\" height=\"25\"/><rect x=\"50\" y=\"40\" width=\"25\" height=\"25\"/><\/g><\/svg>", "o": ["12", "14", "16", "18", "20"], "a": 2, "why": "Slide the small horizontal steps up and the vertical steps right: they rebuild the edges of a 4-by-4 square. So the perimeter is 4 × 4 = 16."},
+{"t": "N", "q": "What is the greatest common divisor of 84 and 126?", "o": ["14", "21", "28", "42", "63"], "a": 3, "why": "84 = 2² · 3 · 7 and 126 = 2 · 3² · 7. They share 2 · 3 · 7 = 42."},
+{"t": "N", "q": "How many prime numbers are between 30 and 60?", "o": ["3", "4", "5", "6", "7"], "a": 4, "why": "31, 37, 41, 43, 47, 53, 59. That is 7 primes."},
+{"t": "A", "q": "Six painters can paint 4 houses in 10 days. Working at the same rate, how many days would 5 painters need to paint 3 houses?", "o": ["9", "10", "12", "15", "18"], "a": 0, "why": "4 houses take 6 × 10 = 60 painter-days, so 1 house takes 15 painter-days. 3 houses take 45 painter-days, and 45 ÷ 5 painters = 9 days."},
+{"t": "C", "q": "Each of Al, Bo and Cy either always tells the truth or always lies. Al says, “Bo is a liar.” Bo says, “Cy is a liar.” Cy says, “Al and Bo are both liars.” Who tells the truth?", "o": ["Al only", "Bo only", "Cy only", "Al and Cy", "Nobody"], "a": 1, "why": "If Cy told the truth, Al and Bo would both lie. But Al lying means Bo is truthful, a contradiction. So Cy lies, which makes Bo’s statement true: Bo is truthful. Then Al’s claim is false, so Al lies. Only Bo tells the truth."},
+{"t": "C", "q": "How many different arrangements are there of the letters in the word LEVEL?", "o": ["20", "24", "30", "60", "120"], "a": 2, "why": "5 letters with L twice and E twice: 5! ÷ (2! × 2!) = 120 ÷ 4 = 30."},
+{"t": "N", "q": "What is the remainder when 2¹⁰⁰ is divided by 7?", "o": ["1", "2", "3", "4", "5"], "a": 1, "why": "2³ = 8 leaves remainder 1 when divided by 7. 2¹⁰⁰ = (2³)³³ × 2, so the remainder is 1 × 2 = 2."},
+{"t": "G", "q": "What is the area of the triangle with vertices (0, 0), (8, 0) and (3, 6)?", "fig": "<svg class=\"fig\" viewBox=\"0 0 220 165\"><g stroke=\"currentColor\" stroke-width=\"1\" opacity=\".5\"><line x1=\"30\" y1=\"140\" x2=\"200\" y2=\"140\"/><line x1=\"30\" y1=\"20\" x2=\"30\" y2=\"150\"/><\/g><polygon points=\"30,140 174,140 84,32\" fill=\"var(--blue)\" fill-opacity=\".25\" stroke=\"currentColor\" stroke-width=\"1.8\"/><text x=\"10\" y=\"156\">(0,0)<\/text><text x=\"160\" y=\"156\">(8,0)<\/text><text x=\"90\" y=\"28\">(3,6)<\/text><\/svg>", "o": ["16", "18", "20", "22", "24"], "a": 4, "why": "The base along the x-axis is 8 and the height is 6 (the y-value of the top point). Area = ½ × 8 × 6 = 24."},
+{"t": "A", "q": "Two runners start together on a 400-meter circular track and run in the same direction, one at 5 meters per second and the other at 3 meters per second. After how many seconds does the faster runner first pass the slower one?", "o": ["50", "80", "100", "200", "400"], "a": 3, "why": "The faster runner gains 2 meters each second and must gain a full lap of 400 meters: 400 ÷ 2 = 200 seconds."},
+{"t": "C", "q": "An integer from 1 to 100 is chosen at random. What is the probability that it is divisible by 2 or by 3, but not by 6?", "o": ["33/100", "49/100", "1/2", "51/100", "67/100"], "a": 3, "why": "Multiples of 2: 50. Multiples of 3: 33. Multiples of 6 (counted in both): 16. Remove all multiples of 6: (50 − 16) + (33 − 16) = 34 + 17 = 51. Probability 51/100."},
+{"t": "A", "q": "The sum of three consecutive odd numbers is 3 more than twice the largest of them. What is the smallest of the three?", "o": ["3", "5", "7", "9", "11"], "a": 1, "why": "Call them n, n + 2, n + 4. Then 3n + 6 = 2(n + 4) + 3 = 2n + 11, so n = 5. (Check: 5 + 7 + 9 = 21 = 2 × 9 + 3.)"},
+{"t": "G", "q": "A square is drawn inside a circle of radius 5, with all four corners on the circle. What is the area of the shaded region inside the circle but outside the square?", "fig": "<svg class=\"fig\" viewBox=\"0 0 220 170\"><path d=\"M110 25a60 60 0 1 0 0.01 0z M67.57 42.57h84.86v84.86h-84.86z\" fill-rule=\"evenodd\" fill=\"var(--blue)\" fill-opacity=\".25\"/><circle cx=\"110\" cy=\"85\" r=\"60\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><rect x=\"67.57\" y=\"42.57\" width=\"84.86\" height=\"84.86\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><\/svg>", "o": ["25π − 50", "25π − 25", "25π − 100", "50π − 50", "10π − 25"], "a": 0, "why": "The circle’s area is 25π. The square’s diagonal is the diameter, 10, so its area is 10² ÷ 2 = 50. Shaded area = 25π − 50."},
+{"t": "C", "q": "How many squares of any size are in this 4-by-4 grid?", "fig": "<svg class=\"fig\" viewBox=\"0 0 220 170\"><g stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"><line x1=\"50\" y1=\"25\" x2=\"50\" y2=\"145\"/><line x1=\"50\" y1=\"25\" x2=\"170\" y2=\"25\"/><line x1=\"80\" y1=\"25\" x2=\"80\" y2=\"145\"/><line x1=\"50\" y1=\"55\" x2=\"170\" y2=\"55\"/><line x1=\"110\" y1=\"25\" x2=\"110\" y2=\"145\"/><line x1=\"50\" y1=\"85\" x2=\"170\" y2=\"85\"/><line x1=\"140\" y1=\"25\" x2=\"140\" y2=\"145\"/><line x1=\"50\" y1=\"115\" x2=\"170\" y2=\"115\"/><line x1=\"170\" y1=\"25\" x2=\"170\" y2=\"145\"/><line x1=\"50\" y1=\"145\" x2=\"170\" y2=\"145\"/><\/g><\/svg>", "o": ["25", "30", "36", "40", "50"], "a": 1, "why": "1-by-1: 16. 2-by-2: 9. 3-by-3: 4. 4-by-4: 1. Total 16 + 9 + 4 + 1 = 30."},
+{"t": "N", "q": "How many of the integers from 1 to 60 share no common factor with 60 other than 1?", "o": ["12", "14", "16", "18", "20"], "a": 2, "why": "60 = 2² · 3 · 5, so remove multiples of 2, 3 or 5. Multiples: 30 + 20 + 12 − 10 − 6 − 4 + 2 = 44. 60 − 44 = 16."},
+{"t": "A", "q": "How many liters of water must be added to 12 liters of a 30% salt solution to make a 20% salt solution?", "o": ["6", "8", "9", "10", "12"], "a": 0, "why": "The salt stays the same: 30% of 12 = 3.6 liters. For that to be 20% of the total, the total must be 3.6 ÷ 0.2 = 18 liters. Add 18 − 12 = 6 liters."},
+{"t": "G", "q": "In triangle ABC, AB = AC and angle A = 40°. Point D is on side AC so that BD cuts angle B exactly in half. What is the measure of angle BDC?", "fig": "<svg class=\"fig\" viewBox=\"0 0 220 165\"><polygon points=\"110,20 66,140 154,140\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"66\" y1=\"140\" x2=\"136\" y2=\"91\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><text x=\"104\" y=\"14\">A<\/text><text x=\"52\" y=\"154\">B<\/text><text x=\"156\" y=\"154\">C<\/text><text x=\"142\" y=\"90\">D<\/text><\/svg>", "o": ["55°", "60°", "65°", "70°", "75°"], "a": 4, "why": "Angles B and C are each (180° − 40°) ÷ 2 = 70°, so angle ABD = 35°. Angle BDC is an exterior angle of triangle ABD, so it equals 40° + 35° = 75°."},
+{"t": "C", "q": "How many four-digit numbers have digits that strictly increase from left to right, such as 1358?", "o": ["126", "210", "252", "330", "504"], "a": 0, "why": "The digit 0 can’t be used (it would have to come first). Any 4 different digits from 1–9 can be arranged in increasing order in exactly one way, so the count is C(9,4) = 126."},
+{"t": "G", "q": "A 10-by-10 square and a 6-by-6 square sit side by side on a line, as shown. A segment joins the top-left corner of the big square to the bottom-right corner of the small square. What is the area of the shaded part of the small square, above the segment?", "fig": "<svg class=\"fig\" viewBox=\"0 0 200 150\"><polygon points=\"120,70 180,70 180,130 120,92.5\" fill=\"var(--blue)\" fill-opacity=\".25\"/><rect x=\"20\" y=\"30\" width=\"100\" height=\"100\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><rect x=\"120\" y=\"70\" width=\"60\" height=\"60\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"20\" y1=\"30\" x2=\"180\" y2=\"130\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"/><text x=\"64\" y=\"146\">10<\/text><text x=\"146\" y=\"146\">6<\/text><\/svg>", "o": ["22.5", "24", "24.75", "25.5", "27"], "a": 2, "why": "The segment drops 10 units over a run of 16. Over the small square (the last 6 units) it drops 10 × 6/16 = 3.75. So the unshaded triangle in the small square has legs 6 and 3.75: area 11.25. Shaded = 36 − 11.25 = 24.75."},
+{"t": "N", "q": "What is the smallest positive integer whose digits multiply to 360?", "o": ["589", "598", "689", "2589", "3589"], "a": 0, "why": "360 = 2³ · 3² · 5. Fewer digits means a smaller number, and two digits can’t work (9 × 9 = 81 is the most). With three digits, 5 must be one of them and the other two multiply to 72 = 8 × 9. Putting the digits in increasing order gives 589."},
+{"t": "C", "q": "In how many ways can 3 identical rooks be placed on a 4-by-4 chessboard so that no two are in the same row or column?", "o": ["24", "48", "72", "96", "144"], "a": 3, "why": "Choose 3 of the 4 rows (4 ways) and 3 of the 4 columns (4 ways), then match rows to columns in 3! = 6 ways. 4 × 4 × 6 = 96."},
+{"t": "C", "q": "How many positive integers less than 1000 have digits that add up to 10?", "o": ["45", "54", "55", "60", "63"], "a": 4, "why": "Write each number with three digits, adding leading zeros (so 37 becomes 037). The number of ways to split 10 into three digits is C(12,2) = 66, but 3 of those use a “10” as a digit (10+0+0 in any position). 66 − 3 = 63."}
 ];
-globalThis.__key=Q.map(x=>x.a);
+globalThis.__key=Q.map(x=>x.f?x.f.v:x.a);
 const L='ABCDE',$=id=>document.getElementById(id);
 const form=$('quiz'),sheet=$('sheet'),warn=$('warn'),clock=$('clock');
 form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline:0"><legend style="position:absolute;left:-9999px">Problem ${i+1}</legend><span class="mark" aria-hidden="true"></span>
 <div class="qh"><span class="num">${i+1}</span><div style="flex:1"><p class="qt">${x.q}</p>${x.fig||''}
-<div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>
+${x.f?`<div class="fill"><label>${x.f.pre||'Answer:'} <input type="text" name="q${i}" aria-label="Answer to problem ${i+1}" maxlength="30" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label><button type="button" class="key" data-k="−" aria-label="Type a minus sign">−</button><button type="button" class="key" data-k="/" aria-label="Type a fraction bar">/</button><p class="hint" hidden></p></div>`:`<div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>`}
 <span class="tag"></span><button type="button" class="solbtn">Show solution</button><p class="why"></p></div></div></fieldset>`).join('');
 function fitOpts(){if(!form.offsetWidth)return;form.querySelectorAll('.opts').forEach(o=>{for(const c of ['short','mid','long']){o.classList.remove('short','mid','long');o.classList.add(c,'fit');const ok=[...o.querySelectorAll('.opt')].every(l=>l.scrollWidth<=l.clientWidth+1&&[...l.children].every(k=>k.scrollWidth<=k.clientWidth+1));if(ok)break;o.classList.remove('fit');if(c==='long')break}})}
 {let w=-1;new ResizeObserver(()=>{if(form.offsetWidth!==w){w=form.offsetWidth;fitOpts()}}).observe(form)}
 sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
+const HINT='Type a number, such as −3, 2.5 or 7/4, or type: no solution';
+/* reads what was typed: a number, 'none' for no solution, or null if it can't be read */
+function readAns(t){
+  t=String(t).toLowerCase().replace(/[−–—‒]/g,'-').replace(/[⁄∕÷]/g,'/').replace(/^.*=/,'').replace(/[()]/g,'').replace(/\s+/g,' ').trim().replace(/\.$/,'');
+  if(/^(there is |it has |has )?(no|none|no sol|no solutions?|∅)$/.test(t))return 'none';
+  t=t.replace(/ ?\/ ?/g,'/').replace(/^([+-]) /,'$1');
+  let m;
+  if(m=/^([+-]?)(\d+) (\d+)\/(\d+)$/.exec(t))return +m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):null;
+  if(m=/^([+-]?\d+)\/([+-]?\d+)$/.exec(t))return +m[2]?m[1]/m[2]:null;
+  return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)?+t:null;
+}
+const box=i=>form.querySelector(`.fill input[name=q${i}]`);
+const isBlank=i=>Q[i].f?!box(i).value.trim():pick(i)<0;
+const isRight=i=>{if(!Q[i].f)return pick(i)===Q[i].a;if(isBlank(i))return false;const a=readAns(box(i).value),b=readAns(Q[i].f.v);return a!==null&&(a===b||(typeof a==='number'&&typeof b==='number'&&Math.abs(a-b)<1e-9))};
+const keyTxt=x=>x.f?(readAns(x.f.v)==='none'?'No solution':x.f.v):L[x.a];
+const pickTxt=i=>isBlank(i)?'-':Q[i].f?box(i).value.trim().replace(/\s+/g,' '):L[pick(i)];
+const unread=i=>Q[i].f&&!isBlank(i)&&readAns(box(i).value)===null;
+const showHint=i=>{const h=$('q'+i).querySelector('.hint');h.textContent=HINT;h.hidden=!unread(i)};
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('input',e=>{if(!e.target.closest('.fill'))return;const i=+e.target.name.slice(1);$('s'+i).classList.toggle('done',!isBlank(i));if(phase===2)$('s'+i).classList.toggle('no',isBlank(i));if(!unread(i))showHint(i);warn.hidden=true;warn.dataset.ok=''});
+form.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.closest('.fill input'))return;e.preventDefault();const i=+e.target.name.slice(1),n=$('q'+(i+1));showHint(i);e.target.blur();if(!unread(i)&&n){n.scrollIntoView({behavior:'smooth',block:'start'});if(Q[i+1].f)box(i+1).focus({preventScroll:true})}});
+form.addEventListener('pointerdown',e=>{if(e.target.closest('.key'))e.preventDefault()});
+form.addEventListener('click',e=>{const k=e.target.closest('.key');if(!k)return;const b=k.closest('.fill').querySelector('input');if(b.disabled)return;const a=b.selectionStart??b.value.length,z=b.selectionEnd??a;b.setRangeText(k.dataset.k,a,z,'end');b.focus();b.dispatchEvent(new Event('input',{bubbles:true}))});
+const LOCK=true;
+/* LOCK mode: first submit only marks what is wrong, the student redoes those problems and resubmits,
+   Email 1 goes out after the first submit; email 2 after the resubmit, with both tries and the code
+   that opens the answers. A perfect first try, or running out of time on it, sends one email with the code.
+   Code: TAG;3:first,second;5:first,second;Cnnnn   (OK = right on the second try, ? = left blank, NS = no solution).
+   The C number is a check, so a mistyped or made-up code is refused. */
+const TAG="A4";
+let phase=1,first=[],second=null,code='',rv=[];
+const active=i=>phase===1||!first[i].ok;
+const snap=i=>({t:pickTxt(i),ok:isRight(i),blank:isBlank(i)});
+const minus=v=>String(v).toUpperCase().replace(/[−–—‒]/g,'-').replace(/[⁄∕÷]/g,'/');
+function codeAns(i,t){
+  if(t==='-'&&!Q[i].f||!t||t==='-')return '?';
+  if(!Q[i].f)return t;
+  if(readAns(t)==='none')return 'NS';
+  let v=minus(t).replace(/^.*=/,'').replace(/[()]/g,'').replace(/\s+/g,' ').trim(),m=/^([+-]?) ?(\d+) (\d+) ?\/ ?(\d+)$/.exec(v);
+  if(m)v=(m[1]==='-'?'-':'')+(+m[2]*m[4]+ +m[3])+'/'+m[4];
+  v=v.replace(/[^A-Z0-9\/.+-]/g,'').slice(0,20);
+  return !v?'X':v==='OK'||v==='NS'?v+'X':v;
+}
+const check=b=>{let h=17;const k='pencil'+b;for(let j=0;j<k.length;j++)h=(h*131+k.charCodeAt(j)*(j+3))%899981;return 'C'+(1000+h%9000)};
+function makeCode(){
+  const w=Q.map((_,i)=>i).filter(i=>!first[i].ok).map(i=>`${i+1}:${codeAns(i,first[i].t)}${second?','+(second[i].ok?'OK':codeAns(i,second[i].t)):''}`);
+  const b=[TAG,...(w.length?w:['NONE'])].join(';');return b+';'+check(b);
+}
+const normCode=v=>minus(v).replace(/\s/g,'').replace(/[;.,]+$/,'');
+function openCode(v){
+  const c=normCode(v),k=c.lastIndexOf(';'),b=c.slice(0,k);
+  if(k<0||check(b)!==c.slice(k+1))return {err:'That code isn’t right. Copy it from the results email and try again.'};
+  const p=b.split(';'),tag=p.shift();if(tag!==TAG)return {err:`That code is for a different worksheet (${tag}).`};
+  const show=x=>x==='?'?'left blank':x==='NS'?'no solution':x.replace(/-/g,'−'),w={};
+  if(p[0]!=='NONE')for(const x of p){const m=/^(\d+):([^,]+)(?:,(.+))?$/.exec(x);if(!m||!Q[m[1]-1])return {err:'That code isn’t right.'};w[m[1]-1]={a:show(m[2]),b:m[3]===undefined?null:m[3]==='OK'?'OK':show(m[3])}}
+  return {w};
+}
+/* shows both tries, the answer and the explanation for every problem that was wrong */
+function review(w){
+  Q.forEach((x,i)=>{const c=$('q'+i),labs=c.querySelectorAll('.opt'),r=w[i];
+    c.classList.add('locked','open');if(!x.f)labs[x.a].classList.add('correct');
+    const old=c.querySelector('.try1');if(old)old.remove();
+    const why=c.querySelector('.why');why.textContent=`Answer: ${ansTxt(x)}. `+x.why;
+    if(!r)return;
+    const d=document.createElement('div');d.className='tries';
+    const row=(n,t,ok)=>{const e=document.createElement('span');e.className=ok?'good':'bad';e.textContent=`${n}: ${t} ${ok?'✓':'✗'}`;d.append(e)};
+    row('First try',r.a,false);if(r.b===null)row('Second try','none, time ran out',false);else row('Second try',r.b==='OK'?'right':r.b,r.b==='OK');
+    why.before(d);c.classList.add('shown');
+    if(!x.f)[r.a,r.b].forEach(t=>{const j=L.indexOf(t);if(t&&t.length===1&&j>=0&&labs[j])labs[j].classList.add('picked-wrong')});
+  });
+  $('lock').hidden=true;$('showall').hidden=false;
+}
+const ansTxt=x=>x.f?(readAns(x.f.v)==='none'?'no solution':(x.f.pre?x.f.pre+' ':'')+x.f.v):`(${L[x.a]})`;
+$('lock').addEventListener('submit',e=>{e.preventDefault();const r=openCode($('code').value);
+  if(r.err||normCode($('code').value)!==code){$('codeMsg').textContent=r.err||'That code is from a different try. Use the code from the newest results email.';return}
+  review(r.w);const n=Object.keys(r.w).length;$('scoreSub').textContent=n?`Unlocked. The ${n===1?'problem':n+' problems'} you missed on the first try ${n===1?'is':'are'} open below with both tries and the answer.`:'Unlocked. You missed nothing. Tap Show solution to see how a problem is solved.'});
+if(LOCK)$('reopen').hidden=false;
+$('reopen').addEventListener('submit',e=>{e.preventDefault();const r=openCode($('code0').value);if(r.err){$('code0Msg').textContent=r.err;return}
+  $('start').style.display='none';$('main').classList.add('on');done=true;$('submit').hidden=true;
+  let s1=0,s2=0;Q.forEach((x,i)=>{const c=$('q'+i),w=r.w[i],ok=!w||w.b==='OK';if(!w)s1++;if(ok)s2++;
+    if(x.f)box(i).value=ok?x.f.v:w.b&&w.b!=='left blank'?w.b:'';else if(ok)c.querySelectorAll('input')[x.a].checked=true;
+    c.classList.add(ok?'right':'wrong');c.querySelector('.mark').textContent=ok?'✓':'✗';c.querySelector('.tag').textContent=T[x.t];c.querySelectorAll('input').forEach(b=>b.disabled=true)});
+  review(r.w);$('scoreTxt').textContent=`${s2}/${Q.length}`;$('scoreHead').textContent='Review';
+  $('scoreSub').textContent=`First try: ${s1}/${Q.length}. After the second try: ${s2}/${Q.length}. Every problem missed on the first try is open below with both tries and the answer.`;
+  ['share','save','retry'].forEach(k=>$(k).hidden=true);$('result').classList.add('show');$('result').scrollIntoView({block:'start'})});
+window.addEventListener('beforeunload',e=>{if(LOCK&&phase===2&&!done)e.preventDefault()});
+function startRedo(){
+  phase=2;const w=[];
+  Q.forEach((x,i)=>{const c=$('q'+i),f=first[i],b=$('s'+i);b.classList.remove('done');b.classList.add(f.ok?'ok':'no');c.querySelector('.mark').textContent=f.ok?'✓':'✗';
+    if(f.ok){c.classList.add('locked','right');c.querySelectorAll('input').forEach(r=>r.disabled=true);return}
+    w.push(i+1);c.classList.add('redo');
+    const n=document.createElement('p');n.className='try1';n.textContent=(f.blank?'First try: left blank.':`First try: ${f.t} is not right.`)+' Try again.';
+    c.querySelector('.opts,.fill').before(n);
+    if(x.f){box(i).value='';c.querySelector('.hint').hidden=true}else{const r=c.querySelector('input:checked');if(r){r.checked=false;r.disabled=true;r.closest('.opt').classList.add('picked-wrong')}}
+  });
+  warn.hidden=true;warn.dataset.ok='';$('submit').textContent='Resubmit';
+  $('bannerHead').textContent=w.length===1?`Problem ${w[0]} is wrong`:`${w.length} problems are wrong: ${w.join(', ')}`;
+  $('bannerTxt').textContent=`Redo ${w.length===1?'it':'them'}, then press Resubmit at the bottom. This is your last try.${LIMIT?' The clock is still running.':''} Keep this page open until you resubmit.`;
+  const tp={};Q.forEach((x,i)=>{tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(first[i].ok)tp[x.t][0]++});
+  const n1=first.filter(f=>f.ok).length;
+  sendMail({who,s:n1,s1:n1,used:fmt(Math.round((Date.now()-started)/1000)),timeUp:false,tp,first,second:null,code:'',waiting:true,now:new Date()});
+  $('banner').hidden=false;$('banner').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function gradeLock(timeUp){
+  if(phase===1){first=Q.map((_,i)=>snap(i));second=null;if(!timeUp&&first.some(f=>!f.ok))return startRedo()}
+  else second=Q.map((_,i)=>first[i].ok?null:snap(i));
+  done=true;clearInterval(timer);warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;$('banner').hidden=true;
+  let s1=0,s=0;const tp={},tp1={};
+  Q.forEach((x,i)=>{const c=$('q'+i),ok=first[i].ok||!!(second&&second[i].ok);
+    tp[x.t]=tp[x.t]||[0,0];tp1[x.t]=tp1[x.t]||[0,0];tp[x.t][1]++;tp1[x.t][1]++;if(first[i].ok){s1++;tp1[x.t][0]++}if(ok){s++;tp[x.t][0]++}
+    c.classList.remove('redo');c.classList.add('locked',ok?'right':'wrong');c.querySelectorAll('input').forEach(r=>r.disabled=true);if(x.f)c.querySelector('.hint').hidden=true;
+    if(!ok&&!x.f){const r=c.querySelector('input:checked');if(r)r.closest('.opt').classList.add('picked-wrong')}
+    const n=c.querySelector('.try1');if(n)n.textContent=n.textContent.replace(' Try again.','');
+    c.querySelector('.mark').textContent=ok?'✓':'✗';c.querySelector('.tag').textContent=T[x.t];
+    const b=$('s'+i);b.className=ok?'ok':'no';
+  });
+  const el=Math.round((Date.now()-started)/1000),used=LIMIT?Math.min(LIMIT,el):el;code=makeCode();
+  $('scoreTxt').textContent=`${s}/${Q.length}`;
+  $('scoreHead').textContent=who+': '+(timeUp?'Time’s up!':s1===Q.length?'Perfect on the first try!':s===Q.length?'All fixed!':s>s1?'Nice fixing!':'Good practice run');
+  $('scoreSub').textContent=(second?`First try: ${s1}/${Q.length}. After the second try: ${s}/${Q.length}. `:'')+`Time used: ${fmt(used)}. The answers are locked. The secret code is in the results email.`;
+  $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
+  lastData={who,s,s1,used:fmt(used),timeUp,tp:tp1,first,second,code,now:new Date()};
+  $('lock').hidden=false;$('showall').hidden=true;$('code').value='';$('codeMsg').textContent='';
+  saveTxt();sendMail();
+  $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function lockTxt(d,full){
+  const P=(v,n)=>String(v).padEnd(n),nm=t=>t==='-'?'(blank)':t,N=Q.length,W=2+Math.max(12,...d.first.map(f=>f.t.length),...(d.second||[]).map(f=>f?f.t.length:0)),K=2+Math.max(8,...Q.map(x=>keyTxt(x).length));
+  const cor=x=>full?P(keyTxt(x),K):'',ch=full?P('Correct',K):'',hd=t=>[t,'-'.repeat(t.length)];
+  const miss=Q.map((_,i)=>i).filter(i=>!d.first[i].ok);
+  return [document.title+' — Results','='.repeat(document.title.length+10),'',
+   'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
+   'First try:  '+d.s1+' / '+N+' ('+Math.round(d.s1/N*100)+'%)',...(d.second?['After redo: '+d.s+' / '+N+' ('+Math.round(d.s/N*100)+'%)']:[]),
+   'Time used:  '+d.used+(LIMIT?' of 40:00':'')+(d.timeUp?' (time ran out)':''),'',
+   ...(d.waiting?['The student is now redoing the missed problems. A second email with the secret code','comes after they resubmit.','']:full?['Secret code: '+d.code,'  How to read it: problem number, then the first try, then the second try.','  OK = right on the second try, ? = left blank, NS = no solution. The C number at the end is a check.','  Type it on the results page, or on the start page of this worksheet, to open the review.','']:[]),
+   ...(d.waiting?[]:[...hd('SECOND TRY: MISSED PROBLEMS ONLY'),
+   ...(!miss.length?['  Nothing was missed on the first try.']:!d.second?['  Time ran out on the first try, so there was no second try.']:['  '+P(' #',5)+P('First try',W)+P('Second try',W)+ch+'Result',
+     ...miss.map(i=>'  '+P((d.second[i].ok?' ':'x')+(i+1),5)+P(nm(d.first[i].t),W)+P(nm(d.second[i].t),W)+cor(Q[i])+(d.second[i].ok?'fixed':d.second[i].blank?'blank':'still wrong')),
+     '','  Still wrong: '+(miss.filter(i=>!d.second[i].ok).map(i=>i+1).join(', ')||'none')]),'']),
+   ...hd(d.waiting?'FIRST TRY':'ORIGINAL RESULT: FIRST TRY'),...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+P(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
+   '  '+P(' #',5)+P('Answer',W)+ch+'Result',...Q.map((x,i)=>{const f=d.first[i];return '  '+P((f.ok?' ':'x')+(i+1),5)+P(nm(f.t),W)+cor(x)+(f.ok?'correct':f.blank?'blank':'wrong')}),'',
+   '  Missed: '+(miss.map(i=>i+1).join(', ')||'none'),''].join('\r\n');
+}
+function openAll(){rv.forEach(f=>f());rv=[];document.querySelectorAll('.q.locked').forEach(c=>c.classList.add('open'))}
 const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
-form.addEventListener('change',e=>{const i=+e.target.name.slice(1);$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
-let left=2400,timer=null,done=false,started=0;
+form.addEventListener('change',e=>{const i=+e.target.name.slice(1);if(Q[i].f){setTimeout(()=>{if(!done&&!box(i).disabled)showHint(i)},350);return}$('s'+i).classList.remove('no');$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
+const LIMIT=2400;
+let left=LIMIT,timer=null,done=false,started=0;
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-function tick(){if(done)return;left=2400-Math.floor((Date.now()-started)/1000);clock.textContent=fmt(Math.max(left,0));clock.classList.toggle('low',left<=300);if(left<=0)grade(true)}
-let who='';
+function tick(){if(done)return;const el=Math.floor((Date.now()-started)/1000);if(!LIMIT){left=el;clock.textContent=fmt(el);return}left=LIMIT-el;clock.textContent=fmt(Math.max(left,0));clock.classList.toggle('low',left<=300);if(left<=0)grade(true)}
 document.addEventListener('visibilitychange',()=>{if(timer&&!done)tick()});
 window.addEventListener('focus',()=>{if(timer&&!done)tick()});
+let who='';
 $('go').addEventListener('click',()=>{who=$('name').value.trim();if(!who){$('nwarn').hidden=false;$('name').focus();return}$('nwarn').hidden=true;$('start').style.display='none';$('bar').classList.add('on');$('main').classList.add('on');started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0})});
 $('submit').addEventListener('click',()=>{
   if(done)return;
-  const miss=Q.map((_,i)=>i).filter(i=>pick(i)<0);
-  if(miss.length&&warn.dataset.ok!=='1'){warn.textContent=`${miss.length} problem${miss.length>1?'s':''} still blank (no penalty for guessing). Press Submit again to finish anyway.`;warn.hidden=false;warn.dataset.ok='1';$('q'+miss[0]).scrollIntoView({behavior:'smooth',block:'start'});return}
+  const bad=Q.map((_,i)=>i).filter(i=>active(i)&&unread(i));
+  if(bad.length&&warn.dataset.ok!=='1'){bad.forEach(showHint);warn.textContent=`The answer to problem ${bad.map(i=>i+1).join(', ')} can’t be read. Fix it, or press ${$('submit').textContent} again to finish anyway.`;warn.hidden=false;warn.dataset.ok='1';$('q'+bad[0]).scrollIntoView({behavior:'smooth',block:'start'});return}
+  const miss=Q.map((_,i)=>i).filter(i=>active(i)&&isBlank(i));
+  if(miss.length&&warn.dataset.ok!=='1'){warn.textContent=`${miss.length} problem${miss.length>1?'s':''} still blank (no penalty for guessing). Press ${$('submit').textContent} again to finish anyway.`;warn.hidden=false;warn.dataset.ok='1';$('q'+miss[0]).scrollIntoView({behavior:'smooth',block:'start'});return}
   grade(false);
 });
 function grade(timeUp){
-  done=true;clearInterval(timer);warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;
+  if(LOCK)return gradeLock(timeUp);
+  done=true;clearInterval(timer);rv=[];warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;
   let s=0;const tp={};
   Q.forEach((x,i)=>{
-    const card=$('q'+i),v=pick(i),labs=card.querySelectorAll('.opt'),ok=v===x.a;
+    const card=$('q'+i),v=pick(i),labs=card.querySelectorAll('.opt'),ok=isRight(i),blank=isBlank(i);
     tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(ok){s++;tp[x.t][0]++}
-    card.classList.add('locked',ok?'right':'wrong');card.querySelectorAll('input').forEach(r=>r.disabled=true);
-    labs[x.a].classList.add('correct');if(!ok&&v>=0)labs[v].classList.add('picked-wrong');
+    card.classList.add('locked',ok?'right':'wrong');card.querySelectorAll('input').forEach(r=>r.disabled=true);if(x.f)card.querySelector('.hint').hidden=true;
+    if(!x.f)rv.push(()=>labs[x.a].classList.add('correct'));if(!x.f&&!ok&&v>=0)labs[v].classList.add('picked-wrong');
     card.querySelector('.mark').textContent=ok?'✓':'✗';
     card.querySelector('.tag').textContent=T[x.t];
-    card.querySelector('.why').textContent=(ok?'Correct. ':v<0?`Left blank. Answer: (${L[x.a]}). `:`Answer: (${L[x.a]}). `)+x.why;
+    rv.push(()=>{card.querySelector('.why').textContent=(ok?'Correct. ':(blank?'Left blank. ':'')+(x.f?`Answer: ${readAns(x.f.v)==='none'?'no solution':(x.f.pre?x.f.pre+' ':'')+x.f.v}. `:`Answer: (${L[x.a]}). `))+x.why;});
     const b=$('s'+i);b.classList.remove('done');b.classList.add(ok?'ok':'no');
   });
-  const used=Math.min(2400,Math.round((Date.now()-started)/1000));
-  $('scoreTxt').textContent=`${s}/25`;
-  $('scoreHead').textContent=timeUp?'Time’s up!':s>=21?'Outstanding!':s>=17?'Excellent work!':s>=12?'Solid result':'Good practice run';
+  const used=LIMIT?Math.min(LIMIT,Math.round((Date.now()-started)/1000)):Math.round((Date.now()-started)/1000);
+  $('scoreTxt').textContent=`${s}/${Q.length}`;
+  $('scoreHead').textContent=timeUp?'Time’s up!':s>=.84*Q.length?'Outstanding!':s>=.68*Q.length?'Excellent work!':s>=.48*Q.length?'Solid result':'Good practice run';
   $('scoreSub').textContent=`Time used: ${fmt(used)}. Each problem below shows ✓ or ✗. Tap Show solution under a problem to see the answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
-  $('topics').innerHTML=Object.keys(T).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
-  const missed=Q.map((x,i)=>pick(i)===x.a?0:i+1).filter(Boolean);
-  lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>pick(i)),now:new Date()};
-  saveTxt();sendMail();
+  $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
+  const missed=Q.map((x,i)=>isRight(i)?0:i+1).filter(Boolean);
+  lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>({t:pickTxt(i),ok:isRight(i),blank:isBlank(i)})),now:new Date()};
+  openAll();saveTxt();sendMail();
   $('scoreHead').textContent=who+': '+$('scoreHead').textContent;
   $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 let lastData=null;
 function buildTxt(d,full){
-  const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/25*100);
-  const lines=['AMC 8 Mock Test 4 — Results','===========================','',
+  if(d.first)return lockTxt(d,full);
+  const W=Math.max(14,...d.picks.map(v=>v.t.length+2)),K=Math.max(10,...Q.map(x=>keyTxt(x).length+2));
+  const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/Q.length*100);
+  const lines=[document.title+' — Results','='.repeat(document.title.length+10),'',
    'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
-   'Score:      '+d.s+' / 25 ('+p+'%)','Time used:  '+d.used+' of 40:00'+(d.timeUp?' (time ran out)':''),'',
-   'Score by topic','--------------',...Object.keys(T).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
-   'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',14)+(full?pad('Correct',10):'')+'Result',
-   ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v===x.a?' ':'x')+(i+1),5)+pad(v<0?'-':L[v],14)+(full?pad(L[x.a],10):'')+(v===x.a?'correct':v<0?'blank':'wrong')}),'',
+   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time used:  '+d.used+(LIMIT?' of 40:00':'')+(d.timeUp?' (time ran out)':''),'',
+   'Score by topic','--------------',...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
+   'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',W)+(full?pad('Correct',K):'')+'Result',
+   ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v.ok?' ':'x')+(i+1),5)+pad(v.t,W)+(full?pad(keyTxt(x),K):'')+(v.ok?'correct':v.blank?'blank':'wrong')}),'',
    'Missed: '+(d.missed.length?d.missed.join(', '):'none'),''];
   return lines.join('\r\n');
 }
@@ -295,19 +449,19 @@ function saveTxt(){
   $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
 }
 $('save').addEventListener('click',saveTxt);
-let mailing=false;
-async function sendMail(){
-  const d=lastData;if(!d||mailing)return;mailing=true;
+let mailing=false,nextMail=null;
+async function sendMail(data){
+  const d=data&&data.who?data:lastData;if(!d)return;if(mailing){if(d!==mailing)nextMail=d;return}mailing=d;
   const n=$('mailNote'),b=$('remail');n.textContent='Emailing results…';b.hidden=true;
   try{
     const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${d.s}/25`,from_name:'AMC 8 Mock Tests',
-        Student:d.who,Score:`${d.s} / 25`,'Time used':d.used,Results:buildTxt(d,true)})});
+      body:JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${d.second?`${d.s1}/${Q.length}, then ${d.s}/${Q.length} after redo`:`${d.s}/${Q.length}${d.waiting?' on the first try':''}`}`,from_name:'Mock Tests',
+        Student:d.who,...(d.second?{'First try':`${d.s1} / ${Q.length}`,'After redo':`${d.s} / ${Q.length}`}:{Score:`${d.s} / ${Q.length}`}),'Time used':d.used,...(d.code?{'Secret code':d.code}:{}),Results:buildTxt(d,true)})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.success)throw new Error(j.message||('error '+r.status));
     n.textContent='Results were emailed to your teacher.';
   }catch(e){n.textContent='Couldn’t email the results. Your results file is still saved. ('+(navigator.onLine===false?'no internet connection':(e&&e.message)||'error')+')';b.hidden=false}
-  mailing=false;
+  mailing=false;if(nextMail){const q=nextMail;nextMail=null;sendMail(q)}
 }
 $('remail').addEventListener('click',sendMail);
 $('share').addEventListener('click',async()=>{
@@ -319,9 +473,9 @@ $('share').addEventListener('click',async()=>{
 form.addEventListener('click',e=>{const b=e.target.closest('.solbtn');if(b){e.preventDefault();b.closest('.q').classList.add('shown')}});
 $('showall').addEventListener('click',()=>{document.querySelectorAll('.q.locked').forEach(c=>c.classList.add('shown'))});
 $('retry').addEventListener('click',()=>{
-  form.reset();done=false;$('mailNote').textContent='';$('remail').hidden=true;left=2400;clock.textContent='40:00';clock.classList.remove('low');warn.dataset.ok='';
+  form.reset();done=false;code='';rv=[];phase=1;first=[];second=null;$('lock').hidden=true;$('banner').hidden=true;$('submit').textContent='Submit test';document.querySelectorAll('.try1,.tries').forEach(e=>e.remove());$('mailNote').textContent='';$('remail').hidden=true;left=LIMIT;clock.textContent=fmt(LIMIT);clock.classList.remove('low');warn.dataset.ok='';
   $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
-  Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
+  Q.forEach((_,i)=>{const c=$('q'+i);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelector('.why').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
   started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
 });
 }
