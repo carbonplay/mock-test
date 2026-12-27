@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PreAlgebra Worksheet P7: Removing Parentheses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: serious but friendly contest practice
+   IDEA: a contest booklet plus a bubble answer sheet, graded in red pen
+   PICTURE: the answer-sheet grid of bubbles + a live countdown clock; figures drawn per problem
+   COLOUR and TYPE: paper white, contest blue, red-pen accent; Lexend, Kalam for pen marks
+   LAYOUT: start card → sticky clock/answer-sheet bar → one column of problems → results */
+:root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0c1828);--paper:light-dark(#fff,#13233a);--grid:light-dark(#dfe8f4,#1d3150);--ink:light-dark(#13213a,#e6eef8);--muted:light-dark(#5a6b82,#9fb1c8);--blue:light-dark(#1c55b0,#82b2ff);--red:light-dark(#d62839,#ff6b78);--green:light-dark(#18864b,#5fd497);--line:light-dark(#c9d7ea,#2a4362)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px}
+button{font:inherit}
+.btn{min-height:48px;padding:0 28px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:var(--paper);font-weight:700;font-size:17px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:var(--paper);padding:28px 0 22px}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;opacity:.92}
+.start{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin:22px 0}
+.start h2{margin:0 0 8px;font-size:22px}
+.start ul{margin:0 0 16px;padding-left:20px}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.nm{display:block;font-weight:600;margin:0 0 14px}
+.nm input{display:block;width:100%;max-width:360px;margin-top:6px;min-height:48px;padding:0 14px;font:16px Lexend,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.nm input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+<header><div class="wrap">
+  <h1>PreAlgebra Worksheet P7: Removing Parentheses</h1>
+  <p>10 problems · 20 minutes · removing parentheses in expressions and equations</p>
+</div></header>
+<div class="wrap">
+  <section class="start" id="start">
+    <h2>Before you begin</h2>
+    <ul>
+      <li>Every problem has parentheses to remove. Multiply each term inside by the number in front. A minus sign in front changes every sign inside.</li>
+      <li>Problems 1, 2, 4, 6 and 8 ask you to simplify an expression. Choose the one correct answer, A–D.</li>
+      <li>Problems 3, 5, 7, 9 and 10 are equations. Type your answer in the box. You can type a whole number, a fraction like −7/4, or a decimal.</li>
+      <li>Every correct answer is worth 1 point. Problems get harder as you go.</li>
+      <li>Show your steps on scratch paper. No calculators.</li>
+      <li>The clock starts when you press Start and counts down from 20 minutes. When time runs out, the worksheet is sent automatically. If you redo problems, you get a new, shorter time limit.</li>
+      <li>You get two tries. After you submit, the page marks which problems are wrong. Redo them and press Resubmit. Then tap Expand under a problem to see both tries, the answer and how to solve it.</li>
+    </ul>
+    <label class="nm" for="name">Student name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
+    <div class="actions"><button class="btn" id="go" type="button">Start the 20-minute test</button><p class="warn" id="nwarn" hidden>Please enter your name to start.</p></div>
+    <p class="note">All problems are original practice problems.</p>
+  </section>
+</div>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:none}
+.bar.on{display:block}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding-block:8px}
+.clock{font:700 26px/1 Lexend,sans-serif;font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+.clock.low{color:var(--red)}
+.sheet{flex:1;display:flex;flex-wrap:wrap;gap:4px}
+.sheet a{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none}
+.sheet a.done{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.sheet a.ok{background:var(--green);border-color:var(--green);color:var(--paper)}
+.sheet a.no{background:var(--red);border-color:var(--red);color:var(--paper)}
+@media(max-width:600px){.sheet a{width:22px;height:22px;font-size:10px}.clock{font-size:20px}}
+</style>
+<div class="bar" id="bar"><div class="wrap">
+  <span class="clock" id="clock">20:00</span>
+  <nav class="sheet" id="sheet" aria-label="Answer sheet"></nav>
+</div></div>
+
+<style>
+.result{display:none;margin:22px 0 0;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:22px}
+.result.show{display:block}
+.rtop{display:flex;align-items:center;gap:22px}
+.ring{flex:none;width:136px;height:136px;position:relative}
+.ring svg{width:100%;height:100%}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 36px/1 Kalam,cursive;color:var(--red)}
+.result h2{font-size:24px;margin:0 0 4px}
+.result p{margin:0 0 10px;color:var(--muted)}
+.topics{display:grid;gap:8px;margin:18px 0 16px}
+.trow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.tbar{height:12px;border-radius:6px;background:var(--grid);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--blue)}
+.trow span:last-child{text-align:right;font-weight:600;white-space:nowrap}
+@media(max-width:520px){.rtop{flex-direction:column;text-align:center}.trow{grid-template-columns:minmax(0,1fr) 3.5em}.tbar{grid-column:1/-1;order:3}}
+</style>
+<div class="wrap">
+  <section class="result" id="result" aria-live="polite">
+    <div class="rtop">
+      <div class="ring"><svg viewBox="0 0 130 130"><path d="M65 10c32 0 56 22 56 54s-24 56-58 55C31 118 9 94 10 63 11 35 33 13 70 12" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/></svg><b id="scoreTxt">0</b></div>
+      <div>
+        <h2 id="scoreHead">Results</h2>
+        <p id="scoreSub"></p>
+      </div>
+    </div>
+    <div class="topics" id="topics"></div>
+    <div class="actions">
+      <button class="btn" id="share" type="button">Share (copy results)</button>
+      <button class="btn ghost" id="save" type="button">Save results again</button>
+      <button class="btn ghost" id="showall" type="button">Expand all</button>
+      <button class="btn ghost" id="retry" type="button">Retake the test</button>
+    </div>
+        <p class="note" id="saveNote"></p>
+    <p class="note" id="mailNote"></p>
+    <button class="btn ghost" id="remail" type="button" hidden>Try emailing results again</button>
+  </section>
+</div>
+
+<style>
+main{padding:20px 0 40px;display:none}
+main.on{display:block}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px;position:relative;scroll-margin-top:70px}
+.q.right{box-shadow:0 0 0 2px var(--green) inset}
+.q.wrong{box-shadow:0 0 0 2px var(--red) inset}
+.qh{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:var(--paper);display:grid;place-items:center;font-weight:700}
+.qt{font-size:17px;margin:4px 0 6px}
+.tag{font-size:12px;color:var(--muted)}
+.fig{display:block;width:220px;max-width:100%;height:auto;margin:12px auto 4px;color:var(--ink)}
+.fig text{font:600 12px Lexend,sans-serif;fill:currentColor}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:12px}
+.opt{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--blue);flex:none;margin:0}
+.opt>span{white-space:normal;overflow-wrap:break-word;min-width:0;line-height:1.35}
+.opt .fr{white-space:nowrap}
+.opts.mid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.opts.long{grid-template-columns:1fr}
+.opts.fit .opt>span{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15;margin:0 2px}.fr>span+span{border-top:1.5px solid currentColor}
+.opt:has(input:checked){border-color:var(--blue);background:light-dark(#e8f0fc,#1a3354)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.locked.shown .opt.correct{border-color:var(--green);background:light-dark(#e5f6ec,#123a26)}
+.locked .opt.picked-wrong{border-color:var(--red);background:light-dark(#fde8ea,#3d1a20)}
+.fill{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.fill label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;white-space:nowrap}
+.fill input{width:9.5em;min-height:48px;padding:0 12px;font:600 18px Lexend,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px}
+.fill input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.key{width:44px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--blue);font:700 20px Lexend,sans-serif;cursor:pointer}
+.key:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.hint{flex-basis:100%;margin:0;font-size:14px;color:var(--red)}
+.right .fill input{border-color:var(--green);opacity:1}.wrong .fill input{border-color:var(--red);opacity:1}
+.locked .key{display:none}
+.right .qt::before,.wrong .qt::before,.redo .qt::before{content:'';float:right;width:24px;height:26px}
+@media(max-width:600px){.q,.banner{scroll-margin-top:104px}}
+.result{scroll-margin-top:104px}
+.q.redo{box-shadow:0 0 0 2px var(--red) inset}
+.redo .mark{color:var(--red)}
+.redo .opt.picked-wrong{border-color:var(--red);background:light-dark(#fde8ea,#3d1a20);opacity:.7;cursor:default}
+.try1{margin:12px 0 0;font-size:15px;font-weight:600;color:var(--red)}
+.tries{margin:12px 0 0;display:grid;gap:4px;font-weight:600;font-size:15px}
+.tries .bad{color:var(--red)}.tries .good{color:var(--green)}
+.banner{background:var(--paper);border:2px solid var(--red);border-radius:16px;padding:18px;margin:0 0 16px;scroll-margin-top:70px}
+.banner h2{margin:0 0 6px;font-size:22px}.banner p{margin:0}
+.mark{position:absolute;top:10px;right:16px;font:700 30px/1 Kalam,cursive}
+.right .mark{color:var(--green)}.wrong .mark{color:var(--red)}
+.why{display:none;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:light-dark(#f2f6fc,#0f1e33);border-left:4px solid var(--blue);font-size:15px}
+.locked.shown .why{display:block}
+.solbtn{display:none;margin-top:12px;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);font:600 15px Lexend,system-ui,sans-serif;cursor:pointer}
+.locked.open .solbtn{display:flex;align-items:center}
+.locked:not(.shown) .tries{display:none}
+.solbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.warn{color:var(--red);font-weight:600;margin:0}
+</style>
+<main class="wrap" id="main">
+  <section class="banner" id="banner" hidden aria-live="polite"><h2 id="bannerHead"></h2><p id="bannerTxt"></p><p class="note" id="bannerMail"></p></section>
+  <form id="quiz" novalidate></form>
+  <div class="actions">
+    <button class="btn" id="submit" type="button">Submit test</button>
+    <p class="warn" id="warn" hidden></p>
+  </div>
+</main>
+
+<script>
+{
+const S='stroke="currentColor" stroke-width="1.8" fill="none"';
+const DS='stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" fill="none"';
+const SH='fill="var(--blue)" fill-opacity=".25"';
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const T={"S": "Simplifying expressions", "E": "Solving equations"};
+const Q=[
+{t:"S",q:"Simplify:<br><span style='white-space:nowrap'>−6(2m − 9)</span>",o:["<span style='white-space:nowrap'>−12m − 54</span>", "<span style='white-space:nowrap'>12m + 54</span>", "<span style='white-space:nowrap'>−12m + 54</span>", "<span style='white-space:nowrap'>−12m − 9</span>"],a:2,why:"Multiply both terms inside by −6: −6(2m − 9) = −12m + 54. A negative times a negative is positive."},
+{t:"S",q:"Simplify:<br><span style='white-space:nowrap'>9r + 9 − (5r + 8)</span>",o:["<span style='white-space:nowrap'>4r + 17</span>", "<span style='white-space:nowrap'>14r + 17</span>", "<span style='white-space:nowrap'>14r + 1</span>", "<span style='white-space:nowrap'>4r + 1</span>"],a:3,why:"The minus sign in front of the parentheses changes every sign inside: −(5r + 8) = −5r − 8. So the expression is 9r + 9 − 5r − 8 = 4r + 1."},
+{t:"E",q:"Solve for b:<br><span style='white-space:nowrap'>−3(b − 3)</span> <span style='white-space:nowrap'>= 3</span>",f:{pre:"b =",v:"2"},why:"Multiply both terms inside by −3: −3(b − 3) = −3b + 9. Now the equation is −3b + 9 = 3. Subtract 9 from both sides: −3b = −6. Divide by −3: b = 2."},
+{t:"S",q:"Simplify:<br><span style='white-space:nowrap'>12 − 4(2h − 6)</span>",o:["<span style='white-space:nowrap'>−8h − 12</span>", "<span style='white-space:nowrap'>−8h + 6</span>", "<span style='white-space:nowrap'>16h − 48</span>", "<span style='white-space:nowrap'>−8h + 36</span>"],a:3,why:"Multiply both terms inside by −4: −4(2h − 6) = −8h + 24. Then add the 12: −8h + 36. (Don’t start with 12 − 4. The 4 belongs to the parentheses.)"},
+{t:"E",q:"Solve for x:<br><span style='white-space:nowrap'>9x − 7 − (−4 + 7x)</span> <span style='white-space:nowrap'>= −7</span>",f:{pre:"x =",v:"−2"},why:"The minus sign in front of the parentheses changes every sign inside: −(−4 + 7x) = 4 − 7x. Now the equation is 2x − 3 = −7. Add 3 to both sides: 2x = −4. Divide by 2: x = −2."},
+{t:"S",q:"Simplify:<br><span style='white-space:nowrap'>4(4a + 4) − 5(a − 2)</span>",o:["<span style='white-space:nowrap'>11a + 6</span>", "<span style='white-space:nowrap'>11a + 26</span>", "<span style='white-space:nowrap'>11a + 18</span>", "<span style='white-space:nowrap'>21a + 26</span>"],a:1,why:"Multiply both terms inside by 4: 4(4a + 4) = 16a + 16. Multiply both terms inside by −5: −5(a − 2) = −5a + 10. Combine like terms: 11a + 26."},
+{t:"E",q:"Solve for c:<br><span style='white-space:nowrap'>5(4c + 3) − 5(c − 4)</span> <span style='white-space:nowrap'>= −25</span>",f:{pre:"c =",v:"−4"},why:"Multiply both terms inside by 5: 5(4c + 3) = 20c + 15. Multiply both terms inside by −5: −5(c − 4) = −5c + 20. Now the equation is 15c + 35 = −25. Subtract 35 from both sides: 15c = −60. Divide by 15: c = −4."},
+{t:"S",q:"Simplify:<br><span style='white-space:nowrap'>5v − [7 − 2(v − 4)]</span>",o:["<span style='white-space:nowrap'>3v + 15</span>", "<span style='white-space:nowrap'>7v − 15</span>", "<span style='white-space:nowrap'>7v + 15</span>", "<span style='white-space:nowrap'>3v − 15</span>"],a:1,why:"Work from the inside out. Multiply both terms inside by −2: −2(v − 4) = −2v + 8. The brackets become [−2v + 15]. The minus sign in front of the brackets changes every sign inside: 5v + 2v − 15 = 7v − 15."},
+{t:"E",q:"Solve for y:<br><span style='white-space:nowrap'>2(4y − 3) − (5y − 9)</span> <span style='white-space:nowrap'>= −3(y + 5)</span>",f:{pre:"y =",v:"−3"},why:"Left side: Multiply both terms inside by 2: 2(4y − 3) = 8y − 6. The minus sign in front of the parentheses changes every sign inside: −(5y − 9) = −5y + 9. Right side: Multiply both terms inside by −3: −3(y + 5) = −3y − 15. Now the equation is 3y + 3 = −3y − 15. Collect the y terms on one side and the numbers on the other: 6y = −18. Divide by 6: y = −3."},
+{t:"E",q:"Solve for p:<br><span style='white-space:nowrap'>3(p + 1) − 2(−2 + 2p)</span> <span style='white-space:nowrap'>= −3 − 3(3p + 4)</span>",f:{pre:"p =",v:"−11/4"},why:"Left side: Multiply both terms inside by 3: 3(p + 1) = 3p + 3. Multiply both terms inside by −2: −2(−2 + 2p) = 4 − 4p. Right side: Multiply both terms inside by −3: −3(3p + 4) = −9p − 12. Now the equation is −p + 7 = −9p − 15. Collect the p terms on one side and the numbers on the other: 8p = −22. Divide by 8: p = −11/4."}
+];
+globalThis.__key=Q.map(x=>x.f?x.f.v:x.a);
+const L='ABCDE',$=id=>document.getElementById(id);
+const form=$('quiz'),sheet=$('sheet'),warn=$('warn'),clock=$('clock');
+form.innerHTML=Q.map((x,i)=>`<fieldset class="q" id="q${i}" style="margin-inline:0"><legend style="position:absolute;left:-9999px">Problem ${i+1}</legend><span class="mark" aria-hidden="true"></span>
+<div class="qh"><span class="num">${i+1}</span><div style="flex:1"><p class="qt">${x.q}</p>${x.fig||''}
+${x.f?`<div class="fill"><label>${x.f.pre||'Answer:'} <input type="text" name="q${i}" aria-label="Answer to problem ${i+1}" maxlength="30" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label><button type="button" class="key" data-k="−" aria-label="Type a minus sign">−</button><button type="button" class="key" data-k="/" aria-label="Type a fraction bar">/</button><p class="hint" hidden></p></div>`:`<div class="opts">${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span><b>(${L[j]})</b> ${o}</span></label>`).join('')}</div>`}
+<span class="tag"></span><button type="button" class="solbtn" aria-expanded="false">Expand ▾</button><p class="why"></p></div></div></fieldset>`).join('');
+function fitOpts(){if(!form.offsetWidth)return;form.querySelectorAll('.opts').forEach(o=>{for(const c of ['short','mid','long']){o.classList.remove('short','mid','long');o.classList.add(c,'fit');const ok=[...o.querySelectorAll('.opt')].every(l=>l.scrollWidth<=l.clientWidth+1&&[...l.children].every(k=>k.scrollWidth<=k.clientWidth+1));if(ok)break;o.classList.remove('fit');if(c==='long')break}})}
+{let w=-1;new ResizeObserver(()=>{if(form.offsetWidth!==w){w=form.offsetWidth;fitOpts()}}).observe(form)}
+sheet.innerHTML=Q.map((_,i)=>`<a href="#q${i}" id="s${i}">${i+1}</a>`).join('');
+const HINT='Type a number, such as −3, 2.5 or 7/4, or type: no solution';
+/* reads what was typed: a number, 'none' for no solution, or null if it can't be read */
+function readAns(t){
+  t=String(t).toLowerCase().replace(/[−–—‒]/g,'-').replace(/[⁄∕÷]/g,'/').replace(/^.*=/,'').replace(/[()]/g,'').replace(/\s+/g,' ').trim().replace(/\.$/,'');
+  if(/^(there is |it has |has )?(no|none|no sol|no solutions?|∅)$/.test(t))return 'none';
+  t=t.replace(/ ?\/ ?/g,'/').replace(/^([+-]) /,'$1');
+  let m;
+  if(m=/^([+-]?)(\d+) (\d+)\/(\d+)$/.exec(t))return +m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):null;
+  if(m=/^([+-]?\d+)\/([+-]?\d+)$/.exec(t))return +m[2]?m[1]/m[2]:null;
+  return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)?+t:null;
+}
+const box=i=>form.querySelector(`.fill input[name=q${i}]`);
+const isBlank=i=>Q[i].f?!box(i).value.trim():pick(i)<0;
+const isRight=i=>{if(!Q[i].f)return pick(i)===Q[i].a;if(isBlank(i))return false;const a=readAns(box(i).value),b=readAns(Q[i].f.v);return a!==null&&(a===b||(typeof a==='number'&&typeof b==='number'&&Math.abs(a-b)<1e-9))};
+const keyTxt=x=>x.f?(readAns(x.f.v)==='none'?'No solution':x.f.v):L[x.a];
+const pickTxt=i=>isBlank(i)?'-':Q[i].f?box(i).value.trim().replace(/\s+/g,' '):L[pick(i)];
+const unread=i=>Q[i].f&&!isBlank(i)&&readAns(box(i).value)===null;
+const showHint=i=>{const h=$('q'+i).querySelector('.hint');h.textContent=HINT;h.hidden=!unread(i)};
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('input',e=>{if(!e.target.closest('.fill'))return;const i=+e.target.name.slice(1);$('s'+i).classList.toggle('done',!isBlank(i));if(phase===2)$('s'+i).classList.toggle('no',isBlank(i));if(!unread(i))showHint(i);warn.hidden=true;warn.dataset.ok=''});
+form.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.closest('.fill input'))return;e.preventDefault();const i=+e.target.name.slice(1),n=$('q'+(i+1));showHint(i);e.target.blur();if(!unread(i)&&n){n.scrollIntoView({behavior:'smooth',block:'start'});if(Q[i+1].f)box(i+1).focus({preventScroll:true})}});
+form.addEventListener('pointerdown',e=>{if(e.target.closest('.key'))e.preventDefault()});
+form.addEventListener('click',e=>{const k=e.target.closest('.key');if(!k)return;const b=k.closest('.fill').querySelector('input');if(b.disabled)return;const a=b.selectionStart??b.value.length,z=b.selectionEnd??a;b.setRangeText(k.dataset.k,a,z,'end');b.focus();b.dispatchEvent(new Event('input',{bubbles:true}))});
+/* TWO tries: the first submit only marks what is wrong and sends email 1. The student redoes those
+   problems and resubmits, which sends email 2 with both tries. Only then can each problem be expanded to
+   show both tries, the answer and the explanation. A perfect first try, or running out of time, ends the
+   test at once with one email. */
+const TWO=true;
+let phase=1,first=[],second=null,rv=[];
+const active=i=>phase===1||!first[i].ok;
+const snap=i=>({t:pickTxt(i),ok:isRight(i),blank:isBlank(i)});
+const minus=v=>String(v).toUpperCase().replace(/[−–—‒]/g,'-').replace(/[⁄∕÷]/g,'/');
+const said=t=>t==='-'?'left blank':t;
+/* fills in both tries, the answer and the explanation; each problem stays closed until Expand is tapped */
+function review(w){
+  Q.forEach((x,i)=>{const c=$('q'+i),labs=c.querySelectorAll('.opt'),r=w[i];
+    c.classList.add('locked','open');if(!x.f)labs[x.a].classList.add('correct');
+    const old=c.querySelector('.try1');if(old)old.remove();
+    const why=c.querySelector('.why');why.textContent=`Answer: ${ansTxt(x)}. `+x.why;
+    if(!r)return;
+    const d=document.createElement('div');d.className='tries';
+    const row=(n,t,ok)=>{const e=document.createElement('span');e.className=ok?'good':'bad';e.textContent=`${n}: ${t}${ok?' ✓':ok===false?' ✗':''}`;d.append(e)};
+    row('First try',r.a||'wrong',false);
+    if(r.b===null)row('Second try','none, time ran out');else if(r.b===undefined)row('Second try','see the results email');else row('Second try',r.b==='OK'?'right':r.b||'wrong',r.b==='OK');
+    why.before(d);
+    if(!x.f)[r.a,r.b].forEach(t=>{const j=L.indexOf(t);if(t&&t.length===1&&j>=0&&labs[j])labs[j].classList.add('picked-wrong')});
+  });
+}
+const ansTxt=x=>x.f?(readAns(x.f.v)==='none'?'no solution':(x.f.pre?x.f.pre+' ':'')+x.f.v):`(${L[x.a]})`;
+window.addEventListener('beforeunload',e=>{if(TWO&&phase===2&&!done)e.preventDefault()});
+function startRedo(){
+  used1=spent();lim=LIMIT?redoTime(first.filter(f=>!f.ok).length):0;started=Date.now();phase=2;const w=[];
+  Q.forEach((x,i)=>{const c=$('q'+i),f=first[i],b=$('s'+i);b.classList.remove('done');b.classList.add(f.ok?'ok':'no');c.querySelector('.mark').textContent=f.ok?'✓':'✗';
+    if(f.ok){c.classList.add('locked','right');c.querySelectorAll('input').forEach(r=>r.disabled=true);return}
+    w.push(i+1);c.classList.add('redo');
+    const n=document.createElement('p');n.className='try1';n.textContent=(f.blank?'First try: left blank.':`First try: ${f.t} is not right.`)+' Try again.';
+    c.querySelector('.opts,.fill').before(n);
+    if(x.f){box(i).value='';c.querySelector('.hint').hidden=true}else{const r=c.querySelector('input:checked');if(r){r.checked=false;r.disabled=true;r.closest('.opt').classList.add('picked-wrong')}}
+  });
+  warn.hidden=true;warn.dataset.ok='';$('submit').textContent='Resubmit';
+  $('bannerHead').textContent=w.length===1?`Problem ${w[0]} is wrong`:`${w.length} problems are wrong: ${w.join(', ')}`;
+  $('bannerTxt').textContent=`Redo ${w.length===1?'it':'them'}, then press Resubmit at the bottom. This is your last try.${LIMIT?` You have a new time limit of ${fmt(lim)}.`:''} Keep this page open until you resubmit.`;
+  const tp={};Q.forEach((x,i)=>{tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(first[i].ok)tp[x.t][0]++});
+  const n1=first.filter(f=>f.ok).length;
+  sendMail({who,s:n1,s1:n1,used:fmt(used1),timeUp:false,tp,first,second:null,waiting:true,now:new Date()});
+  tick();
+  $('banner').hidden=false;$('banner').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function gradeTwo(timeUp){
+  if(phase===1){first=Q.map((_,i)=>snap(i));second=null;if(!timeUp&&first.some(f=>!f.ok))return startRedo()}
+  else second=Q.map((_,i)=>first[i].ok?null:snap(i));
+  done=true;clearInterval(timer);warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;$('banner').hidden=true;
+  let s1=0,s=0;const tp={},tp1={};
+  Q.forEach((x,i)=>{const c=$('q'+i),ok=first[i].ok||!!(second&&second[i].ok);
+    tp[x.t]=tp[x.t]||[0,0];tp1[x.t]=tp1[x.t]||[0,0];tp[x.t][1]++;tp1[x.t][1]++;if(first[i].ok){s1++;tp1[x.t][0]++}if(ok){s++;tp[x.t][0]++}
+    c.classList.remove('redo');c.classList.add('locked',ok?'right':'wrong');c.querySelectorAll('input').forEach(r=>r.disabled=true);if(x.f)c.querySelector('.hint').hidden=true;
+    if(!ok&&!x.f){const r=c.querySelector('input:checked');if(r)r.closest('.opt').classList.add('picked-wrong')}
+    const n=c.querySelector('.try1');if(n)n.textContent=n.textContent.replace(' Try again.','');
+    c.querySelector('.mark').textContent=ok?'✓':'✗';c.querySelector('.tag').textContent=T[x.t];
+    const b=$('s'+i);b.className=ok?'ok':'no';
+  });
+  const now=spent(),used=second?`${fmt(used1)} on the first try, ${fmt(now)} on the second`:fmt(now);
+  $('scoreTxt').textContent=`${s}/${Q.length}`;
+  $('scoreHead').textContent=who+': '+(timeUp?'Time’s up!':s1===Q.length?'Perfect on the first try!':s===Q.length?'All fixed!':s>s1?'Nice fixing!':'Good practice run');
+  $('scoreSub').textContent=(second?`First try: ${s1}/${Q.length}. After the second try: ${s}/${Q.length}. `:'')+`Time used: ${used}. Tap Expand under a problem to see ${second?'both tries, ':''}the answer and how to solve it.`;
+  $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
+  lastData={who,s,s1,used,lim2:second&&LIMIT?fmt(lim):'',used1:fmt(second?used1:now),used2:second?fmt(now):'',timeUp,tp:tp1,first,second,now:new Date()};
+  const w={};first.forEach((f,i)=>{if(!f.ok)w[i]={a:said(f.t),b:second?(second[i].ok?'OK':said(second[i].t)):null}});review(w);
+  sendMail();setTimeout(saveTxt,1200);
+  $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function twoTxt(d,full){
+  const P=(v,n)=>String(v).padEnd(n),nm=t=>t==='-'?'(blank)':t,N=Q.length,W=2+Math.max(12,...d.first.map(f=>f.t.length),...(d.second||[]).map(f=>f?f.t.length:0)),K=2+Math.max(8,...Q.map(x=>keyTxt(x).length));
+  const cor=x=>full?P(keyTxt(x),K):'',ch=full?P('Correct',K):'',hd=t=>[t,'-'.repeat(t.length)];
+  const miss=Q.map((_,i)=>i).filter(i=>!d.first[i].ok);
+  return [document.title+' — Results','='.repeat(document.title.length+10),'',
+   'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
+   'First try:  '+d.s1+' / '+N+' ('+Math.round(d.s1/N*100)+'%)',...(d.second?['After redo: '+d.s+' / '+N+' ('+Math.round(d.s/N*100)+'%)']:[]),
+   ...(d.second?['Time, first try:  '+d.used1+(LIMIT?' of 20:00':''),'Time, second try: '+d.used2+(LIMIT?' of '+d.lim2:'')+(d.timeUp?' (time ran out)':'')]
+     :['Time used:  '+d.used+(LIMIT?' of 20:00':'')+(d.timeUp?' (time ran out)':'')]),'',
+   ...(d.waiting?['The student is now redoing the missed problems. The next email comes after that.','']:[]),
+   ...(d.waiting?[]:[...hd('SECOND TRY: MISSED PROBLEMS ONLY'),
+   ...(!miss.length?['  Nothing was missed on the first try.']:!d.second?['  Time ran out on the first try, so there was no second try.']:['  '+P(' #',5)+P('First try',W)+P('Second try',W)+ch+'Result',
+     ...miss.map(i=>'  '+P((d.second[i].ok?' ':'x')+(i+1),5)+P(nm(d.first[i].t),W)+P(nm(d.second[i].t),W)+cor(Q[i])+(d.second[i].ok?'fixed':d.second[i].blank?'blank':'still wrong')),
+     '','  Still wrong: '+(miss.filter(i=>!d.second[i].ok).map(i=>i+1).join(', ')||'none')]),'']),
+   ...hd(d.waiting?'FIRST TRY':'ORIGINAL RESULT: FIRST TRY'),...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+P(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
+   '  '+P(' #',5)+P('Answer',W)+ch+'Result',...Q.map((x,i)=>{const f=d.first[i];return '  '+P((f.ok?' ':'x')+(i+1),5)+P(nm(f.t),W)+cor(x)+(f.ok?'correct':f.blank?'blank':'wrong')}),'',
+   '  Missed: '+(miss.map(i=>i+1).join(', ')||'none'),''].join('\r\n');
+}
+function openAll(){rv.forEach(f=>f());rv=[];document.querySelectorAll('.q.locked').forEach(c=>c.classList.add('open'))}
+const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?+r.value:-1};
+form.addEventListener('change',e=>{const i=+e.target.name.slice(1);if(Q[i].f){setTimeout(()=>{if(!done&&!box(i).disabled)showHint(i)},350);return}$('s'+i).classList.remove('no');$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
+const LIMIT=1200;
+let left=LIMIT,timer=null,done=false,started=0;
+/* lim: the time limit of the try that is running now. The second try gets a fresh one:
+   wrong / total x 3 x the original time, but never more than half of the original. */
+let lim=LIMIT,used1=0;
+const redoTime=wrong=>Math.round(Math.min(LIMIT/2,LIMIT*3*wrong/Q.length));
+const spent=()=>{const el=Math.round((Date.now()-started)/1000);return lim?Math.min(lim,el):el};
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function tick(){if(done)return;const el=Math.floor((Date.now()-started)/1000);if(!LIMIT){left=el;clock.textContent=fmt(el);return}left=lim-el;clock.textContent=fmt(Math.max(left,0));clock.classList.toggle('low',left<=(lim<LIMIT?60:300));if(left<=0)grade(true)}
+document.addEventListener('visibilitychange',()=>{if(timer&&!done)tick()});
+window.addEventListener('focus',()=>{if(timer&&!done)tick()});
+let who='';
+$('go').addEventListener('click',()=>{who=$('name').value.trim();if(!who){$('nwarn').hidden=false;$('name').focus();return}$('nwarn').hidden=true;$('start').style.display='none';$('bar').classList.add('on');$('main').classList.add('on');started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0})});
+$('submit').addEventListener('click',()=>{
+  if(done)return;
+  const bad=Q.map((_,i)=>i).filter(i=>active(i)&&unread(i));
+  if(bad.length&&warn.dataset.ok!=='1'){bad.forEach(showHint);warn.textContent=`The answer to problem ${bad.map(i=>i+1).join(', ')} can’t be read. Fix it, or press ${$('submit').textContent} again to finish anyway.`;warn.hidden=false;warn.dataset.ok='1';$('q'+bad[0]).scrollIntoView({behavior:'smooth',block:'start'});return}
+  const miss=Q.map((_,i)=>i).filter(i=>active(i)&&isBlank(i));
+  if(miss.length&&warn.dataset.ok!=='1'){warn.textContent=`${miss.length} problem${miss.length>1?'s':''} still blank (no penalty for guessing). Press ${$('submit').textContent} again to finish anyway.`;warn.hidden=false;warn.dataset.ok='1';$('q'+miss[0]).scrollIntoView({behavior:'smooth',block:'start'});return}
+  grade(false);
+});
+function grade(timeUp){
+  if(TWO)return gradeTwo(timeUp);
+  done=true;clearInterval(timer);rv=[];warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;
+  let s=0;const tp={};
+  Q.forEach((x,i)=>{
+    const card=$('q'+i),v=pick(i),labs=card.querySelectorAll('.opt'),ok=isRight(i),blank=isBlank(i);
+    tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(ok){s++;tp[x.t][0]++}
+    card.classList.add('locked',ok?'right':'wrong');card.querySelectorAll('input').forEach(r=>r.disabled=true);if(x.f)card.querySelector('.hint').hidden=true;
+    if(!x.f)rv.push(()=>labs[x.a].classList.add('correct'));if(!x.f&&!ok&&v>=0)labs[v].classList.add('picked-wrong');
+    card.querySelector('.mark').textContent=ok?'✓':'✗';
+    card.querySelector('.tag').textContent=T[x.t];
+    rv.push(()=>{card.querySelector('.why').textContent=(ok?'Correct. ':(blank?'Left blank. ':'')+(x.f?`Answer: ${readAns(x.f.v)==='none'?'no solution':(x.f.pre?x.f.pre+' ':'')+x.f.v}. `:`Answer: (${L[x.a]}). `))+x.why;});
+    const b=$('s'+i);b.classList.remove('done');b.classList.add(ok?'ok':'no');
+  });
+  const used=spent();
+  $('scoreTxt').textContent=`${s}/${Q.length}`;
+  $('scoreHead').textContent=timeUp?'Time’s up!':s>=.84*Q.length?'Outstanding!':s>=.68*Q.length?'Excellent work!':s>=.48*Q.length?'Solid result':'Good practice run';
+  $('scoreSub').textContent=`Time used: ${fmt(used)}. Each problem below shows ✓ or ✗. Tap Expand under a problem to see the answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
+  $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
+  const missed=Q.map((x,i)=>isRight(i)?0:i+1).filter(Boolean);
+  lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>({t:pickTxt(i),ok:isRight(i),blank:isBlank(i)})),now:new Date()};
+  openAll();sendMail();setTimeout(saveTxt,1200);
+  $('scoreHead').textContent=who+': '+$('scoreHead').textContent;
+  $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+let lastData=null;
+function buildTxt(d,full){
+  if(d.first)return twoTxt(d,full);
+  const W=Math.max(14,...d.picks.map(v=>v.t.length+2)),K=Math.max(10,...Q.map(x=>keyTxt(x).length+2));
+  const pad=(v,n)=>String(v).padEnd(n),p=Math.round(d.s/Q.length*100);
+  const lines=[document.title+' — Results','='.repeat(document.title.length+10),'',
+   'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
+   'Score:      '+d.s+' / '+Q.length+' ('+p+'%)','Time used:  '+d.used+(LIMIT?' of 20:00':'')+(d.timeUp?' (time ran out)':''),'',
+   'Score by topic','--------------',...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+pad(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
+   'Problem by problem','------------------','  '+pad(' #',5)+pad('Your answer',W)+(full?pad('Correct',K):'')+'Result',
+   ...Q.map((x,i)=>{const v=d.picks[i];return '  '+pad((v.ok?' ':'x')+(i+1),5)+pad(v.t,W)+(full?pad(keyTxt(x),K):'')+(v.ok?'correct':v.blank?'blank':'wrong')}),'',
+   'Missed: '+(d.missed.length?d.missed.join(', '):'none'),''];
+  return lines.join('\r\n');
+}
+function saveTxt(){
+  const d=lastData;if(!d)return;
+  const t=d.now,p2=n=>String(n).padStart(2,'0'),nm=d.who.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'student';
+  const fname=`TestPreAlg_WorksheetP7_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([buildTxt(d)],{type:'text/plain'}));a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
+}
+$('save').addEventListener('click',saveTxt);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function post(body){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);
+  try{
+    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',keepalive:true,signal:ac.signal,headers:{'Content-Type':'application/json','Accept':'application/json'},body});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.success){const e=new Error((j.message||(j.body&&j.body.message)||'error')+' ['+r.status+']');e.status=r.status;throw e}
+  }finally{clearTimeout(t)}
+}
+/* each email is sent on its own, so a slow first email never holds up the second */
+async function sendMail(data){
+  const d=data&&data.who?data:lastData;if(!d||d.sending)return;d.sending=true;
+  const n=$(d.waiting?'bannerMail':'mailNote'),b=$('remail');n.textContent='Emailing results…';if(!d.waiting)b.hidden=true;
+  const score=d.second?`${d.s1}/${Q.length} on the first try, ${d.s}/${Q.length} after the redo`:`${d.s}/${Q.length}${d.waiting?' on the first try':''}`;
+  const body=JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${score}`,from_name:'Mock Tests',
+    Student:d.who,Score:score,'Time used':d.used,Results:buildTxt(d,true)});
+  let err=null;
+  for(const pause of [0,4000,15000]){
+    if(pause)await wait(pause);
+    try{await post(body);err=null;break}catch(e){err=e;if(e.status===429||e.status===400||e.status===403)break}
+  }
+  d.sending=false;
+  if(!err)n.textContent=d.waiting?'First result emailed.':'Results were emailed at '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.';
+  else n.textContent='The email didn’t go through: '+(navigator.onLine===false?'no internet connection':err.status===429?'too many emails from this network in a short time. Wait an hour, then press the button below':err.name==='AbortError'?'the email service didn’t answer':err.message||'unknown error')+(d.waiting?'. It will be included in the next email.':'.');
+  if(!d.waiting){b.hidden=false;b.textContent=err?'Try emailing results again':'Send the email again'}
+}
+$('remail').addEventListener('click',sendMail);
+$('share').addEventListener('click',async()=>{
+  if(!lastData)return;const txt=buildTxt(lastData),b=$('share');let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(!ok){try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand('copy');ta.remove()}catch(e){}}
+  b.textContent=ok?'Copied! Paste it into a text or email':'Copy failed';setTimeout(()=>b.textContent='Share (copy results)',2500);
+});
+const expand=(c,on)=>{c.classList.toggle('shown',on);const b=c.querySelector('.solbtn');b.textContent=on?'Collapse ▴':'Expand ▾';b.setAttribute('aria-expanded',on);const q=document.querySelectorAll('.q.locked');$('showall').textContent=[...q].every(x=>x.classList.contains('shown'))?'Collapse all':'Expand all'};
+form.addEventListener('click',e=>{const b=e.target.closest('.solbtn');if(b){e.preventDefault();const c=b.closest('.q');expand(c,!c.classList.contains('shown'))}});
+$('showall').addEventListener('click',()=>{const q=[...document.querySelectorAll('.q.locked')],on=!q.every(c=>c.classList.contains('shown'));q.forEach(c=>expand(c,on))});
+$('retry').addEventListener('click',()=>{
+  form.reset();done=false;rv=[];phase=1;first=[];second=null;$('banner').hidden=true;$('submit').textContent='Submit test';document.querySelectorAll('.try1,.tries').forEach(e=>e.remove());$('mailNote').textContent='';$('remail').hidden=true;left=lim=LIMIT;used1=0;clock.textContent=fmt(LIMIT);clock.classList.remove('low');warn.dataset.ok='';
+  $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
+  Q.forEach((_,i)=>{const c=$('q'+i);expand(c,false);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelector('.why').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
+  started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
+});
+}
+</script>
+</body>
+</html>
