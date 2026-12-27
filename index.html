@@ -62,6 +62,7 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:13px}
       {"file": "AMC/amc8-mock-11.html", "title": "Mock Test 11", "note": "25 problems · 40 minutes · modeled on the 2016–2026 contests"},
       {"file": "AMC/amc8-mock-12.html", "title": "Mock Test 12", "note": "25 problems · 40 minutes · modeled on the 2016–2026 contests"},
       {"file": "AMC/amc8-mock-13.html", "title": "Mock Test 13", "note": "25 problems · 40 minutes · modeled on the 2016–2026 contests"},
+      {"file": "AMC/amc8-mock-13-1.html", "title": "Mock Test 13.1", "note": "25 problems · 40 minutes · modeled on the 2016–2026 contests"},
       {"file": "AMC/amc8-mock-14.html", "title": "Mock Test 14", "note": "25 problems · 40 minutes · modeled on the 2016–2026 contests"},
       {"file": "AMC/amc8-mock-15.html", "title": "Mock Test 15", "note": "25 problems · 40 minutes · modeled on the 2016–2026 contests"},
       {"file": "AMC/amc8-mock-16.html", "title": "Mock Test 16", "note": "25 problems · 40 minutes · modeled on the 2016–2026 contests"},
@@ -131,7 +132,7 @@ function show(){
   const id=location.hash.slice(1),e=exams.find(x=>x.id===id)||exams[0];
   tabs.querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.id==='tab-'+e.id));
   panel.setAttribute('aria-labelledby','tab-'+e.id);
-  const card=(t,i)=>`<a class="t" href="${esc(t.file)}"><b>${esc((String(t.title).match(/\b(P?\d+)\s*(?::|$)/)||[])[1]||i+1)}</b><div><span>${esc(t.title)}</span><small>${esc(t.note||'')}</small></div></a>`;
+  const card=(t,i)=>`<a class="t" href="${esc(t.file)}"><b>${esc((String(t.title).match(/\b(P?\d+(?:\.\d+)?)\s*(?::|$)/)||[])[1]||i+1)}</b><div><span>${esc(t.title)}</span><small>${esc(t.note||'')}</small></div></a>`;
   const cur=e.tests.filter(t=>!t.previous),prev=e.tests.filter(t=>t.previous);
   panel.innerHTML=`<p class="blurb">${esc(e.blurb||'')}</p>`
     +(cur.length?[...new Set(cur.map(t=>t.section||''))].map(sec=>(sec?`<h2 class="sec">${esc(sec)}</h2>`:'')+`<div class="list">${cur.filter(t=>(t.section||'')===sec).map(card).join('')}</div>`).join(''):`<div class="empty">No tests here yet.</div>`)
