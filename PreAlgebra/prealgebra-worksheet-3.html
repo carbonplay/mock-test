@@ -51,7 +51,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
       <li>The other seven problems are about equations. Type your answer in the box. You can type a whole number, a fraction like −7/4, or a decimal. If an equation has no solution, type: no solution.</li>
       <li>Every correct answer is worth 1 point. In many equations, simplify each side first. Problems get harder as you go.</li>
       <li>Show your steps on scratch paper. No calculators.</li>
-      <li>The clock starts when you press Start and counts down from 20 minutes. It keeps running while you redo problems. When time runs out, the worksheet is sent automatically.</li>
+      <li>The clock starts when you press Start and counts down from 20 minutes. When time runs out, the worksheet is sent automatically. If you redo problems, you get a new, shorter time limit.</li>
       <li>You get two tries. After you submit, the page marks which problems are wrong. Redo them and press Resubmit. Then tap Expand under a problem to see both tries, the answer and how to solve it.</li>
     </ul>
     <label class="nm" for="name">Student name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
@@ -261,7 +261,7 @@ function review(w){
 const ansTxt=x=>x.f?(readAns(x.f.v)==='none'?'no solution':(x.f.pre?x.f.pre+' ':'')+x.f.v):`(${L[x.a]})`;
 window.addEventListener('beforeunload',e=>{if(TWO&&phase===2&&!done)e.preventDefault()});
 function startRedo(){
-  phase=2;const w=[];
+  used1=spent();lim=LIMIT?redoTime(first.filter(f=>!f.ok).length):0;started=Date.now();phase=2;const w=[];
   Q.forEach((x,i)=>{const c=$('q'+i),f=first[i],b=$('s'+i);b.classList.remove('done');b.classList.add(f.ok?'ok':'no');c.querySelector('.mark').textContent=f.ok?'✓':'✗';
     if(f.ok){c.classList.add('locked','right');c.querySelectorAll('input').forEach(r=>r.disabled=true);return}
     w.push(i+1);c.classList.add('redo');
@@ -271,10 +271,11 @@ function startRedo(){
   });
   warn.hidden=true;warn.dataset.ok='';$('submit').textContent='Resubmit';
   $('bannerHead').textContent=w.length===1?`Problem ${w[0]} is wrong`:`${w.length} problems are wrong: ${w.join(', ')}`;
-  $('bannerTxt').textContent=`Redo ${w.length===1?'it':'them'}, then press Resubmit at the bottom. This is your last try.${LIMIT?' The clock is still running.':''} Keep this page open until you resubmit.`;
+  $('bannerTxt').textContent=`Redo ${w.length===1?'it':'them'}, then press Resubmit at the bottom. This is your last try.${LIMIT?` You have a new time limit of ${fmt(lim)}.`:''} Keep this page open until you resubmit.`;
   const tp={};Q.forEach((x,i)=>{tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(first[i].ok)tp[x.t][0]++});
   const n1=first.filter(f=>f.ok).length;
-  sendMail({who,s:n1,s1:n1,used:fmt(Math.round((Date.now()-started)/1000)),timeUp:false,tp,first,second:null,waiting:true,now:new Date()});
+  sendMail({who,s:n1,s1:n1,used:fmt(used1),timeUp:false,tp,first,second:null,waiting:true,now:new Date()});
+  tick();
   $('banner').hidden=false;$('banner').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function gradeTwo(timeUp){
@@ -290,12 +291,12 @@ function gradeTwo(timeUp){
     c.querySelector('.mark').textContent=ok?'✓':'✗';c.querySelector('.tag').textContent=T[x.t];
     const b=$('s'+i);b.className=ok?'ok':'no';
   });
-  const el=Math.round((Date.now()-started)/1000),used=LIMIT?Math.min(LIMIT,el):el;
+  const now=spent(),used=second?`${fmt(used1)} on the first try, ${fmt(now)} on the second`:fmt(now);
   $('scoreTxt').textContent=`${s}/${Q.length}`;
   $('scoreHead').textContent=who+': '+(timeUp?'Time’s up!':s1===Q.length?'Perfect on the first try!':s===Q.length?'All fixed!':s>s1?'Nice fixing!':'Good practice run');
-  $('scoreSub').textContent=(second?`First try: ${s1}/${Q.length}. After the second try: ${s}/${Q.length}. `:'')+`Time used: ${fmt(used)}. Tap Expand under a problem to see ${second?'both tries, ':''}the answer and how to solve it.`;
+  $('scoreSub').textContent=(second?`First try: ${s1}/${Q.length}. After the second try: ${s}/${Q.length}. `:'')+`Time used: ${used}. Tap Expand under a problem to see ${second?'both tries, ':''}the answer and how to solve it.`;
   $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
-  lastData={who,s,s1,used:fmt(used),timeUp,tp:tp1,first,second,now:new Date()};
+  lastData={who,s,s1,used,lim2:second&&LIMIT?fmt(lim):'',used1:fmt(second?used1:now),used2:second?fmt(now):'',timeUp,tp:tp1,first,second,now:new Date()};
   const w={};first.forEach((f,i)=>{if(!f.ok)w[i]={a:said(f.t),b:second?(second[i].ok?'OK':said(second[i].t)):null}});review(w);
   sendMail();setTimeout(saveTxt,1200);
   $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
@@ -307,7 +308,8 @@ function twoTxt(d,full){
   return [document.title+' — Results','='.repeat(document.title.length+10),'',
    'Name:       '+d.who,'Date:       '+d.now.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}),
    'First try:  '+d.s1+' / '+N+' ('+Math.round(d.s1/N*100)+'%)',...(d.second?['After redo: '+d.s+' / '+N+' ('+Math.round(d.s/N*100)+'%)']:[]),
-   'Time used:  '+d.used+(LIMIT?' of 20:00':'')+(d.timeUp?' (time ran out)':''),'',
+   ...(d.second?['Time, first try:  '+d.used1+(LIMIT?' of 20:00':''),'Time, second try: '+d.used2+(LIMIT?' of '+d.lim2:'')+(d.timeUp?' (time ran out)':'')]
+     :['Time used:  '+d.used+(LIMIT?' of 20:00':'')+(d.timeUp?' (time ran out)':'')]),'',
    ...(d.waiting?['The student is now redoing the missed problems. The next email comes after that.','']:[]),
    ...(d.waiting?[]:[...hd('SECOND TRY: MISSED PROBLEMS ONLY'),
    ...(!miss.length?['  Nothing was missed on the first try.']:!d.second?['  Time ran out on the first try, so there was no second try.']:['  '+P(' #',5)+P('First try',W)+P('Second try',W)+ch+'Result',
@@ -322,8 +324,13 @@ const pick=i=>{const r=form.querySelector(`input[name=q${i}]:checked`);return r?
 form.addEventListener('change',e=>{const i=+e.target.name.slice(1);if(Q[i].f){setTimeout(()=>{if(!done&&!box(i).disabled)showHint(i)},350);return}$('s'+i).classList.remove('no');$('s'+i).classList.add('done');warn.hidden=true;warn.dataset.ok=''});
 const LIMIT=1200;
 let left=LIMIT,timer=null,done=false,started=0;
+/* lim: the time limit of the try that is running now. The second try gets a fresh one:
+   wrong / total x 3 x the original time, but never more than half of the original. */
+let lim=LIMIT,used1=0;
+const redoTime=wrong=>Math.round(Math.min(LIMIT/2,LIMIT*3*wrong/Q.length));
+const spent=()=>{const el=Math.round((Date.now()-started)/1000);return lim?Math.min(lim,el):el};
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-function tick(){if(done)return;const el=Math.floor((Date.now()-started)/1000);if(!LIMIT){left=el;clock.textContent=fmt(el);return}left=LIMIT-el;clock.textContent=fmt(Math.max(left,0));clock.classList.toggle('low',left<=300);if(left<=0)grade(true)}
+function tick(){if(done)return;const el=Math.floor((Date.now()-started)/1000);if(!LIMIT){left=el;clock.textContent=fmt(el);return}left=lim-el;clock.textContent=fmt(Math.max(left,0));clock.classList.toggle('low',left<=(lim<LIMIT?60:300));if(left<=0)grade(true)}
 document.addEventListener('visibilitychange',()=>{if(timer&&!done)tick()});
 window.addEventListener('focus',()=>{if(timer&&!done)tick()});
 let who='';
@@ -350,7 +357,7 @@ function grade(timeUp){
     rv.push(()=>{card.querySelector('.why').textContent=(ok?'Correct. ':(blank?'Left blank. ':'')+(x.f?`Answer: ${readAns(x.f.v)==='none'?'no solution':(x.f.pre?x.f.pre+' ':'')+x.f.v}. `:`Answer: (${L[x.a]}). `))+x.why;});
     const b=$('s'+i);b.classList.remove('done');b.classList.add(ok?'ok':'no');
   });
-  const used=LIMIT?Math.min(LIMIT,Math.round((Date.now()-started)/1000)):Math.round((Date.now()-started)/1000);
+  const used=spent();
   $('scoreTxt').textContent=`${s}/${Q.length}`;
   $('scoreHead').textContent=timeUp?'Time’s up!':s>=.84*Q.length?'Outstanding!':s>=.68*Q.length?'Excellent work!':s>=.48*Q.length?'Solid result':'Good practice run';
   $('scoreSub').textContent=`Time used: ${fmt(used)}. Each problem below shows ✓ or ✗. Tap Expand under a problem to see the answer and how to solve it. Green and red bubbles in the bar jump to each problem.`;
@@ -420,7 +427,7 @@ const expand=(c,on)=>{c.classList.toggle('shown',on);const b=c.querySelector('.s
 form.addEventListener('click',e=>{const b=e.target.closest('.solbtn');if(b){e.preventDefault();const c=b.closest('.q');expand(c,!c.classList.contains('shown'))}});
 $('showall').addEventListener('click',()=>{const q=[...document.querySelectorAll('.q.locked')],on=!q.every(c=>c.classList.contains('shown'));q.forEach(c=>expand(c,on))});
 $('retry').addEventListener('click',()=>{
-  form.reset();done=false;rv=[];phase=1;first=[];second=null;$('banner').hidden=true;$('submit').textContent='Submit test';document.querySelectorAll('.try1,.tries').forEach(e=>e.remove());$('mailNote').textContent='';$('remail').hidden=true;left=LIMIT;clock.textContent=fmt(LIMIT);clock.classList.remove('low');warn.dataset.ok='';
+  form.reset();done=false;rv=[];phase=1;first=[];second=null;$('banner').hidden=true;$('submit').textContent='Submit test';document.querySelectorAll('.try1,.tries').forEach(e=>e.remove());$('mailNote').textContent='';$('remail').hidden=true;left=lim=LIMIT;used1=0;clock.textContent=fmt(LIMIT);clock.classList.remove('low');warn.dataset.ok='';
   $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
   Q.forEach((_,i)=>{const c=$('q'+i);expand(c,false);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelector('.why').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
   started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
