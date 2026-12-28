@@ -233,8 +233,8 @@ form.addEventListener('input',e=>{if(!e.target.closest('.fill'))return;const i=+
 form.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.closest('.fill input'))return;e.preventDefault();const i=+e.target.name.slice(1),n=$('q'+(i+1));showHint(i);e.target.blur();if(!unread(i)&&n){n.scrollIntoView({behavior:'smooth',block:'start'});if(Q[i+1].f)box(i+1).focus({preventScroll:true})}});
 form.addEventListener('pointerdown',e=>{if(e.target.closest('.key'))e.preventDefault()});
 form.addEventListener('click',e=>{const k=e.target.closest('.key');if(!k)return;const b=k.closest('.fill').querySelector('input');if(b.disabled)return;const a=b.selectionStart??b.value.length,z=b.selectionEnd??a;b.setRangeText(k.dataset.k,a,z,'end');b.focus();b.dispatchEvent(new Event('input',{bubbles:true}))});
-/* TWO tries: the first submit only marks what is wrong and sends email 1. The student redoes those
-   problems and resubmits, which sends email 2 with both tries. Only then can each problem be expanded to
+/* TWO tries: the first submit only marks what is wrong and sends the one email. The student redoes those
+   problems and resubmits; that result is not emailed, but the saved .txt has both tries. Only then can each problem be expanded to
    show both tries, the answer and the explanation. A perfect first try, or running out of time, ends the
    test at once with one email. */
 const TWO=true;
@@ -274,7 +274,7 @@ function startRedo(){
   $('bannerTxt').textContent=`Redo ${w.length===1?'it':'them'}, then press Resubmit at the bottom. This is your last try.${LIMIT?` You have a new time limit of ${fmt(lim)}.`:''} Keep this page open until you resubmit.`;
   const tp={};Q.forEach((x,i)=>{tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(first[i].ok)tp[x.t][0]++});
   const n1=first.filter(f=>f.ok).length;
-  sendMail({who,s:n1,s1:n1,used:fmt(used1),timeUp:false,tp,first,second:null,waiting:true,now:new Date()});
+  mailData={who,s:n1,s1:n1,used:fmt(used1),timeUp:false,tp,first,second:null,waiting:true,now:new Date()};sendMail();
   tick();
   $('banner').hidden=false;$('banner').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -298,7 +298,9 @@ function gradeTwo(timeUp){
   $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
   lastData={who,s,s1,used,lim2:second&&LIMIT?fmt(lim):'',used1:fmt(second?used1:now),used2:second?fmt(now):'',timeUp,tp:tp1,first,second,now:new Date()};
   const w={};first.forEach((f,i)=>{if(!f.ok)w[i]={a:said(f.t),b:second?(second[i].ok?'OK':said(second[i].t)):null}});review(w);
-  sendMail();setTimeout(saveTxt,1200);
+  /* one email per test: the first-try result. After a second try, only the saved file has both tries. */
+  if(!second){mailData=lastData;sendMail()}else if(!mailData.sent)sendMail();
+  setTimeout(saveTxt,1200);
   $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function twoTxt(d,full){
@@ -310,7 +312,7 @@ function twoTxt(d,full){
    'First try:  '+d.s1+' / '+N+' ('+Math.round(d.s1/N*100)+'%)',...(d.second?['After redo: '+d.s+' / '+N+' ('+Math.round(d.s/N*100)+'%)']:[]),
    ...(d.second?['Time, first try:  '+d.used1+(LIMIT?' of 20:00':''),'Time, second try: '+d.used2+(LIMIT?' of '+d.lim2:'')+(d.timeUp?' (time ran out)':'')]
      :['Time used:  '+d.used+(LIMIT?' of 20:00':'')+(d.timeUp?' (time ran out)':'')]),'',
-   ...(d.waiting?['The student is now redoing the missed problems. The next email comes after that.','']:[]),
+   ...(d.waiting?['The student can now redo the missed problems. The result of the second try is not emailed.','It is in the results file saved on the student’s device (Downloads folder).','']:[]),
    ...(d.waiting?[]:[...hd('SECOND TRY: MISSED PROBLEMS ONLY'),
    ...(!miss.length?['  Nothing was missed on the first try.']:!d.second?['  Time ran out on the first try, so there was no second try.']:['  '+P(' #',5)+P('First try',W)+P('Second try',W)+ch+'Result',
      ...miss.map(i=>'  '+P((d.second[i].ok?' ':'x')+(i+1),5)+P(nm(d.first[i].t),W)+P(nm(d.second[i].t),W)+cor(Q[i])+(d.second[i].ok?'fixed':d.second[i].blank?'blank':'still wrong')),
@@ -364,11 +366,11 @@ function grade(timeUp){
   $('topics').innerHTML=Object.keys(T).filter(k=>tp[k]).map(k=>{const [c,n]=tp[k];return `<div class="trow"><span>${T[k]}</span><div class="tbar"><i style="width:${c/n*100}%"></i></div><span>${c} / ${n}</span></div>`}).join('');
   const missed=Q.map((x,i)=>isRight(i)?0:i+1).filter(Boolean);
   lastData={who,s,used:fmt(used),timeUp,tp,missed,picks:Q.map((_,i)=>({t:pickTxt(i),ok:isRight(i),blank:isBlank(i)})),now:new Date()};
-  openAll();sendMail();setTimeout(saveTxt,1200);
+  openAll();mailData=lastData;sendMail();setTimeout(saveTxt,1200);
   $('scoreHead').textContent=who+': '+$('scoreHead').textContent;
   $('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
-let lastData=null;
+let lastData=null,mailData=null;
 function buildTxt(d,full){
   if(d.first)return twoTxt(d,full);
   const W=Math.max(14,...d.picks.map(v=>v.t.length+2)),K=Math.max(10,...Q.map(x=>keyTxt(x).length+2));
@@ -386,7 +388,7 @@ function saveTxt(){
   const d=lastData;if(!d)return;
   const t=d.now,p2=n=>String(n).padStart(2,'0'),nm=d.who.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'student';
   const fname=`TestPreAlg_Worksheet6_${nm}_${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}.txt`;
-  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([buildTxt(d)],{type:'text/plain'}));a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([buildTxt(d,!!d.first)],{type:'text/plain'}));a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
   $('saveNote').textContent='Results saved to your Downloads folder as '+fname;
 }
 $('save').addEventListener('click',saveTxt);
@@ -400,10 +402,10 @@ async function post(body){
   }finally{clearTimeout(t)}
 }
 /* each email is sent on its own, so a slow first email never holds up the second */
-async function sendMail(data){
-  const d=data&&data.who?data:lastData;if(!d||d.sending)return;d.sending=true;
-  const n=$(d.waiting?'bannerMail':'mailNote'),b=$('remail');n.textContent='Emailing results…';if(!d.waiting)b.hidden=true;
-  const score=d.second?`${d.s1}/${Q.length} on the first try, ${d.s}/${Q.length} after the redo`:`${d.s}/${Q.length}${d.waiting?' on the first try':''}`;
+async function sendMail(){
+  const d=mailData;if(!d||d.sending)return;d.sending=true;
+  const b=$('remail'),say=t=>{if(d===mailData)$('bannerMail').textContent=$('mailNote').textContent=t};say('Emailing the result…');b.hidden=true;
+  const score=`${d.s}/${Q.length}${d.waiting?' on the first try':''}`;
   const body=JSON.stringify({access_key:'46593ce7-d7e1-4ff3-82d2-f99dc33e49a3',subject:`${document.title}: ${d.who} scored ${score}`,from_name:'Mock Tests',
     Student:d.who,Score:score,'Time used':d.used,Results:buildTxt(d,true)});
   let err=null;
@@ -411,10 +413,10 @@ async function sendMail(data){
     if(pause)await wait(pause);
     try{await post(body);err=null;break}catch(e){err=e;if(e.status===429||e.status===400||e.status===403)break}
   }
-  d.sending=false;
-  if(!err)n.textContent=d.waiting?'First result emailed.':'Results were emailed at '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.';
-  else n.textContent='The email didn’t go through: '+(navigator.onLine===false?'no internet connection':err.status===429?'too many emails from this network in a short time. Wait an hour, then press the button below':err.name==='AbortError'?'the email service didn’t answer':err.message||'unknown error')+(d.waiting?'. It will be included in the next email.':'.');
-  if(!d.waiting){b.hidden=false;b.textContent=err?'Try emailing results again':'Send the email again'}
+  d.sending=false;d.sent=!err;
+  if(!err)say((d.waiting?'The first-try result was emailed at ':'The result was emailed at ')+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.');
+  else say('The email didn’t go through: '+(navigator.onLine===false?'no internet connection':err.status===429?'too many emails from this network in a short time, or the monthly limit was reached':err.name==='AbortError'?'the email service didn’t answer':err.message||'unknown error')+'.');
+  if(d===mailData){b.hidden=false;b.textContent=err?'Try emailing the result again':'Send the email again'}
 }
 $('remail').addEventListener('click',sendMail);
 $('share').addEventListener('click',async()=>{
@@ -427,7 +429,7 @@ const expand=(c,on)=>{c.classList.toggle('shown',on);const b=c.querySelector('.s
 form.addEventListener('click',e=>{const b=e.target.closest('.solbtn');if(b){e.preventDefault();const c=b.closest('.q');expand(c,!c.classList.contains('shown'))}});
 $('showall').addEventListener('click',()=>{const q=[...document.querySelectorAll('.q.locked')],on=!q.every(c=>c.classList.contains('shown'));q.forEach(c=>expand(c,on))});
 $('retry').addEventListener('click',()=>{
-  form.reset();done=false;rv=[];phase=1;first=[];second=null;$('banner').hidden=true;$('submit').textContent='Submit test';document.querySelectorAll('.try1,.tries').forEach(e=>e.remove());$('mailNote').textContent='';$('remail').hidden=true;left=lim=LIMIT;used1=0;clock.textContent=fmt(LIMIT);clock.classList.remove('low');warn.dataset.ok='';
+  form.reset();done=false;rv=[];phase=1;first=[];second=null;$('banner').hidden=true;$('submit').textContent='Submit test';document.querySelectorAll('.try1,.tries').forEach(e=>e.remove());$('mailNote').textContent=$('bannerMail').textContent='';mailData=null;$('remail').hidden=true;left=lim=LIMIT;used1=0;clock.textContent=fmt(LIMIT);clock.classList.remove('low');warn.dataset.ok='';
   $('submit').disabled=false;$('submit').style.opacity='';$('result').classList.remove('show');
   Q.forEach((_,i)=>{const c=$('q'+i);expand(c,false);c.className='q';c.querySelector('.mark').textContent='';c.querySelector('.tag').textContent='';c.querySelector('.why').textContent='';c.querySelectorAll('input').forEach(r=>r.disabled=false);c.querySelectorAll('.opt').forEach(l=>l.className='opt');$('s'+i).className=''});
   started=Date.now();timer=setInterval(tick,1000);window.scrollTo({top:0,behavior:'smooth'});
