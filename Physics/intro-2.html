@@ -250,7 +250,8 @@ form.addEventListener('pointerdown',e=>{if(e.target.closest('.key'))e.preventDef
 form.addEventListener('click',e=>{const k=e.target.closest('.key');if(!k)return;const b=k.closest('.fill').querySelector('input');if(b.disabled)return;const a=b.selectionStart??b.value.length,z=b.selectionEnd??a;b.setRangeText(k.dataset.k,a,z,'end');b.focus();b.dispatchEvent(new Event('input',{bubbles:true}))});
 /* TWO tries: the first submit only marks what is wrong and sends the one email. The student redoes those
    problems and resubmits; that result is not emailed, but the saved .txt has both tries. Only then can each problem be expanded to
-   show both tries, the answer and the explanation. A perfect first try, or running out of time, ends the
+   show both tries, the answer and the explanation. The second try is given even when time
+   ran out on the first one. A perfect first try ends the
    test at once with one email. */
 const TWO=true;
 let phase=1,first=[],second=null,rv=[];
@@ -268,15 +269,15 @@ function review(w){
     const d=document.createElement('div');d.className='tries';
     const row=(n,t,ok)=>{const e=document.createElement('span');e.className=ok?'good':'bad';e.textContent=`${n}: ${t}${ok?' ✓':ok===false?' ✗':''}`;d.append(e)};
     row('First try',r.a||'wrong',false);
-    if(r.b===null)row('Second try','none, time ran out');else if(r.b===undefined)row('Second try','see the results email');else row('Second try',r.b==='OK'?'right':r.b||'wrong',r.b==='OK');
+    if(r.b===null)row('Second try','none');else if(r.b===undefined)row('Second try','see the results email');else row('Second try',r.b==='OK'?'right':r.b||'wrong',r.b==='OK');
     why.before(d);
     if(!x.f)[r.a,r.b].forEach(t=>{const j=L.indexOf(t);if(t&&t.length===1&&j>=0&&labs[j])labs[j].classList.add('picked-wrong')});
   });
 }
 const ansTxt=x=>x.f?(readAns(x.f.v)==='none'?'no solution':(x.f.pre?x.f.pre+' ':'')+x.f.v):`(${L[x.a]})`;
 window.addEventListener('beforeunload',e=>{if(TWO&&phase===2&&!done)e.preventDefault()});
-function startRedo(){
-  used1=spent();lim=LIMIT?redoTime(first.filter(f=>!f.ok).length):0;started=Date.now();phase=2;const w=[];
+function startRedo(timeUp){
+  away=timeUp&&document.hidden;used1=spent();lim=LIMIT?redoTime(first.filter(f=>!f.ok).length):0;started=Date.now();phase=2;const w=[];
   Q.forEach((x,i)=>{const c=$('q'+i),f=first[i],b=$('s'+i);b.classList.remove('done');b.classList.add(f.ok?'ok':'no');c.querySelector('.mark').textContent=f.ok?'✓':'✗';
     if(f.ok){c.classList.add('locked','right');c.querySelectorAll('input').forEach(r=>r.disabled=true);return}
     w.push(i+1);c.classList.add('redo');
@@ -285,16 +286,17 @@ function startRedo(){
     if(x.f){box(i).value='';c.querySelector('.hint').hidden=true}else{const r=c.querySelector('input:checked');if(r){r.checked=false;r.disabled=true;r.closest('.opt').classList.add('picked-wrong')}}
   });
   warn.hidden=true;warn.dataset.ok='';$('submit').textContent='Resubmit';
-  $('bannerHead').textContent=w.length===1?`Problem ${w[0]} is wrong`:`${w.length} problems are wrong: ${w.join(', ')}`;
+  const bl=first.some(f=>f.blank)?' or blank':'';
+  $('bannerHead').textContent=(timeUp?'Time’s up for the first try. ':'')+(w.length===1?`Problem ${w[0]} is wrong${bl}`:`${w.length} problems are wrong${bl}: ${w.join(', ')}`);
   $('bannerTxt').textContent=`Redo ${w.length===1?'it':'them'}, then press Resubmit at the bottom. This is your last try.${LIMIT?` You have a new time limit of ${fmt(lim)}.`:''} Keep this page open until you resubmit.`;
   const tp={};Q.forEach((x,i)=>{tp[x.t]=tp[x.t]||[0,0];tp[x.t][1]++;if(first[i].ok)tp[x.t][0]++});
   const n1=first.filter(f=>f.ok).length;
-  mailData={who,s:n1,s1:n1,used:fmt(used1),timeUp:false,tp,first,second:null,waiting:true,now:new Date()};sendMail();
+  mailData={who,s:n1,s1:n1,used:fmt(used1),timeUp:!!timeUp,tp,first,second:null,waiting:true,now:new Date()};sendMail();
   tick();
   $('banner').hidden=false;$('banner').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function gradeTwo(timeUp){
-  if(phase===1){first=Q.map((_,i)=>snap(i));second=null;if(!timeUp&&first.some(f=>!f.ok))return startRedo()}
+  if(phase===1){first=Q.map((_,i)=>snap(i));second=null;if(first.some(f=>!f.ok))return startRedo(timeUp)}
   else second=Q.map((_,i)=>first[i].ok?null:snap(i));
   done=true;clearInterval(timer);warn.hidden=true;$('submit').disabled=true;$('submit').style.opacity=.5;$('banner').hidden=true;
   let s1=0,s=0;const tp={},tp1={};
@@ -329,7 +331,7 @@ function twoTxt(d,full){
      :['Time used:  '+d.used+(LIMIT?' of 0:00':'')+(d.timeUp?' (time ran out)':'')]),'',
    ...(d.waiting?['The student can now redo the missed problems. The result of the second try is not emailed.','It is in the results file saved on the student’s device (Downloads folder).','']:[]),
    ...(d.waiting?[]:[...hd('SECOND TRY: MISSED PROBLEMS ONLY'),
-   ...(!miss.length?['  Nothing was missed on the first try.']:!d.second?['  Time ran out on the first try, so there was no second try.']:['  '+P(' #',5)+P('First try',W)+P('Second try',W)+ch+'Result',
+   ...(!miss.length?['  Nothing was missed on the first try.']:!d.second?['  There was no second try.']:['  '+P(' #',5)+P('First try',W)+P('Second try',W)+ch+'Result',
      ...miss.map(i=>'  '+P((d.second[i].ok?' ':'x')+(i+1),5)+P(nm(d.first[i].t),W)+P(nm(d.second[i].t),W)+cor(Q[i])+(d.second[i].ok?'fixed':d.second[i].blank?'blank':'still wrong')),
      '','  Still wrong: '+(miss.filter(i=>!d.second[i].ok).map(i=>i+1).join(', ')||'none')]),'']),
    ...hd(d.waiting?'FIRST TRY':'ORIGINAL RESULT: FIRST TRY'),...Object.keys(T).filter(k=>d.tp[k]).map(k=>'  '+P(T[k],24)+d.tp[k][0]+' / '+d.tp[k][1]),'',
@@ -343,11 +345,12 @@ const LIMIT=0;
 let left=LIMIT,timer=null,done=false,started=0;
 /* lim: the time limit of the try that is running now. The second try gets a fresh one:
    wrong / total x 3 x the original time, but never more than half of the original. */
-let lim=LIMIT,used1=0;
+let lim=LIMIT,used1=0,away=false;
 const redoTime=wrong=>Math.round(Math.min(LIMIT/2,LIMIT*3*wrong/Q.length));
 const spent=()=>{const el=Math.round((Date.now()-started)/1000);return lim?Math.min(lim,el):el};
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-function tick(){if(done)return;const el=Math.floor((Date.now()-started)/1000);if(!LIMIT){left=el;clock.textContent=fmt(el);return}left=lim-el;clock.textContent=fmt(Math.max(left,0));clock.classList.toggle('low',left<=(lim<LIMIT?60:300));if(left<=0)grade(true)}
+/* if the first try ran out while the page was in the background, the second clock waits for the student to come back */
+function tick(){if(done)return;if(away){if(document.hidden)started=Date.now();else{away=false;started=Date.now()}}const el=Math.floor((Date.now()-started)/1000);if(!LIMIT){left=el;clock.textContent=fmt(el);return}left=lim-el;clock.textContent=fmt(Math.max(left,0));clock.classList.toggle('low',left<=(lim<LIMIT?60:300));if(left<=0)grade(true)}
 document.addEventListener('visibilitychange',()=>{if(timer&&!done)tick()});
 window.addEventListener('focus',()=>{if(timer&&!done)tick()});
 let who='';
